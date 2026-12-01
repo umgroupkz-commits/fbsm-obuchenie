@@ -714,11 +714,16 @@ const ZT_RAZDELY = [
   {r:'Дополнить размеры', s:[{m:'Джинсы прямые', c:'синий', z:'30', k:1, e:0.5, max:5, p:'Есть 28 и 32, размера 30 нет; на складе 5.'}]},
   {r:'Пополнить', s:[{m:'Футболка базовая', c:'белый', z:'L', k:3, e:1/3, max:3, p:'За 4 недели продано 6 шт, в магазине осталась 1.'}]},
   {r:'Новинки и пробные партии', s:[{m:'Пуховик короткий', c:'бежевый', z:'S', k:1, e:3, max:2, p:'Новинка: пробная партия, по 1 шт в магазин.'}]},
-  {r:'Не вошло из-за порога', s:[{m:'Шарф вязаный', c:'серый', z:'-', k:0, e:1/3, max:4, p:'За 4 недели продан 1 шт: меньше порога.', ne:1}]},
-  {r:'Не вошло: мало места в магазине', s:[{m:'Пуховик длинный', c:'чёрный', z:'M', k:0, e:3, max:3, p:'Нужно 3 единицы места, свободно меньше.', ne:1}]},
 ];
+// Добавочная часть (с 1.12.2026, Андрей «Да, от 8 шт»): модели, по которым магазину нужно меньше 8 шт и продаж меньше чем на 20 000 ₸.
+// «Добавить» кладёт модель целиком (все цвета и размеры) в раздел «Из добавочной части»; там - / + / удалить / вернуть, предел - свободное на складе (sv).
+const ZT_DOBCH = [
+  {t:'d1', m:'Кардиган крупной вязки', lot:'2611', cena:12900, e:1, s:[{c:'молочный', z:'S', k:1, sv:2}, {c:'молочный', z:'M', k:2, sv:2}, {c:'серый', z:'M', k:1, sv:3}]},
+  {t:'d2', m:'Ремень кожаный', lot:'2598', cena:4900, e:1/3, s:[{c:'чёрный', z:'-', k:2, sv:4}]},
+];
+const ztTg = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 let _zt = null;
-function ztNovyy(){ return {raschet:false, kol:{}, status:'', vkl:'z', ist:[], dob:{}, skan:false}; }
+function ztNovyy(){ return {raschet:false, kol:{}, status:'', vkl:'z', ist:[], dob:{}, skan:false, dch:{}}; }
 // Сканер (с 24.11.2026, штрихкоды из 1С): вещь не из заявки - «Это <модель>, <цвет>. Этой вещи нет в заявке.»,
 // по размерам «на складе N шт, свободно M» и «Добавить 1 шт» (только в своём черновике и при свободном > 0).
 // В тренажёре камера не включается: кнопка показывает, что программа ответит на бирку.
@@ -727,6 +732,7 @@ function ztMesto(){
   let n = 0;
   ZT_RAZDELY.forEach((g,gi)=>g.s.forEach((x,xi)=>{ n += (_zt.kol[gi+'_'+xi]||0)*x.e; }));
   Object.keys(_zt.dob||{}).forEach(z=>{ n += _zt.dob[z]*ZT_SKAN.e; });
+  ZT_DOBCH.forEach(d=>(( _zt.dch||{})[d.t]||[]).forEach(x=>{ if(!x.ud) n += x.k*d.e; }));
   return Math.round(n*10)/10;
 }
 window.pgZayavkaTovar = function(){
@@ -761,7 +767,7 @@ window.pgZayavkaTovar = function(){
         ${mesto>svob?'<div style="color:var(--red)">Заявка больше свободного места - отправить всё равно можно.</div>':''}</div>
       <div style="display:flex;gap:8px;margin-bottom:10px"><input class="fc" placeholder="Поиск: модель, артикул, цвет, размер, лот" style="flex:1;margin:0" value="${_zt.skan?ZT_SKAN.kod:''}" oninput="_zt.skan=false;ztPoisk(this.value);document.getElementById('uch-zt-info').innerHTML=''">
       <button class="btn" id="uch-zt-skan" style="min-height:44px" onclick="ztSkan()">📷 Сканировать</button></div>
-      <div id="uch-zt-info">${_zt.skan?ztSkanHtml():''}</div>`
+      <div id="uch-zt-info">${_zt.skan?ztSkanHtml():''}</div><div id="uch-zt-pinfo" style="font-size:13px"></div>`
       + ZT_RAZDELY.map((g,gi)=>`<div class="ct" style="margin-top:12px">${g.r}</div>` + g.s.map((x,xi)=>{
         const id = gi+'_'+xi, k = _zt.kol[id]||0;
         return `<div class="zt-str" data-poisk="${(x.m+' '+x.c+' '+x.z).toLowerCase()}" style="padding:8px 0;border-top:1px solid var(--border,#e5e7eb)">
@@ -772,7 +778,7 @@ window.pgZayavkaTovar = function(){
             <button class="btn" id="uch-zt-plus-${id}" onclick="ztKol('${id}',1)">+</button>
             ${k>=x.max?'<span style="font-size:12.5px">Больше на складе нет: предел по складу.</span>':''}</div>`}</div>`;
       }).join('')).join('')
-      + ztDobHtml()
+      + ztDobHtml() + ztDchHtml() + ztDchBlok() + ztItog()
       + `<textarea class="fc" rows="2" placeholder="Что не так в заявке (по желанию)" style="margin-top:12px;font-family:inherit"></textarea>
       <button class="btn bp bbl" id="uch-zt-send" style="min-height:44px;margin-top:8px" onclick="ztOtpravit()">📤 Отправить заявку</button>
       <button class="btn" onclick="_zt=ztNovyy();ztRaschet()">Рассчитать заново</button>`;
@@ -792,10 +798,60 @@ window.ztKol = function(id, d){
 };
 window.ztPoisk = function(q){
   q = q.trim().toLowerCase();
-  document.querySelectorAll('.zt-str').forEach(el=>{ el.style.display = !q || el.dataset.poisk.split(' ').some(w=>w===q||w.indexOf(q)===0&&q.length>2) ? '' : 'none'; });
+  let osn = 0, dch = 0;
+  document.querySelectorAll('.zt-str').forEach(el=>{ const da = !q || el.dataset.poisk.split(' ').some(w=>w===q||w.indexOf(q)===0&&q.length>2);
+    el.style.display = da ? '' : 'none'; if(da) el.classList.contains('zt-dobm') ? dch++ : osn++; });
+  // как в боевой: вещи нет в основной части, а в добавочной есть - так и пишем
+  const pi = document.getElementById('uch-zt-pinfo');
+  if(pi) pi.textContent = q && dch ? (osn ? 'Найдено строк: '+osn+', в добавочной части моделей: '+dch : 'В основной части не нашлось, в добавочной части моделей: '+dch) : '';
 };
 function ztSumma(pred){ let n=0; ZT_RAZDELY.forEach((g,gi)=>g.s.forEach((x,xi)=>{ n += pred ? x.k : (_zt.kol[gi+'_'+xi]||0); }));
-  if(!pred) Object.keys(_zt.dob||{}).forEach(z=>{ n += _zt.dob[z]; }); return n; }
+  if(!pred) Object.keys(_zt.dob||{}).forEach(z=>{ n += _zt.dob[z]; });
+  if(!pred) n += ztDchSht(); return n; }
+function ztDchSht(){ let n = 0; ZT_DOBCH.forEach(d=>((_zt.dch||{})[d.t]||[]).forEach(x=>{ if(!x.ud) n += x.k; })); return n; }
+// Блок «Добавочная часть - по желанию»: одна строка на модель, кнопка «Добавить» или «в заявке N шт» и «убрать».
+function ztDchBlok(){
+  return `<div class="ct" style="margin-top:16px">Добавочная часть - по желанию</div>
+    <div class="rnote" style="margin-top:4px">Эти модели в основную заявку не вошли: по каждой магазину нужно меньше 8 шт и продаж ждём меньше чем на 20 000 ₸. Нужное добавьте: склад соберёт его вместе с заявкой.</div>`
+    + ZT_DOBCH.map(d=>{
+      const sht = d.s.reduce((a,x)=>a+x.k,0), v = _zt.dch[d.t], vSht = v ? v.reduce((a,x)=>a+(x.ud?0:x.k),0) : 0;
+      const cveta = [...new Set(d.s.map(x=>x.c))].map(c=>`<div style="font-size:13px">${c}: ${d.s.filter(x=>x.c===c).map(x=>x.z==='-'?x.k+' шт':x.z+' '+x.k).join(', ')}</div>`).join('');
+      return `<div class="zt-str zt-dobm" data-poisk="${(d.m+' '+d.lot+' '+d.s.map(x=>x.c+' '+x.z).join(' ')).toLowerCase()}" style="display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--border,#e5e7eb)">
+        <div><div><b>${d.m}</b></div><div style="font-size:12.5px;color:var(--muted,#667085)">Лот ${d.lot} · ${sht} шт на ${ztTg(sht*d.cena)} ₸</div>${cveta}</div>
+        <div style="display:flex;gap:8px;align-items:center">${v ? `<span class="tag">в заявке ${vSht} шт</span><button class="btn" onclick="ztDch('${d.t}',0)">убрать</button>`
+          : `<button class="btn" id="uch-zt-dch-${d.t}" style="min-height:44px" onclick="ztDch('${d.t}',1)">Добавить</button>`}</div></div>`;
+    }).join('');
+}
+// Раздел заявки «Из добавочной части»: строки правятся как все, но не больше свободного на складе.
+function ztDchHtml(){
+  const d = ZT_DOBCH.filter(x=>_zt.dch[x.t]);
+  if(!d.length) return '';
+  return `<div class="ct" style="margin-top:12px">Из добавочной части</div>` + d.map(m=>_zt.dch[m.t].map((x,i)=>{ const s = m.s[i];
+    return `<div class="zt-str" data-poisk="${(m.m+' '+s.c+' '+s.z).toLowerCase()}" style="padding:8px 0;border-top:1px solid var(--border,#e5e7eb)${x.ud?';opacity:.55':''}">
+      <div><b>${m.m}</b> · ${s.c} · ${s.z}</div>
+      <div style="font-size:12.5px;color:var(--muted,#667085)">Почему столько: Из добавочной части: по модели магазину нужно меньше 8 шт.</div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px">${x.ud
+        ? `<span style="font-size:12.5px">удалено</span><button class="btn" onclick="ztDchStr('${m.t}',${i},'vernut')">вернуть</button>`
+        : `<button class="btn" onclick="ztDchStr('${m.t}',${i},-1)">-</button><b>${x.k}</b>
+        <button class="btn" onclick="ztDchStr('${m.t}',${i},1)">+</button>
+        <button class="btn" onclick="ztDchStr('${m.t}',${i},'udalit')">удалить</button>
+        <span style="font-size:12.5px">система предлагала 0</span>
+        ${x.k>=s.sv?'<span style="font-size:12.5px">Больше на складе нет: предел по складу.</span>':''}`}</div></div>`; }).join('')).join('');
+}
+function ztItog(){
+  const v = ztSumma(false), dch = ztDchSht();
+  return `<div class="rnote" style="margin-top:12px">${dch ? 'Система предложила '+ztSumma(true)+' шт, в заявке '+v+' шт (из добавочной части '+dch+' шт).' : 'Система предложила '+ztSumma(true)+' шт, в заявке '+v+' шт.'}</div>`;
+}
+window.ztDch = function(t, vkl){
+  const d = ZT_DOBCH.find(x=>x.t===t); if(!d) return;
+  if(vkl){ _zt.dch[t] = d.s.map(x=>({k:x.k, ud:false})); tr.sobytie('act:zayavka_dobavochnaya'); } else delete _zt.dch[t];
+  pgZayavkaTovar();
+};
+window.ztDchStr = function(t, i, d){
+  const m = ZT_DOBCH.find(x=>x.t===t), x = _zt.dch[t] && _zt.dch[t][i]; if(!m || !x) return;
+  if(d==='udalit') x.ud = true; else if(d==='vernut') x.ud = false; else x.k = Math.max(0, Math.min(m.s[i].sv, x.k+d));
+  pgZayavkaTovar();
+};
 window.ztOtpravit = function(){
   _zt.status = 'отправлена';
   _zt.ist.unshift({d:'Понедельник', st:'отправлена', pred:ztSumma(true), otp:ztSumma(false)});
@@ -3543,7 +3599,9 @@ seller:[
       'Заявку отправляют каждую неделю до конца понедельника (с 23.11.2026), задач в Битриксе на неё больше нет. '
       +'Не отправили - во вторник утром 1 балл: управляющему, если он в понедельник на смене, иначе продавцам на смене. '
       +'Пока склад не взял заявку в работу, её можно вернуть на правку или отменить. Подробно - курс «Заявка на товар со склада».',
-      'Нужной вещи нет в заявке - «📷 Сканировать» и наведите камеру телефона на бирку: программа покажет, что это за вещь, сколько её на складе и свободно, и кнопку «Добавить 1 шт». Добавленное попадает в раздел «Добавлено магазином».'],
+      'Нужной вещи нет в заявке - «📷 Сканировать» и наведите камеру телефона на бирку: программа покажет, что это за вещь, сколько её на складе и свободно, и кнопку «Добавить 1 шт». Добавленное попадает в раздел «Добавлено магазином».',
+      'С 1.12.2026 заявка из двух частей. В основной - модели, по которым магазину нужно от 8 шт или продаж от 20 000 ₸. '
+      +'Под ней блок «Добавочная часть - по желанию»: модели, по которым нужно меньше. «Добавить» кладёт модель целиком, все цвета и размеры, в раздел «Из добавочной части» - там количество правится как обычно.'],
   zad:'Нажмите «Рассчитать заявку», затем «Отправить заявку».', tyk:'#uch-zt-calc,#uch-zt-send,#n-pgZayavkaTovar,#m-pgZayavkaTovar,#s-pgZayavkaTovar'},
  {t:'Что нового', cel:'page:pgChangelog',
   txt:['Программа меняется часто. Что поменялось — человеческими словами, по датам — на странице «Что нового». '
@@ -3790,7 +3848,9 @@ manager:[
       'Заявку отправляют каждую неделю до конца понедельника (с 23.11.2026), задач в Битриксе на неё больше нет. '
       +'Не отправили - во вторник утром 1 балл: управляющему, если он в понедельник на смене, иначе продавцам на смене. '
       +'Пока склад не взял заявку в работу, её можно вернуть на правку или отменить. Подробно - курс «Заявка на товар со склада».',
-      'Нужной вещи нет в заявке - «📷 Сканировать» и наведите камеру телефона на бирку: программа покажет, что это за вещь, сколько её на складе и свободно, и кнопку «Добавить 1 шт». Добавленное попадает в раздел «Добавлено магазином».'],
+      'Нужной вещи нет в заявке - «📷 Сканировать» и наведите камеру телефона на бирку: программа покажет, что это за вещь, сколько её на складе и свободно, и кнопку «Добавить 1 шт». Добавленное попадает в раздел «Добавлено магазином».',
+      'С 1.12.2026 заявка из двух частей. В основной - модели, по которым магазину нужно от 8 шт или продаж от 20 000 ₸. '
+      +'Под ней блок «Добавочная часть - по желанию»: модели, по которым нужно меньше. «Добавить» кладёт модель целиком, все цвета и размеры, в раздел «Из добавочной части» - там количество правится как обычно.'],
   zad:'Нажмите «Рассчитать заявку», затем «Отправить заявку».', tyk:'#uch-zt-calc,#uch-zt-send,#n-pgZayavkaTovar,#m-pgZayavkaTovar,#s-pgZayavkaTovar'},
  {t:'Что нового', cel:'page:pgChangelog',
   txt:['Программа меняется часто. Что поменялось — человеческими словами, по датам — на странице «Что нового». '
