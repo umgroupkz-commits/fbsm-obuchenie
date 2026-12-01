@@ -1434,9 +1434,46 @@ function ztSklad(){
         ${z.st==='в работе'?`<button class="btn" onclick="alert('В боевой программе скачается Excel: модель, цвет, размер, лот, артикул, штук.')">Скачать в Excel</button>
           <input class="fc" id="uch-zs-kom-${i}" placeholder="Комментарий магазину" style="max-width:260px">
           <button class="btn bp" id="uch-zs-zakryt-${i}" onclick="ztS(${i},'закрыта')">Закрыть заявку</button>`:''}</div>`}</div>`).join('')
+    + (admin ? '' : ztListHtml())
     + `</div>`);
 }
 window.ztS = function(i, st){ _zs[i].st = st; if(st==='закрыта') tr.sobytie('act:zayavka_sklad'); ztSklad(); };
+// Сборочный лист по моделям (с 1.12.2026, Андрей «Да, делай»): открытых заявок две и больше - галки (по умолчанию все) и «Собрать лист».
+// Строка - модель, цвет, размер: «Всего» и колонка на каждую заявку. Лист только читает заявки: взять, закрыть, отклонить - по одной.
+// n - штук по заявкам _zs[0] (Алматы) и _zs[1] (Астана, Манаса); суммы сходятся с их sht (7 и 5).
+const ZS_LIST = [
+  {lot:'2601', m:'Толстовка оверсайз', c:'чёрный', r:[{z:'M', n:[2,1]}, {z:'L', n:[0,1]}]},
+  {lot:'2604', m:'Джинсы прямые', c:'синий', r:[{z:'30', n:[1,0]}, {z:'32', n:[1,2]}]},
+  {lot:'2611', m:'Футболка базовая', c:'белый', r:[{z:'L', n:[3,1]}]},
+];
+let _zsL = {vyb:null, list:false};
+function ztListHtml(){
+  const otkr = _zs.map((z,i)=>i).filter(i=>_zs[i].st==='отправлена'||_zs[i].st==='в работе');
+  if(otkr.length < 2) return '';
+  if(!_zsL.vyb) _zsL.vyb = {};
+  otkr.forEach(i=>{ if(_zsL.vyb[i]===undefined) _zsL.vyb[i] = true; });
+  let h = `<div class="ct" style="margin-top:16px">Сборочный лист по моделям</div>
+    <div class="rnote" style="margin-top:4px">Отметьте заявки и соберите один лист: к каждой модели подходите один раз и раскладывайте по магазинам. Брать в работу, закрывать и отклонять заявки - по одной, как раньше.</div>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;margin:8px 0">` + otkr.map(i=>`<label style="display:flex;gap:8px;align-items:center;min-height:44px">
+      <input type="checkbox" style="width:22px;height:22px" ${_zsL.vyb[i]?'checked':''} onchange="_zsL.vyb[${i}]=this.checked;_zsL.list=false;ztSklad()"><span>${_zs[i].mag}</span></label>`).join('') + `</div>
+    <button class="btn bp" id="uch-zs-list" style="min-height:44px" onclick="ztList()">Собрать лист</button>`;
+  if(!_zsL.list) return h;
+  const kol = otkr.filter(i=>_zsL.vyb[i]);
+  if(!kol.length) return h + `<div class="rnote">Отметьте хотя бы одну заявку.</div>`;
+  const mod = ZS_LIST.map(m=>({...m, r:m.r.filter(x=>kol.some(i=>x.n[i]>0))})).filter(m=>m.r.length);
+  const strok = mod.reduce((a,m)=>a+m.r.length,0), sht = mod.reduce((a,m)=>a+m.r.reduce((b,x)=>b+kol.reduce((c,i)=>c+x.n[i],0),0),0);
+  const podh = kol.reduce((a,i)=>a+ZS_LIST.filter(m=>m.r.some(x=>x.n[i]>0)).length,0);
+  h += `<div class="rnote" style="margin-top:10px">Моделей ${mod.length}, строк ${strok}, штук ${sht}. По заявкам отдельно подходов к моделям: ${podh}.</div>
+    <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13.5px">
+    <thead><tr><th style="text-align:left;padding:6px">Размер</th><th style="padding:6px">Всего</th>${kol.map(i=>`<th style="padding:6px">${_zs[i].mag}</th>`).join('')}</tr></thead><tbody>`
+    + mod.map(m=>{ const vs = m.r.reduce((a,x)=>a+kol.reduce((b,i)=>b+x.n[i],0),0);
+      return `<tr><td colspan="${2+kol.length}" style="padding:8px 6px 4px;border-top:1px solid var(--border,#e5e7eb)"><b>${m.m}</b> · <span>${m.c}</span> · <span>лот ${m.lot}</span> · <span>всего ${vs} шт</span></td></tr>`
+        + m.r.map(x=>`<tr><td style="padding:4px 6px">${x.z}</td><td style="padding:4px 6px;text-align:center"><b>${kol.reduce((b,i)=>b+x.n[i],0)}</b></td>${kol.map(i=>`<td style="padding:4px 6px;text-align:center">${x.n[i]||''}</td>`).join('')}</tr>`).join(''); }).join('')
+    + `</tbody></table></div>
+    <button class="btn" style="margin-top:8px" onclick="alert('В боевой программе скачается тот же лист файлом: лот, модель, цвет, размер, артикул, всего и колонка на каждую заявку.')">Скачать в Excel</button>`;
+  return h;
+}
+window.ztList = function(){ _zsL.list = true; tr.sobytie('act:zayavka_list'); ztSklad(); };
 
 // ── заявки на хоз. нужды: по магазинам, каждая строка отдельно (08.10.2026) ──
 // (руководитель АХО отмечает, администратор смотрит)
