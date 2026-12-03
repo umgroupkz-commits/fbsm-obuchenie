@@ -726,7 +726,21 @@ const ZT_DOBCH = [
 ];
 const ztTg = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 let _zt = null;
-function ztNovyy(){ return {raschet:false, kol:{}, status:'', vkl:'z', ist:[], dob:{}, skan:false, dch:{}}; }
+function ztNovyy(){ return {raschet:false, kol:{}, status:'', vkl:'z', ist:[], dob:{}, skan:false, dch:{}, star:false}; }
+// Старый черновик (с 3.12.2026, Андрей «Да, запретить», zayavki-sklad миграция 031, экран 63b665f): остатки после расчёта обновились -
+// отправить нельзя, только «Рассчитать заново». Этот экран открывают урок «Заявка устарела» и окно в курсе.
+window.pgZayavkaStaraya = function(){
+  _zt = ztNovyy(); _zt.raschet = true; _zt.star = true;
+  ZT_RAZDELY.forEach((g,gi)=>g.s.forEach((x,xi)=>{ _zt.kol[gi+'_'+xi] = x.k; }));
+  pgZayavkaTovar();
+};
+window.ztZanovo = function(){ const ist = _zt.ist; _zt = ztNovyy(); _zt.ist = ist; ztRaschet(); };
+function ztStarPlashka(){
+  return `<div class="alert ae" style="display:block;margin-bottom:10px"><div><b>Заявка устарела, отправить её нельзя.</b></div>
+      <div>Она посчитана по остаткам на 12 ноября, а есть свежее: на 29 ноября.</div>
+      <div>Нажмите «Рассчитать заново». Правки этого черновика пропадут: если они нужны, сначала скачайте заявку.</div>
+      <button class="btn bp" id="uch-zt-zanovo" style="min-height:44px;margin-top:10px" onclick="ztZanovo()">Рассчитать заново</button></div>`;
+}
 // Сканер (с 24.11.2026, штрихкоды из 1С): вещь не из заявки - «Это <модель>, <цвет>. Этой вещи нет в заявке.»,
 // по размерам «на складе N шт, свободно M» и «Добавить 1 шт» (только в своём черновике и при свободном > 0).
 // В тренажёре камера не включается: кнопка показывает, что программа ответит на бирку.
@@ -766,7 +780,7 @@ window.pgZayavkaTovar = function(){
   } else {
     const svob = 8;
     const mesto = ztMesto();
-    telo = `<div class="rnote" style="margin-top:0"><div>Свободно места: ${String(Math.max(0,Math.round((svob-mesto)*10)/10)).replace('.',',')} из 40 условных единиц.</div>
+    telo = (_zt.star ? ztStarPlashka() : '') + `<div class="rnote" style="margin-top:0"><div>Свободно места: ${String(Math.max(0,Math.round((svob-mesto)*10)/10)).replace('.',',')} из 40 условных единиц.</div>
         ${mesto>svob?'<div style="color:var(--red)">Заявка больше свободного места - отправить всё равно можно.</div>':''}</div>
       <div style="display:flex;gap:8px;margin-bottom:10px"><input class="fc" placeholder="Поиск: модель, артикул, цвет, размер, лот" style="flex:1;margin:0" value="${_zt.skan?ZT_SKAN.kod:''}" oninput="_zt.skan=false;ztPoisk(this.value);document.getElementById('uch-zt-info').innerHTML=''">
       <button class="btn" id="uch-zt-skan" style="min-height:44px" onclick="ztSkan()">📷 Сканировать</button></div>
@@ -782,9 +796,12 @@ window.pgZayavkaTovar = function(){
             ${k>=x.max?'<span style="font-size:12.5px">Больше на складе нет: предел по складу.</span>':''}</div>`}</div>`;
       }).join('')).join('')
       + ztDobHtml() + ztDchHtml() + ztDchBlok() + ztItog()
-      + `<textarea class="fc" rows="2" placeholder="Что не так в заявке (по желанию)" style="margin-top:12px;font-family:inherit"></textarea>
+      + (_zt.star ? `<div class="rnote">Отправить нельзя: остатки с тех пор обновились.</div>
+      <button class="btn bp" style="min-height:44px" onclick="ztZanovo()">Рассчитать заново</button>
+      <button class="btn" id="uch-zt-skachat" style="min-height:44px" onclick="alert('В боевой программе скачается файл заявки с вашими правками.')">Скачать заявку</button>`
+      : `<textarea class="fc" rows="2" placeholder="Что не так в заявке (по желанию)" style="margin-top:12px;font-family:inherit"></textarea>
       <button class="btn bp bbl" id="uch-zt-send" style="min-height:44px;margin-top:8px" onclick="ztOtpravit()">📤 Отправить заявку</button>
-      <button class="btn" onclick="_zt=ztNovyy();ztRaschet()">Рассчитать заново</button>`;
+      <button class="btn" onclick="ztZanovo()">Рассчитать заново</button>`);
   }
   setContent(`<div class="card" style="max-width:760px">${tabs}<div class="ct">📦 Заявка на товар со склада · ${MAG}</div>
     <div class="rnote">Отправляйте каждую неделю до конца понедельника. Не отправили - во вторник утром 1 балл: управляющему, если он в понедельник на смене, иначе продавцам на смене.</div>
@@ -3813,6 +3830,11 @@ seller:[
       'С 1.12.2026 заявка из двух частей. В основной - модели, по которым магазину нужно от 8 шт или продаж от 20 000 ₸. '
       +'Под ней блок «Добавочная часть - по желанию»: модели, по которым нужно меньше. «Добавить» кладёт модель целиком, все цвета и размеры, в раздел «Из добавочной части» - там количество правится как обычно.'],
   zad:'Нажмите «Рассчитать заявку», затем «Отправить заявку».', tyk:'#uch-zt-calc,#uch-zt-send,#n-pgZayavkaTovar,#m-pgZayavkaTovar,#s-pgZayavkaTovar'},
+ {t:'Заявка устарела', otkryt:'pgZayavkaStaraya', cel:'act:zayavka_tovar',
+  txt:['С 3.12.2026 старый черновик заявки отправить нельзя. Остатки обновляются каждую ночь, и количества в нём уже неверны. Рассчитали заявку - отправьте в тот же день.',
+       'Вверху такого черновика плашка «Заявка устарела, отправить её нельзя», а вместо «Отправить заявку» - «Рассчитать заново». Правки старого черновика пропадут: если они нужны, сначала «Скачать заявку».',
+       'Вернули отправленную заявку на правку, а остатки с тех пор обновились - её тоже можно только рассчитать заново.'],
+  zad:'Нажмите «Рассчитать заново», затем «Отправить заявку».', tyk:'#uch-zt-zanovo,#uch-zt-send'},
  {t:'Что нового', cel:'page:pgChangelog',
   txt:['Программа меняется часто. Что поменялось — человеческими словами, по датам — на странице «Что нового». '
       +'Она открывается щелчком по строке версии внизу бокового меню, а на телефоне — внизу листа «Ещё». '
@@ -4061,6 +4083,11 @@ manager:[
       'С 1.12.2026 заявка из двух частей. В основной - модели, по которым магазину нужно от 8 шт или продаж от 20 000 ₸. '
       +'Под ней блок «Добавочная часть - по желанию»: модели, по которым нужно меньше. «Добавить» кладёт модель целиком, все цвета и размеры, в раздел «Из добавочной части» - там количество правится как обычно.'],
   zad:'Нажмите «Рассчитать заявку», затем «Отправить заявку».', tyk:'#uch-zt-calc,#uch-zt-send,#n-pgZayavkaTovar,#m-pgZayavkaTovar,#s-pgZayavkaTovar'},
+ {t:'Заявка устарела', otkryt:'pgZayavkaStaraya', cel:'act:zayavka_tovar',
+  txt:['С 3.12.2026 старый черновик заявки отправить нельзя. Остатки обновляются каждую ночь, и количества в нём уже неверны. Рассчитали заявку - отправьте в тот же день.',
+       'Вверху такого черновика плашка «Заявка устарела, отправить её нельзя», а вместо «Отправить заявку» - «Рассчитать заново». Правки старого черновика пропадут: если они нужны, сначала «Скачать заявку».',
+       'Вернули отправленную заявку на правку, а остатки с тех пор обновились - её тоже можно только рассчитать заново.'],
+  zad:'Нажмите «Рассчитать заново», затем «Отправить заявку».', tyk:'#uch-zt-zanovo,#uch-zt-send'},
  {t:'Что нового', cel:'page:pgChangelog',
   txt:['Программа меняется часто. Что поменялось — человеческими словами, по датам — на странице «Что нового». '
       +'Она открывается щелчком по строке версии внизу бокового меню, а на телефоне — внизу листа «Ещё». '
