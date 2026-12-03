@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<title>Аттестация FBSM - письменный экзамен</title>
+<title>FBSM</title>
 <!--
   Письменный экзамен аттестации продавцов (29.10.2026, модуль attestaciya в «Сетки з.п»).
   Здесь только оболочка: вопросы без ответов приходят с функции attestaciya, проверяет сервер,
@@ -41,6 +41,8 @@
   .yaz { position:fixed; top:10px; right:10px; z-index:9; display:flex; border-radius:999px; overflow:hidden; box-shadow:0 1px 4px rgba(0,0,0,.25); font:600 13px/1 system-ui, sans-serif; }
   .yaz button { border:0; padding:8px 12px; cursor:pointer; background:#fff; color:#22307E; }
   .yaz button.on { background:#22307E; color:#fff; }
+  /* На телефоне переключатель языка закрывал «Осталось …» в липкой полосе (3.12.2026): он уезжает вместе с верхом страницы. */
+  @media (max-width:980px) { .yaz { position:absolute; } .wrap { padding-top:56px; } }
   .ok { color:var(--ok); } .warn { color:var(--warn); }
   ul { padding-left:20px; }
 </style>
@@ -67,6 +69,7 @@
       zamenen: "Эта ссылка больше не действует: вам разрешена пересдача. Откройте новую - кнопка на главной странице программы FBSM.",
       zakrytPer: "Пересдача была открыта до {0} включительно. Вопросы - к руководителю.",
       vstavka: "Вставлять текст нельзя - напишите своими словами.",
+      zachem: "", zachemPr: ["Это не аттестация: пояс и надбавку за него проверка не меняет.", "Она нужна, чтобы убедиться: вы знаете инструкции своей работы и справитесь с обычными ситуациями сами. Не получится - будет пересдача."],
       zaglPr: "Проверка знаний FBSM", vvodPr: "Здравствуйте, {0}! Проверку знаний нужно пройти до {1} включительно.",
       sostavPr: "Тест - {0} вопросов, ситуаций - {1}. Время - {2} минут с момента, как нажмёте «Начать». Попытка одна.",
       pravilaPr: ["Отвечайте сами, без подсказок, конспектов и чужой помощи.", "Во время проверки не открывайте курсы и инструкции обучения: это считается списыванием.",
@@ -88,6 +91,7 @@
       zamenen: "Бұл сілтеме енді жарамсыз: сізге қайта тапсыруға рұқсат берілді. Жаңасын ашыңыз - батырма FBSM бағдарламасының басты бетінде.",
       zakrytPer: "Қайта тапсыру {0} қоса алғанда ашық болды. Сұрақтар болса - жетекшіге.",
       vstavka: "Мәтін қоюға болмайды - өз сөзіңізбен жазыңыз.",
+      zachem: "", zachemPr: ["Бұл аттестация емес: тексеру белбеуді де, белбеу үшін үстеме ақыны да өзгертпейді.", "Ол өз жұмысыңыздың нұсқаулықтарын білетініңізге және үйреншікті жағдайларды өзіңіз шеше алатыныңызға көз жеткізу үшін керек. Тапсыра алмасаңыз, қайта тапсыру болады."],
       zaglPr: "FBSM білімін тексеру", vvodPr: "Сәлеметсіз бе, {0}! Білімді тексеруден өту мерзімі - {1} (қоса алғанда).",
       sostavPr: "Тест - {0} сұрақ, жағдайлар - {1}. Уақыт - «Бастау» батырмасын басқаннан бастап {2} минут. Мүмкіндік бір рет.",
       pravilaPr: ["Өзіңіз жауап беріңіз: кеңессіз, конспектісіз және басқаның көмегінсіз.", "Тексеру кезінде оқу курстары мен нұсқаулықтарды ашпаңыз: бұл көшіру болып саналады.",
@@ -204,7 +208,8 @@
       return;
     }
     if (D.status === "ne_nachat") {
-      app.innerHTML = h + '<div class="card"><p><b>' + esc(t("vvod", D.imya, D.proverka ? den(D.doData) : mesyac(D.mesyac))) + "</b></p><p>" + esc(t("sostav", D.voprosov, D.keysov, D.minut)) + "</p><ul>"
+      app.innerHTML = h + '<div class="card"><p><b>' + esc(t("vvod", D.imya, D.proverka ? den(D.doData) : mesyac(D.mesyac))) + "</b></p>"
+        + (t("zachem") ? "<p><b>" + esc(t("zachem")[0]) + "</b> " + esc(t("zachem")[1]) + "</p>" : "") + "<p>" + esc(t("sostav", D.voprosov, D.keysov, D.minut)) + "</p><ul>"
         + t("pravila").map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + '</ul><button class="btn" id="nachat">' + esc(t("nachat")) + "</button></div>";
       document.getElementById("nachat").onclick = function () { this.disabled = true; zagruzit("ekzamenNachat"); };
       return;
