@@ -102,6 +102,29 @@ body.tgnap .layout{padding-top:var(--tgnap-h,44px)}
 .ts{background:var(--gl);color:var(--green)}.tw{background:var(--al);color:var(--amber)}
 .td{background:var(--rl);color:var(--red)}.ti{background:var(--bl);color:var(--bd)}
 .tw-wrap{overflow-x:auto}
+/* Карточка сотрудника (3.12.2026) */
+.kr{max-width:980px}.kr a{color:var(--blue)}
+.kr-ssylka{background:none;border:none;font:inherit;color:var(--blue);cursor:pointer;text-align:left;padding:6px 0;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--border)}
+.kr-ssylka:hover{text-decoration-color:currentColor}
+.kr-sh{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.kr-kto{flex:1;min-width:200px;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.kr-imya{font-size:20px;font-weight:700;line-height:1.25}
+.kr-pod{font-size:12.5px;color:var(--muted);line-height:1.45}
+.kr-kn{display:flex;gap:8px;flex-wrap:wrap}
+.kr-vkl{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:.75rem}
+.kr-setka{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.75rem}
+.kr-pl{display:flex;flex-direction:column;align-items:center;gap:4px;border:1px solid transparent;font:inherit;color:var(--text);cursor:pointer;background:var(--surface);border-color:var(--border);min-height:92px}
+.kr-pl:hover{border-color:var(--blue)}
+.kr-den{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;padding:10px 0;border-top:1px solid var(--border);font-size:14px;line-height:1.45}
+.kr-data{text-align:center;line-height:1.2}.kr-data b{display:block;font-size:17px}.kr-data span{font-size:12px;color:var(--muted)}
+.kr-met{text-align:right;max-width:190px}
+.kr-otch summary{cursor:pointer;color:var(--blue);font-size:13px;padding:4px 0}
+.kr-ob{padding:12px 0;border-top:1px solid var(--border);font-size:14px;line-height:1.5}.kr-ob:first-child{border-top:none;padding-top:0}
+@media(max-width:640px){
+  .kr-vkl{flex-wrap:nowrap;overflow-x:auto;margin:0 -2px .75rem;padding:2px;scrollbar-width:none}.kr-vkl .btn{flex:none}
+  .kr-setka{grid-template-columns:1fr 1fr}
+  .kr-den{grid-template-columns:38px minmax(0,1fr)}.kr-met{grid-column:2;text-align:left;max-width:none}
+}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th{background:var(--s2);padding:8px 10px;text-align:left;font-weight:600;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px;white-space:nowrap}
 td{padding:8px 10px;border-bottom:1px solid var(--border)}
@@ -434,7 +457,7 @@ tr:hover td{background:var(--s2)}
 //  Ни один клик не уходит на сервер. Двадцать человек, тренирующихся
 //  в боевой базе, оставили бы там записи в зарплате и графике.
 // ══════════════════════════════════════════════════════════════
-const VERSIYA_BOEVOY = '2026-12-03 · 6';
+const VERSIYA_BOEVOY = '2026-12-03 · 8';
 const TEL_RUK = '77771865433';
 
 // ── кто может учиться ──
@@ -512,13 +535,25 @@ function nav(fn){
 }
 
 const MOB_SHORT = {'Ввод продаж':'Продажи','Отчёт магазина':'Отчёт','Начисление ЗП':'Зарплата',
-  'История продавцов':'Продавцы','История отчётов':'Отчёты','Что нового':'Новое','Вычеты из ЗП':'Вычеты','Конструктор ЗП':'Конструктор','Вакансии HR':'Вакансии',
+  'История продавцов':'Продавцы','История отчётов':'Отчёты','Что нового':'Новое','Вычеты из ЗП':'Вычеты','Вакансии HR':'Вакансии',
   'Мой дашборд':'Дашборд','Отметка смены':'Смена','Сотрудники':'Люди',
-  'Проверка точки':'Проверка','Заявки на хоз. нужды':'Заявки','Хоз. заявка':'Заявка','Отчёты офиса':'Офис','Отчёт за день':'Мой отчёт'};
+  'Антирейтинг':'Погода','Достижения':'Награды','Проверка точки':'Проверка','Заявки на хоз. нужды':'Заявки','Хоз. заявка':'Заявка','Заявка на товар':'Товар','Заявки на товар':'Товар','Заявки магазинов':'Заявки','Отчёты офиса':'Офис','Отчёт за день':'Мой отчёт'};
+// Нижняя панель телефона по ролям - копия MOB_BAR боевой; ролей нет здесь - первые пять пунктов меню.
+const MOB_BAR = {
+  seller:['pgDash','pgEnter','pgHist','pgSchedule','pgShopReport'],
+  manager:['pgReport','pgDash2','pgSchedule','pgShopReport','pgMgrDash'],
+  // Отчёт офиса — в быстром доступе, как отчёт у продавца (решение владельца 02.10.2026).
+  immgr:['pgRunner','pgOtchet','pgRunnerHist','pgRunnerZP','pgMoiList'],
+  streammgr:['pgRunner','pgOtchet','pgRunnerHist','pgEfirZP','pgShopReport'],
+  accountant:['pgPayroll','pgOtchet','pgVychety','pgKassa','pgSchedule'],
+  aho:['pgSchedule','pgOtchet','pgProverka','pgMoiList','pgVychety'],
+  hr:['pgOtchet','pgVakansii','pgMoiList','pgAntireiting','pgAchivki'],
+  smm:['pgOtchet','pgMoiList','pgAntireiting','pgAchivki'],
+};
 
 function setupMobile(items){
   const flat = items.filter(i=>!i.g);
-  const inBar = flat.length>6 ? flat.slice(0,5) : flat;
+  const order = MOB_BAR[CU.role], inBar = order ? order.map(fn=>flat.find(i=>i.fn===fn)).filter(Boolean) : flat.length>6 ? flat.slice(0,5) : flat;
   let bar = inBar.map(i=>`<button class="mni" id="m-${i.fn}" onclick="${i.fn}()">`
     +`<span class="i">${i.ic}</span><span class="l">${MOB_SHORT[i.l]||i.l}</span></button>`).join('');
   if(flat.length>inBar.length)
@@ -612,6 +647,8 @@ function menyu(){
     const vtoraya=items.findIndex((i,k)=>k>0&&i.g);
     items.splice(vtoraya>0?vtoraya:items.length,0,{ic:'🧰',l:'Хоз. заявка',fn:'pgHozZayavka'});
   }
+  // «Моя карточка» - у каждого рядом с расчётным листом (с 3.12.2026); главный администратор открывает карточки из «Сотрудников».
+  if(CU.role!=='admin'){ const i=items.findIndex(x=>x.fn==='pgMoiList'); items.splice(i>=0?i:items.length,0,{ic:'👤',l:'Моя карточка',fn:'pgMoyaKartochka'}); }
   if(!items.some(i=>i.fn==='pgChangelog')) items.push({g:'Программа'},{ic:'📝',l:'Что нового',fn:'pgChangelog'});
   return items;
 }
@@ -1796,7 +1833,7 @@ window.uchOsporit = function(){
     <button class="btn bp bbl tr-tyk" id="uch-osp-send" onclick="uchOspSend(this)">Отправить</button></div>`;
   document.body.appendChild(ov);
 };
-window.uchOspSend = function(b){ b.closest('.ov').remove(); _osporil = true; tr.sobytie('act:osporil'); pgAntireiting(); };
+window.uchOspSend = function(b){ b.closest('.ov').remove(); _osporil = true; tr.sobytie('act:osporil'); _page==='pgMoyaKartochka' ? uchKrVkl('bally') : pgAntireiting(); };
 
 // ── Достижения: игрушечные люди и награды ──
 // Повторяет боевую 2026-09-20 · 26: статуэтки — картинками из stat/, карточка
@@ -3759,13 +3796,74 @@ window.uchVychUdalilDa = function(b,i){
 };
 
 // ── сотрудники ──
+// ── «Моя карточка» и карточка сотрудника (с 3.12.2026, боевая 2026-12-03 · 7, «Система учёта и зарплата») ──
+// Сотрудник видит только свою («Моя карточка» в меню), главный администратор - любого: нажать на имя в «Сотрудниках».
+// Вкладки и плитки - как в боевой, внутри по паре выдуманных строк: состав вкладок ещё может поменяться, подробно не разбираем.
+const KR_VKL_U = [['svodka','Сводка'],['dni','Смены и отчёты'],['prodazhi','Продажи'],['zp','Зарплата'],['bally','Антирейтинг'],
+  ['nagrady','Награды'],['obyasn','Объяснительные'],['ucheba','Обучение']];
+let _kr = null;
+function krKto(){
+  if(_kr.chuzh) return USERS.find(u=>u.id===_kr.chuzh);
+  return {id:'me', name:CU.name, role:CU.role, shop:CU.shop};
+}
+const krProdaetU = r => r==='seller' || r==='streamer';
+window.pgMoyaKartochka = function(){ _kr = {vkl:'svodka', mes:'09'}; uchKrRis('pgMoyaKartochka', 'Моя карточка'); };
+window.uchKrChel = function(id){ _kr = {vkl:'svodka', mes:'09', chuzh:id}; tr.sobytie('act:kartochka_chel'); uchKrRis('pgSellers', 'Карточка сотрудника'); };
+window.uchKrVkl = function(v, plitka){ _kr.vkl = v; if(plitka || v!=='svodka') tr.sobytie('act:kartochka'); uchKrRis(_kr.chuzh ? 'pgSellers' : 'pgMoyaKartochka', _kr.chuzh ? 'Карточка сотрудника' : 'Моя карточка'); };
+function uchKrRis(str, zag){
+  nav(str); setTitle(zag); setBadge('');
+  const c = krKto(), v = _kr.vkl;
+  const vkl = KR_VKL_U.filter(x=>x[0]!=='prodazhi' || krProdaetU(c.role));
+  const telo = {svodka:krSvodkaU, dni:krDniU, prodazhi:krProdazhiU, zp:krZpU, bally:krBallyU, nagrady:krNagradyU, obyasn:krObyasnU, ucheba:krUchebaU}[v](c);
+  setContent(`<div class="kr">
+    ${_kr.chuzh ? '<button class="btn bsm" style="margin-bottom:.75rem" onclick="pgSellers()">← Сотрудники</button>' : ''}
+    <div class="card kr-sh"><div style="width:76px;height:76px;border-radius:50%;background:var(--bl);color:var(--bd);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;flex:none" data-no-tr>${esc(c.name.split(/\s+/).map(x=>x[0]||'').slice(0,2).join('').toUpperCase())}</div>
+      <div class="kr-kto"><div class="kr-imya" data-no-tr>${esc(c.name)}</div>
+        <div><span>${ROLE_LABELS[c.role]}</span>${c.shop?` · <span>${esc(c.shop)}</span>`:''}</div>
+        <div class="kr-pod"><span>В компании с 12.05.2025</span></div></div>
+      ${_kr.chuzh ? `<div class="kr-kn"><button class="btn bsm" onclick="uchPravka('${c.id}')">Изменить</button></div>` : ''}</div>
+    <div class="kr-vkl">${vkl.map(([k,t])=>`<button class="btn bsm${v===k?' bp':''}" id="uch-kr-v-${k}" onclick="uchKrVkl('${k}')">${t}</button>`).join('')}</div>
+    ${['svodka','dni','prodazhi','zp'].indexOf(v)>=0 ? `<select class="fc" id="uch-kr-mes" style="width:auto;margin-bottom:.75rem" aria-label="Месяц" onchange="_kr.mes=this.value"><option value="09" ${_kr.mes==='09'?'selected':''}>Сентябрь 2026</option><option value="08" ${_kr.mes==='08'?'selected':''}>Август 2026</option></select>` : ''}
+    ${telo}</div>`);
+  // на телефоне вкладки в одну строку: открытую держим на виду, как в боевой
+  const l = document.querySelector('.kr-vkl'), b = l.querySelector('.bp');
+  if(b && l.scrollWidth > l.clientWidth) l.scrollLeft = Math.max(0, b.offsetLeft - l.offsetLeft - 40);
+}
+const krOtchetU = r => ['seller','manager'].indexOf(r)>=0 ? 'magazin' : (['streamer','runner'].indexOf(r)>=0 ? '' : 'ofis');
+function krSvodkaU(c){
+  const pl = (v, t, a, b) => `<button class="metric kr-pl" id="uch-kr-p-${v}" onclick="uchKrVkl('${v}',1)"><span class="ml">${t}</span><span class="mv">${a}</span><span class="kr-pod">${b||''}</span></button>`;
+  const o = krOtchetU(c.role);
+  return `<div class="kr-setka">${pl('dni','Рабочие дни','11')}${pl('dni','Отчёты',o?'11':'—',o==='magazin'?'сдано лично':o?'все сданы':'не сдаёт')}`
+    + (krProdaetU(c.role) ? pl('prodazhi','Продажи',fmt(MOY.prodano),Math.round(MOY.prodano/MOY.plan*100)+'% плана') : '')
+    + pl('zp','К выплате',fmt(214300),'пока, месяц не закрыт') + pl('bally','Антирейтинг','2','⛅ Облачно') + pl('nagrady','Награды','3')
+    + pl('obyasn','Объяснительные','1') + pl('ucheba','Курсы','6','осталось: 2') + (c.role==='seller' ? pl('ucheba','Пояс','<span style="font-size:16px">Белый</span>') : '') + '</div>'
+    + `<div class="rnote">${krProdaetU(c.role) ? 'Рабочие дни, отчёты, продажи и зарплата - за выбранный месяц, остальное - на сегодня.' : 'Рабочие дни, отчёты и зарплата - за выбранный месяц, остальное - на сегодня.'} <span>Нажмите на плитку, чтобы открыть подробности.</span></div>`;
+}
+function krDniU(c){
+  const o = krOtchetU(c.role), m = o==='magazin' ? '<span class="tag ts">отчёт магазина сдан</span>' : o ? '<span class="tag ts">отчёт сдан</span>' : '';
+  const den = (d, n) => `<div class="kr-den"><div class="kr-data"><b>${d}</b><span>${n}</span></div><div><span>Смена</span>${isClockRole(c.role)||c.role==='streammgr'?'<div class="kr-pod">09:02 - 18:07</div>':''}</div><div class="kr-met">${m}</div></div>`;
+  return `<div class="card">${den(12,'сб')}${den(11,'пт')}${den(10,'чт')}</div>`;
+}
+const krProdazhiU = () => `<div class="card"><div class="zpr"><span>Продажи</span><b>${fmt(MOY.prodano)}</b></div><div class="zpr"><span>План</span><b>${fmt(MOY.plan)}</b></div><div class="zpr"><span>Средний чек</span><b>${fmt(MOY.srchek)}</b></div><div class="zpr"><span>UPT</span><b>${MOY.upt}</b></div></div>`;
+const krZpU = () => `<div class="card" style="max-width:560px"><div class="alert" style="background:var(--al);color:var(--amber);font-size:13px">Месяц ещё не закрыт — бухгалтер может внести правки, суммы не окончательные.</div><div class="zpr"><span>К выплате</span><b>${fmt(214300)}</b></div></div>`;
+const krBallyU = () => `<div class="card"><div class="tw-wrap"><table><tr><th>Когда</th><th>За что</th><th>Балл</th><th></th></tr>
+  <tr><td>11 сентября</td><td>Смена без отметки прихода или ухода</td><td>1</td><td>${_osporil?'<span class="tag ti">оспорен</span>':_kr.chuzh?'':'<button class="btn bsm" onclick="uchOsporit()">Оспорить</button>'}</td></tr>
+  <tr><td>3 сентября</td><td>Отчёт магазина сдан не в день смены</td><td>1</td><td></td></tr></table></div></div>`;
+const krNagradyU = () => `<div class="card"><div class="zpr"><span>Награды</span><b>3</b></div><div class="rnote">Те же награды, что в разделе «Достижения».</div></div>`;
+const krObyasnU = () => `<div class="card"><div class="kr-ob"><div style="display:flex;justify-content:space-between;gap:8px"><b>Опоздание 02.09: смена с 10:00, пришли в 11:20</b><span class="tag ts">написана</span></div>
+  <div class="kr-pod"><span>запрошена 02.09.2026</span> · <span>написана 03.09.2026</span></div></div></div>`;
+const krUchebaU = c => `<div class="card"><div class="ct">Курсы</div><div style="font-weight:600;margin-bottom:4px">Осталось пройти: 2</div>
+  <div class="zpr"><span>Ревизии товара</span><span>не начат</span></div><div class="zpr"><span>Жалобы клиентов и сервис</span><span><span>шаг</span> 3/8</span></div>
+  <div style="font-weight:600;margin:.75rem 0 4px">Пройдено: 6</div></div>
+  <div class="card">${c.role==='seller'?'<div class="zpr"><span>Пояс</span><b>Белый</b></div>':''}<div class="zpr"><span>Проверка знаний</span><b>сдана 25.11.2026</b></div></div>`;
+
 window.pgSellers = function(){
   nav('pgSellers'); setTitle('Сотрудники'); setBadge('');
   setContent(`
   <div class="card"><div class="ct">Сотрудники</div>
     <div class="tw-wrap"><table>
       <tr><th>Имя</th><th>Должность</th><th>Магазин</th><th></th></tr>
-      ${USERS.map(u=>`<tr><td>${esc(u.name)}</td><td>${ROLE_LABELS[u.role]}</td>
+      ${USERS.map(u=>`<tr><td><button class="kr-ssylka" id="uch-kr-chel-${u.id}" onclick="uchKrChel('${u.id}')">${esc(u.name)}</button></td><td>${ROLE_LABELS[u.role]}</td>
         <td>${esc(u.shop)}</td>
         <td style="white-space:nowrap">${CU.role==='admin'?`<button class="btn bsm" id="uch-prosmotr-${u.id}" title="Посмотреть программу глазами сотрудника" onclick="uchProsmotr('${u.id}')">👁</button> `:''}<button class="btn bsm" id="uch-pravka-${u.id}" onclick="uchPravka('${u.id}')">✏️</button></td></tr>`).join('')}
     </table></div>
@@ -4258,6 +4356,13 @@ seller:[
   txt:['В листе видно всё, из чего сложилась зарплата, включая вычеты: у каждого удержания написаны вид, дата и основание — если что-то непонятно, спрашивайте у управляющего. Выберите месяц и нажмите кнопку. Лист можно распечатать или отправить себе '
       +'в WhatsApp — пересылать его вам больше не нужно.'],
   zad:'Нажмите «Открыть расчётный лист».', tyk:'#ml-btn'},
+ {t:'Моя карточка', cel:'act:kartochka',
+  txt:['Все ваши данные в одном месте - пункт «Моя карточка» рядом с «Моим расчётным листом», на телефоне - в «Ещё». '
+      +'Сверху фото, должность и стаж, ниже вкладки: «Сводка», «Смены и отчёты», «Продажи», «Зарплата», «Антирейтинг», «Награды», «Объяснительные» и «Обучение».',
+       'В «Сводке» - плитки: нажмите на плитку, и откроется её раздел. Месяц выбирается списком. '
+      +'Заполнять здесь ничего не нужно. Вашу карточку видите вы и руководство, чужую открыть нельзя.'],
+  zad:'Откройте «Моя карточка» и нажмите любую плитку.',
+  tyk:'#uch-kr-p-dni,#n-pgMoyaKartochka,#m-pgMoyaKartochka,#s-pgMoyaKartochka'},
 
  {t:'Антирейтинг', cel:'page:pgAntireiting',
   txt:['Баллы ставит программа сама, ночью, за нарушения. Балл живёт 90 дней и сгорает сам.',
@@ -4434,6 +4539,13 @@ manager:[
   txt:['Выберите месяц и нажмите кнопку. Лист можно распечатать или отправить себе '
       +'в WhatsApp — пересылать его вам больше не нужно.'],
   zad:'Нажмите «Открыть расчётный лист».', tyk:'#ml-btn'},
+ {t:'Моя карточка', cel:'act:kartochka',
+  txt:['Все ваши данные в одном месте - пункт «Моя карточка» рядом с «Моим расчётным листом», на телефоне - в «Ещё». '
+      +'Сверху фото, должность и стаж, ниже вкладки: «Сводка», «Смены и отчёты», «Зарплата», «Антирейтинг», «Награды», «Объяснительные» и «Обучение».',
+       'В «Сводке» - плитки: нажмите на плитку, и откроется её раздел. Месяц выбирается списком. '
+      +'Заполнять здесь ничего не нужно. Вашу карточку видите вы и руководство, чужую открыть нельзя.'],
+  zad:'Откройте «Моя карточка» и нажмите любую плитку.',
+  tyk:'#uch-kr-p-dni,#n-pgMoyaKartochka,#m-pgMoyaKartochka,#s-pgMoyaKartochka'},
 
  {t:'Подтверждения', cel:'page:pgPodtverzhdeniya',
   txt:['Сюда попадают смены по кнопке «Пришёл/Ушёл», которые ждут вашего решения: сотрудник поправил '
@@ -4647,6 +4759,13 @@ streamer:[
   txt:['Выберите месяц и нажмите кнопку. Лист можно распечатать или отправить себе '
       +'в WhatsApp — пересылать его вам больше не нужно.'],
   zad:'Нажмите «Открыть расчётный лист».', tyk:'#ml-btn'},
+ {t:'Моя карточка', cel:'act:kartochka',
+  txt:['Все ваши данные в одном месте - пункт «Моя карточка» рядом с «Моим расчётным листом», на телефоне - внизу экрана. '
+      +'Сверху фото, должность и стаж, ниже вкладки: «Сводка», «Смены и отчёты», «Продажи», «Зарплата», «Антирейтинг», «Награды», «Объяснительные» и «Обучение».',
+       'В «Сводке» - плитки: нажмите на плитку, и откроется её раздел. Месяц выбирается списком. '
+      +'Заполнять здесь ничего не нужно. Вашу карточку видите вы и руководство, чужую открыть нельзя.'],
+  zad:'Откройте «Моя карточка» и нажмите любую плитку.',
+  tyk:'#uch-kr-p-dni,#n-pgMoyaKartochka,#m-pgMoyaKartochka,#s-pgMoyaKartochka'},
 
  {t:'Сверка кассы', cel:'page:pgSverka',
   txt:['Отчёта магазина у стримера нет, а касса в подразделении есть — сверку вы сдаёте '
@@ -4797,6 +4916,13 @@ streammgr:[
   txt:['Выберите месяц и нажмите кнопку. Лист можно распечатать или отправить себе '
       +'в WhatsApp — пересылать его вам больше не нужно.'],
   zad:'Нажмите «Открыть расчётный лист».', tyk:'#ml-btn'},
+ {t:'Моя карточка', cel:'act:kartochka',
+  txt:['Все ваши данные в одном месте - пункт «Моя карточка» рядом с «Моим расчётным листом», на телефоне - в «Ещё». '
+      +'Сверху фото, должность и стаж, ниже вкладки: «Сводка», «Смены и отчёты», «Зарплата», «Антирейтинг», «Награды», «Объяснительные» и «Обучение».',
+       'В «Сводке» - плитки: нажмите на плитку, и откроется её раздел. Месяц выбирается списком. '
+      +'Заполнять здесь ничего не нужно. Вашу карточку видите вы и руководство, чужую открыть нельзя.'],
+  zad:'Откройте «Моя карточка» и нажмите любую плитку.',
+  tyk:'#uch-kr-p-dni,#n-pgMoyaKartochka,#m-pgMoyaKartochka,#s-pgMoyaKartochka'},
 
  {t:'Отчёт магазина и касса', cel:'page:pgShopReport',
   txt:['В Алматы отчёт магазина вместе со сверкой кассы сдаёт менеджер по эфирам. Выручка, чеки '
@@ -4944,6 +5070,13 @@ runner:[
   txt:['Выберите месяц и нажмите кнопку. Лист можно распечатать или отправить себе '
       +'в WhatsApp — пересылать его вам больше не нужно.'],
   zad:'Нажмите «Открыть расчётный лист».', tyk:'#ml-btn'},
+ {t:'Моя карточка', cel:'act:kartochka',
+  txt:['Все ваши данные в одном месте - пункт «Моя карточка» рядом с «Моим расчётным листом», на телефоне - внизу экрана. '
+      +'Сверху фото, должность и стаж, ниже вкладки: «Сводка», «Смены и отчёты», «Зарплата», «Антирейтинг», «Награды», «Объяснительные» и «Обучение».',
+       'В «Сводке» - плитки: нажмите на плитку, и откроется её раздел. Месяц выбирается списком. '
+      +'Заполнять здесь ничего не нужно. Вашу карточку видите вы и руководство, чужую открыть нельзя.'],
+  zad:'Откройте «Моя карточка» и нажмите любую плитку.',
+  tyk:'#uch-kr-p-dni,#n-pgMoyaKartochka,#m-pgMoyaKartochka,#s-pgMoyaKartochka'},
 
  {t:'Антирейтинг', cel:'page:pgAntireiting',
   txt:['Баллы ставит программа сама, ночью, за нарушения. Балл живёт 90 дней и сгорает сам.',
@@ -5096,6 +5229,13 @@ accountant:[
       +'в корректировке — себе в том числе.'],
   zad:'Откройте «Мой расчётный лист» и нажмите «Открыть расчётный лист».',
   tyk:'#ml-btn,#n-pgMoiList,#m-pgMoiList,#s-pgMoiList'},
+ {t:'Моя карточка', cel:'act:kartochka',
+  txt:['Все ваши данные в одном месте - пункт «Моя карточка» рядом с «Моим расчётным листом», на телефоне - в «Ещё». '
+      +'Сверху фото, должность и стаж, ниже вкладки: «Сводка», «Смены и отчёты», «Зарплата», «Антирейтинг», «Награды», «Объяснительные» и «Обучение».',
+       'В «Сводке» - плитки: нажмите на плитку, и откроется её раздел. Месяц выбирается списком. '
+      +'Заполнять здесь ничего не нужно. Вашу карточку видите вы и руководство, чужую открыть нельзя.'],
+  zad:'Откройте «Моя карточка» и нажмите любую плитку.',
+  tyk:'#uch-kr-p-dni,#n-pgMoyaKartochka,#m-pgMoyaKartochka,#s-pgMoyaKartochka'},
  {t:'Вычеты из ЗП', otkryt:'pgVychety', cel:'act:vychet',
   txt:['Недостачи и удержания вносятся здесь, а не в корректировке начисления: в «Вычетах» у каждой суммы '
       +'есть вид, дата события, основание и автор — видно, кто и за что удержал.',
@@ -5245,7 +5385,12 @@ admin:[
       +'то есть вы: у управляющих пункта «Сотрудники» нет вовсе, у остальных администраторов нет «Сотрудников» '
       +'и «Новых», а сервер им отвечает «Сотрудников заводит и меняет только главный администратор».'],
   zad:'Откройте «Сотрудники».', tyk:'#n-pgSellers,#s-pgSellers'},
- {t:'Откройте карточку', cel:'act:karta',
+ {t:'Карточка сотрудника', otkryt:'pgSellers', cel:'act:kartochka_chel',
+  txt:['Нажмите на имя в списке - откроется карточка человека: смены и отчёты, продажи, зарплата, антирейтинг, награды, объяснительные и обучение. '
+      +'Сотрудник видит такую же, но только свою: пункт «Моя карточка».',
+       'Из карточки можно сразу нажать «Изменить». Назад к списку - «← Сотрудники».'],
+  zad:'Нажмите на имя Уркинбаевой Аиши.', tyk:'#uch-kr-chel-u1,#n-pgSellers,#s-pgSellers'},
+ {t:'Откройте карточку', otkryt:'pgSellers', cel:'act:karta',
   txt:['Карандаш открывает карточку: имя, магазин, должность, пароль. У менеджера '
       +'по эфирам там же указывается, с чьих эфиров идёт процент.'],
   zad:'Нажмите ✏️ у Кузьмина Никиты.', tyk:'#uch-pravka-u4'},
@@ -5511,7 +5656,7 @@ admin:[
 KURSY.aho = [
  {t:'Ваш экран — «График»', otkryt:'pgSchedule', cel:'page:pgSchedule',
   txt:['Вы ведёте графики всех магазинов и складов. Программа так и открывается — сразу на «Графике». '
-      +'Меню короткое: «График», «Отчёт за день», «Проверка точки», «Антирейтинг», «Достижения» и «Мой расчётный лист».',
+      +'Меню короткое: «График», «Отчёт за день», «Проверка точки», «Антирейтинг», «Достижения», «Моя карточка» и «Мой расчётный лист».',
        'Сами вы тоже стоите в графике — в графике склада, как любой сотрудник. Отмечаться при этом не нужно: '
       +'поставленный день и есть факт, из этих дней считается ваш оклад.'],
   zad:'Откройте «График».', tyk:'#n-pgSchedule,#m-pgSchedule,#s-pgSchedule'},
@@ -5570,6 +5715,13 @@ KURSY.aho = [
       +'на дни, поставленные вам в графике склада. Отпуск и больничный в оплату не идут. Лист можно распечатать '
       +'или отправить себе в WhatsApp.'],
   zad:'Нажмите «Открыть расчётный лист».', tyk:'#ml-btn'},
+ {t:'Моя карточка', cel:'act:kartochka',
+  txt:['Все ваши данные в одном месте - пункт «Моя карточка» рядом с «Моим расчётным листом», на телефоне - в «Ещё». '
+      +'Сверху фото, должность и стаж, ниже вкладки: «Сводка», «Смены и отчёты», «Зарплата», «Антирейтинг», «Награды», «Объяснительные» и «Обучение».',
+       'В «Сводке» - плитки: нажмите на плитку, и откроется её раздел. Месяц выбирается списком. '
+      +'Заполнять здесь ничего не нужно. Вашу карточку видите вы и руководство, чужую открыть нельзя.'],
+  zad:'Откройте «Моя карточка» и нажмите любую плитку.',
+  tyk:'#uch-kr-p-dni,#n-pgMoyaKartochka,#m-pgMoyaKartochka,#s-pgMoyaKartochka'},
  {t:'Вычеты из ЗП', otkryt:'pgVychety', cel:'act:vychet',
   txt:['Недостачи и удержания вносятся здесь, а не в корректировке начисления: в «Вычетах» у каждой суммы '
       +'есть вид, дата события, основание и автор — видно, кто и за что удержал.',
@@ -5718,6 +5870,13 @@ KURSY.store = [
   txt:['Выберите месяц и нажмите кнопку. Лист можно распечатать или отправить себе '
       +'в WhatsApp — пересылать его вам больше не нужно.'],
   zad:'Нажмите «Открыть расчётный лист».', tyk:'#ml-btn'},
+ {t:'Моя карточка', cel:'act:kartochka',
+  txt:['Все ваши данные в одном месте - пункт «Моя карточка» рядом с «Моим расчётным листом», на телефоне - в «Ещё». '
+      +'Сверху фото, должность и стаж, ниже вкладки: «Сводка», «Смены и отчёты», «Зарплата», «Антирейтинг», «Награды», «Объяснительные» и «Обучение».',
+       'В «Сводке» - плитки: нажмите на плитку, и откроется её раздел. Месяц выбирается списком. '
+      +'Заполнять здесь ничего не нужно. Вашу карточку видите вы и руководство, чужую открыть нельзя.'],
+  zad:'Откройте «Моя карточка» и нажмите любую плитку.',
+  tyk:'#uch-kr-p-dni,#n-pgMoyaKartochka,#m-pgMoyaKartochka,#s-pgMoyaKartochka'},
 
  {t:'Антирейтинг', cel:'page:pgAntireiting',
   txt:['Баллы ставит программа сама, ночью, за нарушения. Балл живёт 90 дней и сгорает сам.',
@@ -5876,6 +6035,13 @@ KURSY.whhead = [
   txt:['Выберите месяц и нажмите кнопку. Лист можно распечатать или отправить себе '
       +'в WhatsApp — пересылать его вам больше не нужно.'],
   zad:'Нажмите «Открыть расчётный лист».', tyk:'#ml-btn'},
+ {t:'Моя карточка', cel:'act:kartochka',
+  txt:['Все ваши данные в одном месте - пункт «Моя карточка» рядом с «Моим расчётным листом», на телефоне - в «Ещё». '
+      +'Сверху фото, должность и стаж, ниже вкладки: «Сводка», «Смены и отчёты», «Зарплата», «Антирейтинг», «Награды», «Объяснительные» и «Обучение».',
+       'В «Сводке» - плитки: нажмите на плитку, и откроется её раздел. Месяц выбирается списком. '
+      +'Заполнять здесь ничего не нужно. Вашу карточку видите вы и руководство, чужую открыть нельзя.'],
+  zad:'Откройте «Моя карточка» и нажмите любую плитку.',
+  tyk:'#uch-kr-p-dni,#n-pgMoyaKartochka,#m-pgMoyaKartochka,#s-pgMoyaKartochka'},
 
  {t:'Антирейтинг', cel:'page:pgAntireiting',
   txt:['Баллы ставит программа сама, ночью, за нарушения. Балл живёт 90 дней и сгорает сам.',
@@ -6025,6 +6191,13 @@ KURSY.immgr = [
   txt:['Выберите месяц и нажмите кнопку. Лист можно распечатать или отправить себе '
       +'в WhatsApp — пересылать его вам больше не нужно.'],
   zad:'Нажмите «Открыть расчётный лист».', tyk:'#ml-btn'},
+ {t:'Моя карточка', cel:'act:kartochka',
+  txt:['Все ваши данные в одном месте - пункт «Моя карточка» рядом с «Моим расчётным листом», на телефоне - в «Ещё». '
+      +'Сверху фото, должность и стаж, ниже вкладки: «Сводка», «Смены и отчёты», «Зарплата», «Антирейтинг», «Награды», «Объяснительные» и «Обучение».',
+       'В «Сводке» - плитки: нажмите на плитку, и откроется её раздел. Месяц выбирается списком. '
+      +'Заполнять здесь ничего не нужно. Вашу карточку видите вы и руководство, чужую открыть нельзя.'],
+  zad:'Откройте «Моя карточка» и нажмите любую плитку.',
+  tyk:'#uch-kr-p-dni,#n-pgMoyaKartochka,#m-pgMoyaKartochka,#s-pgMoyaKartochka'},
 
  {t:'Антирейтинг', cel:'page:pgAntireiting',
   txt:['Баллы ставит программа сама, ночью, за нарушения. Балл живёт 90 дней и сгорает сам.',
@@ -6114,7 +6287,7 @@ KURSY.immgr = [
 KURSY.hr = [
  {t:'Ваш экран — «Вакансии»', otkryt:'pgVakansii', cel:'page:pgVakansii',
   txt:['Вы HR-менеджер. Программа открывается сразу на «Вакансиях»: меню короткое — «Отчёт за день», «Вакансии», '
-      +'«Мой расчётный лист», «Антирейтинг» и «Достижения». Учёт продаж вас не касается, а зарплата считается здесь же.',
+      +'«Моя карточка», «Мой расчётный лист», «Антирейтинг» и «Достижения». Учёт продаж вас не касается, а зарплата считается здесь же.',
        'Графика и отметок у вас нет: рабочий день засчитывается по сданному «Отчёту за день» — '
       +'день без отчёта не учитывается в зарплате. Оклад — 300 000 ₸ за месяц.'],
   zad:'Откройте «Вакансии».', tyk:'#n-pgVakansii,#m-pgVakansii,#s-pgVakansii'},
@@ -6152,6 +6325,13 @@ KURSY.hr = [
        'Премия за вакансии работает неофициально: налоги с неё не удерживаются. Лист можно распечатать '
       +'или отправить себе в WhatsApp.'],
   zad:'Нажмите «Открыть расчётный лист».', tyk:'#ml-btn'},
+ {t:'Моя карточка', cel:'act:kartochka',
+  txt:['Все ваши данные в одном месте - пункт «Моя карточка» рядом с «Моим расчётным листом», на телефоне - в «Ещё». '
+      +'Сверху фото, должность и стаж, ниже вкладки: «Сводка», «Смены и отчёты», «Зарплата», «Антирейтинг», «Награды», «Объяснительные» и «Обучение».',
+       'В «Сводке» - плитки: нажмите на плитку, и откроется её раздел. Месяц выбирается списком. '
+      +'Заполнять здесь ничего не нужно. Вашу карточку видите вы и руководство, чужую открыть нельзя.'],
+  zad:'Откройте «Моя карточка» и нажмите любую плитку.',
+  tyk:'#uch-kr-p-dni,#n-pgMoyaKartochka,#m-pgMoyaKartochka,#s-pgMoyaKartochka'},
  {t:'Антирейтинг', cel:'page:pgAntireiting',
   txt:['Штрафные баллы за нарушения ставит программа сама, ночью. Вас касаются просроченные задачи в Битриксе — '
       +'по баллу за каждую. Балл живёт 90 дней и сгорает сам.'],
@@ -6199,7 +6379,7 @@ KURSY.hr = [
 
 KURSY.smm = [
  {t:'Ваш экран — «Мой расчётный лист»', otkryt:'pgMoiList', cel:'page:pgMoiList',
-  txt:['Вы SMM-менеджер. В программе учёта продаж у вас четыре пункта: «Отчёт за день», «Мой расчётный лист», '
+  txt:['Вы SMM-менеджер. В программе учёта продаж у вас пять пунктов: «Отчёт за день», «Моя карточка», «Мой расчётный лист», '
       +'«Антирейтинг» и «Достижения». Продажи, графики и кассы вас не касаются — программа открывается сразу на вашем листе.',
        'Графика и отметок у вас нет: рабочий день засчитывается по сданному «Отчёту за день» — '
       +'день без отчёта не учитывается в зарплате. Оклад — 200 000 ₸ за месяц.'],
@@ -6219,6 +6399,13 @@ KURSY.smm = [
        'Аванс, удержания и премию вносит бухгалтер в корректировке — они появятся в листе отдельными строками. '
       +'Лист можно распечатать или отправить себе в WhatsApp.'],
   zad:'Нажмите «Открыть расчётный лист».', tyk:'#ml-btn'},
+ {t:'Моя карточка', cel:'act:kartochka',
+  txt:['Все ваши данные в одном месте - пункт «Моя карточка» рядом с «Моим расчётным листом», на телефоне - в «Ещё». '
+      +'Сверху фото, должность и стаж, ниже вкладки: «Сводка», «Смены и отчёты», «Зарплата», «Антирейтинг», «Награды», «Объяснительные» и «Обучение».',
+       'В «Сводке» - плитки: нажмите на плитку, и откроется её раздел. Месяц выбирается списком. '
+      +'Заполнять здесь ничего не нужно. Вашу карточку видите вы и руководство, чужую открыть нельзя.'],
+  zad:'Откройте «Моя карточка» и нажмите любую плитку.',
+  tyk:'#uch-kr-p-dni,#n-pgMoyaKartochka,#m-pgMoyaKartochka,#s-pgMoyaKartochka'},
  {t:'Антирейтинг', cel:'page:pgAntireiting',
   txt:['Штрафные баллы за нарушения программа ставит сама, ночью. Вас касаются просроченные задачи в Битриксе — '
       +'по баллу за каждую, и несданный «Отчёт за день» — балл. '
