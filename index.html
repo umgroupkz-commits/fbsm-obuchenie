@@ -103,7 +103,7 @@ body.tgnap .layout{padding-top:var(--tgnap-h,44px)}
 .td{background:var(--rl);color:var(--red)}.ti{background:var(--bl);color:var(--bd)}
 .tw-wrap{overflow-x:auto}
 /* Карточка сотрудника (3.12.2026) */
-.kr{max-width:980px}.kr a{color:var(--blue)}
+.kr{max-width:980px}.kr a:not(.btn){color:var(--blue)}.kr a.btn{text-decoration:none}
 .kr-ssylka{background:none;border:none;font:inherit;color:var(--blue);cursor:pointer;text-align:left;padding:6px 0;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--border)}
 .kr-ssylka:hover{text-decoration-color:currentColor}
 .kr-sh{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
@@ -457,7 +457,7 @@ tr:hover td{background:var(--s2)}
 //  Ни один клик не уходит на сервер. Двадцать человек, тренирующихся
 //  в боевой базе, оставили бы там записи в зарплате и графике.
 // ══════════════════════════════════════════════════════════════
-const VERSIYA_BOEVOY = '2026-12-03 · 9';
+const VERSIYA_BOEVOY = '2026-12-03 · 13';
 const TEL_RUK = '77771865433';
 
 // ── кто может учиться ──
@@ -1153,9 +1153,10 @@ function uchHozSpisok(tekst, otdel){
 
 // ── вкладка «Хоз. заявка» у всех сотрудников (07.10.2026) ──
 let _hozT = '';
-// Объяснительная из карточки сотрудника (с 3.12.2026, «HR-процессы», инструкция «Объяснительная сотрудника»). Это не экраны программы:
-// страница по личной ссылке из бота (fbsm-anketa/obyasnitelnaya.html) и раздел карточки Битрикс24. Окна для курсов
-// instrukcii-seller и upravlyayushchiy; тексты - дословно из obyasnitelnye/pravila.ts и страницы. Пример: запрос в четверг 10.12, срок - понедельник 14.12.
+// Объяснительная сотрудника (с 3.12.2026, «HR-процессы», инструкция «Объяснительная сотрудника»): страница по личной ссылке из бота
+// (fbsm-anketa/obyasnitelnaya.html), это не экран программы. Окно для курса instrukcii-seller; тексты - дословно из
+// obyasnitelnye/pravila.ts и страницы. Пример: запрос в четверг 10.12, срок - понедельник 14.12.
+// Запрос начальником и руководством - в «Моей карточке» и карточке сотрудника, ниже: krObyasnU (из карточки Битрикса запрос убран 3.12).
 let _obS = null;
 const OB_ZA = 'Опоздание 09.12: смена с 10:00, пришли в 11:20';
 const obShapka = () => { const b = document.getElementById('mh-nayti'); if(b) b.style.display = 'none'; };   // это не экран программы
@@ -1201,54 +1202,6 @@ window.pgObyasnitelnaya = function(){
 window.obSotr = function(st){
   if(st === 'snachala') _obS = null; else { _obS.st = st; if(st === 'sdano') _obS.n++; }
   tr.sobytie('act:obyasn_' + st); pgObyasnitelnaya();
-};
-
-let _obK = null;
-const obKarta0 = () => ({za:'', otm:false, sost:'', bylo:'', faza:'', fayl:false, fayly:0, lenta:[]});
-window.pgObyasnKarta = function(){
-  nav('pgObyasnKarta'); setTitle('Карточка сотрудника'); setBadge(''); obShapka();
-  if(!_obK) _obK = obKarta0();
-  const k = _obK;
-  setContent(`
-  <div class="card" style="max-width:640px"><div class="rnote" style="margin:0 0 10px">Битрикс24 → «HR-процессы» → карточка сотрудника. Вы указаны в ней «Непосредственным руководителем».</div>
-    <div class="ct">Объяснительные</div>
-    <label class="fl" for="uch-ob-za">За что нужна объяснительная</label>
-    <textarea id="uch-ob-za" class="fc" rows="2" style="font-size:16px;font-family:inherit" oninput="_obK.za=this.value" placeholder="Что случилось и когда">${esc(k.za)}</textarea>
-    <button class="btn" id="uch-ob-primer" style="min-height:44px;margin-top:6px" onclick="_obK.za=OB_ZA;pgObyasnKarta()">Вписать пример</button>
-    <label style="display:flex;gap:10px;align-items:center;min-height:44px;margin-top:6px"><input type="checkbox" id="uch-ob-otm" style="width:22px;height:22px" ${k.otm?'checked':''} onchange="_obK.otm=this.checked"><span>Запросить объяснительную</span></label>
-    <label class="fl" for="uch-ob-sost">Объяснительная: состояние</label>
-    <input id="uch-ob-sost" class="fc" style="font-size:16px" value="${esc(k.sost)}" oninput="_obK.sost=this.value">
-    <div class="fl" style="margin-top:8px">Объяснительные</div><div>${k.fayly ? '<div>📎 2026-12-11 Объяснительная Иванова.jpg</div>'.repeat(k.fayly) : '<span style="color:var(--muted)">пусто</span>'}</div>
-    ${obKn('uch-ob-sohr', 'Сохранить', "obKarta('sohr')")}
-    ${k.faza==='zhdem5' ? `<div class="alert ai" style="display:block;margin-top:10px"><div>Сохранено. Программа проверяет карточки каждые пять минут.</div>${obKn('uch-ob-5', '⏩ Прошло пять минут', "obKarta('5')")}</div>` : ''}
-    ${k.faza==='zhdem' ? `<div style="margin-top:10px">${obKn('uch-ob-sdal', '⏩ Сотрудник загрузил лист', "obKarta('sdal')", false)}</div>` : ''}
-  </div>
-  <div class="card" style="max-width:640px"><div class="ct">Лента карточки</div>
-    ${k.lenta.length ? k.lenta.map(x=>`<div style="padding:8px 0;border-top:1px solid var(--border,#e5e7eb);overflow-wrap:anywhere">${x.map(t=>`<div>${esc(t)}</div>`).join('')}</div>`).join('') : '<div style="color:var(--muted)">Пока пусто.</div>'}
-    <div style="margin-top:8px">${obKn('uch-ob-k-snachala', '↺ Начать сначала', '_obK=null;pgObyasnKarta()', false)}</div></div>`);
-};
-window.obKarta = function(d){
-  const k = _obK;
-  if(d === 'sohr'){
-    const ster = k.bylo && !k.sost.trim();
-    if(k.otm || ster) k.faza = 'zhdem5';
-  } else if(d === '5'){
-    if(k.bylo && k.faza && !k.sost.trim() && !k.fayl){
-      k.lenta.unshift(['Запрос объяснительной отменён: поле «Объяснительная: состояние» очищено в карточке']); k.bylo = ''; k.faza = '';
-      if(!k.otm){ tr.sobytie('act:obyasn_otmena'); return pgObyasnKarta(); }
-    }
-    if(k.otm){
-      k.otm = false;
-      if(k.bylo && !k.fayl){ k.lenta.unshift(['Объяснительная не запрошена: прошлую объяснительную уже ждём. Чтобы отменить её, сотрите поле «Объяснительная: состояние».']); k.sost = k.bylo; k.faza = 'zhdem'; }
-      else if(!k.za.trim()){ k.lenta.unshift(['Объяснительная не запрошена: заполните поле «За что нужна объяснительная» и поставьте отметку ещё раз.']); k.faza = ''; }
-      else { k.fayl = false; k.sost = k.bylo = 'Ждём до 14.12 (запрос 10.12)'; k.faza = 'zhdem';
-        k.lenta.unshift(['Запрошена объяснительная.', 'За что: ' + k.za.trim(), 'Срок: до 14.12.2026.', 'Сотруднику уходит сообщение бота с личной ссылкой.']); tr.sobytie('act:obyasn_zapros'); }
-    } else k.faza = k.bylo && !k.fayl ? 'zhdem' : '';
-  } else if(d === 'sdal'){
-    k.fayl = true; k.fayly++; k.sost = k.bylo = 'Сдана 11.12 (запрос 10.12)'; k.faza = '';
-    k.lenta.unshift(['Сдана объяснительная.', 'Файлов: 1, лежат в поле «Объяснительные».'], ['Сотрудник подтвердил, что получил запрос объяснительной 10.12.2026.']);
-  }
-  pgObyasnKarta();
 };
 
 window.pgHozZayavka = function(){
@@ -3839,7 +3792,7 @@ function krSvodkaU(c){
   return `<div class="kr-setka">${pl('dni','Рабочие дни','11')}${pl('dni','Отчёты',o?'11':'—',o==='magazin'?'сдано лично':o?'все сданы':'не сдаёт')}`
     + (krProdaetU(c.role) ? pl('prodazhi','Продажи',fmt(MOY.prodano),Math.round(MOY.prodano/MOY.plan*100)+'% плана') : '')
     + pl('zp','К выплате',fmt(214300),'пока, месяц не закрыт') + pl('bally','Антирейтинг','2','⛅ Облачно') + pl('nagrady','Награды','3')
-    + pl('obyasn','Объяснительные','1') + pl('ucheba','Курсы','6','осталось: 2') + (c.role==='seller' ? pl('ucheba','Пояс','<span style="font-size:16px">Белый</span>') : '') + '</div>'
+    + pl('obyasn','Объяснительные',c.role==='seller'&&!_kr.chuzh?'2':'1',c.role==='seller'&&!_kr.chuzh?'<span style="color:var(--amber)">ждём: 1</span>':'') + pl('ucheba','Курсы','6','осталось: 2') + (c.role==='seller' ? pl('ucheba','Пояс','<span style="font-size:16px">Белый</span>') : '') + '</div>'
     + `<div class="rnote">${krProdaetU(c.role) ? 'Рабочие дни, отчёты, продажи и зарплата - за выбранный месяц, остальное - на сегодня.' : 'Рабочие дни, отчёты и зарплата - за выбранный месяц, остальное - на сегодня.'} <span>Нажмите на плитку, чтобы открыть подробности.</span></div>`;
 }
 function krDniU(c){
@@ -3853,8 +3806,101 @@ const krBallyU = () => `<div class="card"><div class="tw-wrap"><table><tr><th>К
   <tr><td>11 сентября</td><td>Смена без отметки прихода или ухода</td><td>1</td><td>${_osporil?'<span class="tag ti">оспорен</span>':_kr.chuzh?'':'<button class="btn bsm" onclick="uchOsporit()">Оспорить</button>'}</td></tr>
   <tr><td>3 сентября</td><td>Отчёт магазина сдан не в день смены</td><td>1</td><td></td></tr></table></div></div>`;
 const krNagradyU = () => `<div class="card"><div class="zpr"><span>Награды</span><b>3</b></div><div class="rnote">Те же награды, что в разделе «Достижения».</div></div>`;
-const krObyasnU = () => `<div class="card"><div class="kr-ob"><div style="display:flex;justify-content:space-between;gap:8px"><b>Опоздание 02.09: смена с 10:00, пришли в 11:20</b><span class="tag ts">написана</span></div>
-  <div class="kr-pod"><span>запрошена 02.09.2026</span> · <span>написана 03.09.2026</span></div></div></div>`;
+// Вкладка «Объяснительные» - как в боевой 2026-12-03 · 13 (krObyasn, krZaprosForma, krLyudiRis): запрос только в программе, из карточки Битрикса убран.
+// Начальник видит в своей карточке блок «Объяснительные моих сотрудников», руководство - форму в карточке любого сотрудника,
+// сотрудник - «Ждём вашу объяснительную». Кто чей начальник, в боевой решает структура Битрикса; здесь - роли из KR_NACH и окно курса (pgObyasnKarta).
+const KR_NACH = {manager:['Уркинбаева Аиша','Абдуолимов Абдуллах','Жумагул Молдыр'], whhead:['Серик Аян','Петрова Дарья'], immgr:['Серик Аян','Петрова Дарья']};
+let _obL = null, _obA = {};
+const obPusto = (imya, i) => ({imya, i, za:'', q:'', bylo:[], ssylka:false});
+const obSrok = '14.12.2026';
+const obZhdetTeg = '<span class="tag tw" style="white-space:nowrap">ждём</span>';
+const obSsylka = `<div class="alert" style="display:block;background:var(--al);color:var(--amber);font-size:13px"><span>Запрос записан, но бот сотруднику не напишет: Telegram не подключён. Отправьте эту ссылку сами, по ней загружают фото листа.</span>
+  <div style="display:flex;gap:8px;margin-top:8px"><input class="fc" readonly style="flex:1;min-width:0" aria-label="Ссылка для сотрудника" value="https://..." onclick="this.select()"><button class="btn bsm" onclick="this.textContent='Скопировано'">Скопировать</button></div></div>`;
+const obSdal = on => `<div style="margin-top:8px"><button class="btn bsm" onclick="${on}">⏩ Сотрудник загрузил лист</button></div>`;
+function krLyudiU(c){
+  const im = KR_NACH[c.role] || KR_NACH.manager;
+  if(!_obL) _obL = im.map(obPusto);
+  return `<div class="card"><div class="ct" style="margin-bottom:.25rem">Объяснительные моих сотрудников</div>
+    <div class="kr-pod" style="margin-bottom:.5rem">Бот напишет сотруднику сразу, срок - два рабочих дня. Когда лист сдадут, бот сообщит вам. Сам лист видит руководство.</div>
+    ${_obL.map(x=>`<div class="kr-ob"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b data-no-tr style="min-width:0;overflow-wrap:anywhere">${esc(x.imya)}</b>
+      ${x.q ? obZhdetTeg : `<button class="btn bsm" id="uch-ob-z-${x.i}" onclick="obOkno(${x.i})">Запросить</button>`}</div>
+      ${x.q ? `<div data-no-tr style="overflow-wrap:anywhere">${esc(x.q)}</div><div class="kr-pod"><span>написать до ${obSrok}</span> · <span>запрос ещё не открыт</span></div>${x.ssylka?obSsylka:''}
+        <button class="btn bsm" id="uch-ob-o-${x.i}" style="margin-top:6px" onclick="obOtmena('L',${x.i})">Отменить запрос</button>${obSdal(`obSdali(${x.i})`)}` : ''}
+      ${x.bylo.length ? `<details class="kr-otch"><summary>Прошлые запросы: ${x.bylo.length}</summary>${x.bylo.map(y=>`<div class="zpr"><span data-no-tr style="min-width:0;overflow-wrap:anywhere">${esc(y[0])}</span><span style="white-space:nowrap">${y[1]?'написана 11.12.2026':'не понадобилась'}</span></div>`).join('')}</details>` : ''}</div>`).join('')}
+    ${_obL.some(x=>x.bylo.some(y=>y[1])) ? '<div class="rnote">В настоящей программе в этот момент вам напишет бот: объяснительная сдана. Лист смотрит руководство.</div>' : ''}</div>`;
+}
+const obPere = () => uchKrRis(_kr.chuzh ? 'pgSellers' : 'pgMoyaKartochka', _kr.chuzh ? 'Карточка сотрудника' : 'Моя карточка');
+function obModal(html){ const ov = document.createElement('div'); ov.className = 'ov'; ov.innerHTML = `<div class="ovc" style="max-width:460px">${html}</div>`; document.body.appendChild(ov); if(window.tr && tr.podsvetit) tr.podsvetit(); return ov; }
+// окно начальника
+window.obOkno = function(i){
+  const x = _obL[i];
+  const ov = obModal(`<div class="ct" style="margin-bottom:.6rem">Запросить объяснительную</div>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:.6rem"><div data-no-tr>${esc(x.imya)}</div><div>За что - сотрудник увидит этот текст</div></div>
+    <textarea id="uch-ob-za" class="fc" rows="3" style="width:100%;resize:vertical;font-size:16px;font-family:inherit">${esc(x.za)}</textarea>
+    <button class="btn bsm" style="margin-top:6px" onclick="document.getElementById('uch-ob-za').value=OB_ZA">Вписать пример</button>
+    <div id="uch-ob-err" class="alert ae" style="display:none;margin-top:8px">Заполните поле</div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:1rem"><button class="btn bsm" onclick="this.closest('.ov').remove()">Отмена</button>
+      <button class="btn bp bsm tr-tyk" id="uch-ob-da" onclick="obZapros(${i},this)">Запросить</button></div>`);
+  ov.querySelector('#uch-ob-za').focus();
+};
+window.obZapros = function(i, b){
+  const za = document.getElementById('uch-ob-za').value.trim();
+  if(!za){ document.getElementById('uch-ob-err').style.display = 'block'; return; }
+  b.closest('.ov').remove();
+  Object.assign(_obL[i], {q:za, za:'', ssylka:i===_obL.length-1});   // у последнего в списке нет Telegram: показываем ссылку
+  tr.sobytie('act:obyasn_zapros'); obPere();
+};
+window.obSdali = function(i){ const x = _obL[i]; x.bylo.unshift([x.q, 1]); x.q = ''; x.ssylka = false; obPere(); };
+// отмена - одно окно для начальника (L) и руководства (A)
+window.obOtmena = function(gde, i){
+  obModal(`<div class="ct" style="margin-bottom:.5rem">Отменить запрос?</div><div style="font-size:14px;margin-bottom:1rem">Объяснительную больше не ждём, напоминаний не будет.</div>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn bsm" onclick="this.closest('.ov').remove()">Оставить</button>
+      <button class="btn bd2 bsm" id="uch-ob-otm" onclick="obOtmenaDa('${gde}','${i}',this)">Отменить запрос</button></div>`);
+};
+window.obOtmenaDa = function(gde, i, b){
+  b.closest('.ov').remove();
+  const x = gde==='L' ? _obL[i] : _obA[i]; x.bylo.unshift([x.q, 0]); x.q = ''; x.ssylka = false;
+  tr.sobytie('act:obyasn_otmena'); obPere();
+};
+// карточка сотрудника у руководства
+window.obAdmin = function(id){
+  const za = document.getElementById('uch-ob-za').value.trim();
+  if(!za){ document.getElementById('uch-ob-err').style.display = 'block'; return; }
+  const c = krKto();
+  obModal(`<div class="ct" style="margin-bottom:.5rem">Запросить объяснительную?</div>
+    <div style="font-size:14px;margin-bottom:1rem"><div data-no-tr>${esc(c.name)}</div><div style="margin:10px 0"><span>За что</span>: <span data-no-tr>${esc(za)}</span></div><div>Бот сразу напишет сотруднику.</div></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn bsm" onclick="this.closest('.ov').remove()">Отмена</button>
+      <button class="btn bp bsm tr-tyk" id="uch-ob-da" onclick="obAdminDa('${id}',this)">Запросить</button></div>`);
+};
+window.obAdminDa = function(id, b){ b.closest('.ov').remove(); Object.assign(_obA[id], {q:_obA[id].za.trim(), za:''}); tr.sobytie('act:obyasn_zapros'); obPere(); };
+function krObyasnU(c){
+  const karta = (zag, t) => `<div class="card"><div class="ct" style="margin-bottom:.5rem">${zag}</div>${t}</div>`;
+  const stroka = (za, teg, pod, niz) => `<div class="kr-ob"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><b data-no-tr style="min-width:0;overflow-wrap:anywhere">${esc(za)}</b>${teg}</div><div class="kr-pod">${pod}</div>${niz||''}</div>`;
+  const staraya = stroka('Опоздание 02.09: смена с 10:00, пришли в 11:20', '<span class="tag ts">написана</span>', '<span>запрошена 02.09.2026</span> · <span>написана 03.09.2026</span>');
+  if(_kr.chuzh){
+    const id = _kr.chuzh, x = _obA[id] = _obA[id] || obPusto(c.name, id);
+    return karta('Запросить объяснительную', x.q
+        ? '<div class="kr-pod">Прошлую объяснительную ещё ждём. Новую можно запросить, когда её сдадут или вы отмените запрос.</div>'
+        : `<label class="fl" for="uch-ob-za">За что - сотрудник увидит этот текст</label>
+          <textarea id="uch-ob-za" class="fc" rows="2" style="width:100%;resize:vertical;font-size:16px;font-family:inherit" placeholder="Например: не отмечен уход 28 и 29 ноября" oninput="_obA['${id}'].za=this.value">${esc(x.za)}</textarea>
+          <button class="btn bsm" style="margin-top:6px" onclick="_obA['${id}'].za=document.getElementById('uch-ob-za').value=OB_ZA">Вписать пример</button>
+          <div id="uch-ob-err" class="alert ae" style="display:none;margin-top:8px">Напишите, за что нужна объяснительная</div>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:.6rem"><button class="btn bp bsm" id="uch-ob-a" onclick="obAdmin('${id}')">Запросить</button>
+          <span class="kr-pod">Бот напишет сотруднику сразу. Срок - два рабочих дня.</span></div>`)
+      + `<div class="card">${x.q ? stroka(x.q, obZhdetTeg, `<span>запрошена 10.12.2026</span> · <span>написать до ${obSrok}</span> · <span>запрос ещё не открыт</span>`, `<div style="margin-top:6px"><button class="btn bsm" id="uch-ob-o-a" onclick="obOtmena('A','${id}')">Отменить запрос</button></div>`) : ''}
+        ${x.bylo.map(y=>stroka(y[0], '<span class="tag ti">не понадобилась</span>', '<span>запрошена 10.12.2026</span>')).join('')}${staraya}</div>`
+      + karta('Листы с подписью', '<div class="zpr"><span data-no-tr>2026-09-03 Объяснительная.jpg</span></div><div class="kr-pod" style="margin-top:.6rem">Здесь же ссылка «Карточка HR в Битриксе».</div>');
+  }
+  const nach = _kr.nach || (c.role in KR_NACH);
+  const svoy = c.role==='seller' && !_kr.nach;
+  return (svoy ? karta('Ждём вашу объяснительную', `<div style="font-size:14px;overflow-wrap:anywhere" data-no-tr>${OB_ZA}</div><div class="kr-pod"><span>написать до ${obSrok}</span></div>
+      <div style="font-size:13.5px;margin:.5rem 0">Напишите на листе, что произошло и почему, поставьте дату и подпись, сфотографируйте и загрузите.</div>
+      <button class="btn bp bsm" id="uch-ob-zagr" onclick="_obS={st:'otkr',n:0};pgObyasnitelnaya()">Загрузить фото листа</button>`) : '')
+    + (nach ? krLyudiU(c) : '')
+    + `<div class="card">${svoy ? stroka(OB_ZA, obZhdetTeg, `<span>запрошена 10.12.2026</span> · <span>написать до ${obSrok}</span> · <span>запрос ещё не открыт</span>`) : ''}${staraya}</div>`;
+}
+// окно для курсов upravlyayushchiy и starshiy-prodavec: «Моя карточка» начальника сразу на вкладке «Объяснительные»
+window.pgObyasnKarta = function(){ _kr = {vkl:'obyasn', mes:'09', nach:true}; uchKrRis('pgMoyaKartochka', 'Моя карточка'); };
 const krUchebaU = c => `<div class="card"><div class="ct">Курсы</div><div style="font-weight:600;margin-bottom:4px">Осталось пройти: 2</div>
   <div class="zpr"><span>Ревизии товара</span><span>не начат</span></div><div class="zpr"><span>Жалобы клиентов и сервис</span><span><span>шаг</span> 3/8</span></div>
   <div style="font-weight:600;margin:.75rem 0 4px">Пройдено: 6</div></div>
@@ -4549,6 +4595,13 @@ manager:[
       +'Заполнять здесь ничего не нужно. Вашу карточку видите вы и руководство, чужую открыть нельзя.'],
   zad:'Откройте «Моя карточка» и нажмите любую плитку.',
   tyk:'#uch-kr-p-dni,#n-pgMoyaKartochka,#m-pgMoyaKartochka,#s-pgMoyaKartochka'},
+ {t:'Объяснительная у своего сотрудника', cel:'act:obyasn_zapros',
+  txt:['Объяснительную у своих сотрудников вы запрашиваете в программе: «Моя карточка» → вкладка «Объяснительные» → блок «Объяснительные моих сотрудников» → «Запросить» у имени. '
+      +'Напишите, что случилось и когда: сотрудник увидит этот текст дословно. Бот напишет ему сразу, срок - два рабочих дня.',
+       'Пока объяснительную ждём, у имени стоит «ждём», а второй запрос не примут. Ошиблись - «Отменить запрос». '
+      +'Когда лист сдадут или не сдадут в срок, бот сообщит вам; сам лист смотрит руководство. Из карточки Битрикса запрос убран.'],
+  zad:'Откройте «Объяснительные» в «Моей карточке» и запросите объяснительную у любого сотрудника.',
+  tyk:'#uch-ob-da,#uch-ob-z-0,#uch-kr-v-obyasn,#n-pgMoyaKartochka,#m-pgMoyaKartochka,#s-pgMoyaKartochka'},
 
  {t:'Подтверждения', cel:'page:pgPodtverzhdeniya',
   txt:['Сюда попадают смены по кнопке «Пришёл/Ушёл», которые ждут вашего решения: сотрудник поправил '
@@ -5393,6 +5446,12 @@ admin:[
       +'Сотрудник видит такую же, но только свою: пункт «Моя карточка».',
        'Из карточки можно сразу нажать «Изменить». Назад к списку - «← Сотрудники».'],
   zad:'Нажмите на имя Уркинбаевой Аиши.', tyk:'#uch-kr-chel-u1,#n-pgSellers,#s-pgSellers'},
+ {t:'Запросите объяснительную', cel:'act:obyasn_zapros',
+  txt:['В карточке сотрудника, вкладка «Объяснительные», - форма «Запросить объяснительную». Так запрашивает руководство, у любого сотрудника; начальник отдела запрашивает у своих людей из «Моей карточки».',
+       'В поле «За что - сотрудник увидит этот текст» напишите, что случилось и когда. Бот напишет сотруднику сразу, срок - два рабочих дня. '
+      +'Ниже видны прошлые запросы и листы с подписью. Отменить запрос может тот, кто его сделал, и руководство. Из карточки Битрикса запрос убран.'],
+  zad:'Откройте вкладку «Объяснительные», заполните «За что» и нажмите «Запросить».',
+  tyk:'#uch-ob-da,#uch-ob-a,#uch-kr-v-obyasn,#uch-kr-chel-u1,#n-pgSellers,#s-pgSellers'},
  {t:'Откройте карточку', otkryt:'pgSellers', cel:'act:karta',
   txt:['Карандаш открывает карточку: имя, магазин, должность, пароль. У менеджера '
       +'по эфирам там же указывается, с чьих эфиров идёт процент.'],
@@ -6045,6 +6104,13 @@ KURSY.whhead = [
       +'Заполнять здесь ничего не нужно. Вашу карточку видите вы и руководство, чужую открыть нельзя.'],
   zad:'Откройте «Моя карточка» и нажмите любую плитку.',
   tyk:'#uch-kr-p-dni,#n-pgMoyaKartochka,#m-pgMoyaKartochka,#s-pgMoyaKartochka'},
+ {t:'Объяснительная у своего сотрудника', cel:'act:obyasn_zapros',
+  txt:['Объяснительную у своих сотрудников вы запрашиваете в программе: «Моя карточка» → вкладка «Объяснительные» → блок «Объяснительные моих сотрудников» → «Запросить» у имени. '
+      +'Напишите, что случилось и когда: сотрудник увидит этот текст дословно. Бот напишет ему сразу, срок - два рабочих дня.',
+       'Пока объяснительную ждём, у имени стоит «ждём», а второй запрос не примут. Ошиблись - «Отменить запрос». '
+      +'Когда лист сдадут или не сдадут в срок, бот сообщит вам; сам лист смотрит руководство. Из карточки Битрикса запрос убран.'],
+  zad:'Откройте «Объяснительные» в «Моей карточке» и запросите объяснительную у любого сотрудника.',
+  tyk:'#uch-ob-da,#uch-ob-z-0,#uch-kr-v-obyasn,#n-pgMoyaKartochka,#m-pgMoyaKartochka,#s-pgMoyaKartochka'},
 
  {t:'Антирейтинг', cel:'page:pgAntireiting',
   txt:['Баллы ставит программа сама, ночью, за нарушения. Балл живёт 90 дней и сгорает сам.',
@@ -6201,6 +6267,13 @@ KURSY.immgr = [
       +'Заполнять здесь ничего не нужно. Вашу карточку видите вы и руководство, чужую открыть нельзя.'],
   zad:'Откройте «Моя карточка» и нажмите любую плитку.',
   tyk:'#uch-kr-p-dni,#n-pgMoyaKartochka,#m-pgMoyaKartochka,#s-pgMoyaKartochka'},
+ {t:'Объяснительная у своего сотрудника', cel:'act:obyasn_zapros',
+  txt:['Объяснительную у своих сотрудников вы запрашиваете в программе: «Моя карточка» → вкладка «Объяснительные» → блок «Объяснительные моих сотрудников» → «Запросить» у имени. '
+      +'Напишите, что случилось и когда: сотрудник увидит этот текст дословно. Бот напишет ему сразу, срок - два рабочих дня.',
+       'Пока объяснительную ждём, у имени стоит «ждём», а второй запрос не примут. Ошиблись - «Отменить запрос». '
+      +'Когда лист сдадут или не сдадут в срок, бот сообщит вам; сам лист смотрит руководство. Из карточки Битрикса запрос убран.'],
+  zad:'Откройте «Объяснительные» в «Моей карточке» и запросите объяснительную у любого сотрудника.',
+  tyk:'#uch-ob-da,#uch-ob-z-0,#uch-kr-v-obyasn,#n-pgMoyaKartochka,#m-pgMoyaKartochka,#s-pgMoyaKartochka'},
 
  {t:'Антирейтинг', cel:'page:pgAntireiting',
   txt:['Баллы ставит программа сама, ночью, за нарушения. Балл живёт 90 дней и сгорает сам.',
@@ -6495,8 +6568,8 @@ const tr = {
   // искал нужное сам.
   podsvetit(){
     document.querySelectorAll('.tr-tyk').forEach(e=>e.classList.remove('tr-tyk'));
-    const s = this.kurs[this.i];
-    if(!s.tyk || this.gotovo) return;
+    const s = this.kurs && this.kurs[this.i];   // в окне курса уроков нет
+    if(!s || !s.tyk || this.gotovo) return;
     for(const sel of s.tyk.split(',')){
       const el = document.querySelector(sel.trim());
       if(el){ el.classList.add('tr-tyk'); return; }
