@@ -434,7 +434,7 @@ tr:hover td{background:var(--s2)}
 //  Ни один клик не уходит на сервер. Двадцать человек, тренирующихся
 //  в боевой базе, оставили бы там записи в зарплате и графике.
 // ══════════════════════════════════════════════════════════════
-const VERSIYA_BOEVOY = '2026-11-30 · 2';
+const VERSIYA_BOEVOY = '2026-12-03 · 1';
 const TEL_RUK = '77771865433';
 
 // ── кто может учиться ──
@@ -561,7 +561,7 @@ function menyu(){
   :CU.role==='seller'
   ?[{g:'Моя работа'},
     {ic:'📊',l:'Дашборд',fn:'pgDash'},{ic:'➕',l:'Ввод продаж',fn:'pgEnter'},
-    {ic:'📋',l:'История',fn:'pgHist'}, LIST, ANTI, ACH,
+    {ic:'📋',l:'История',fn:'pgHist'}, LIST, ANTI, ACH, {ic:'🥋',l:'Аттестация',fn:'pgMoyaAttestaciya'},
     {g:'Магазин'}, GRAF,{ic:'🏆',l:'Рейтинг',fn:'pgRating'},
     {ic:'🏪',l:'Отчёт магазина',fn:'pgShopReport'},{ic:'📦',l:'Заявка на товар',fn:'pgZayavkaTovar'}]
   :CU.role==='manager'
@@ -3047,6 +3047,134 @@ function zhPlitka(){
     + (otkr.length ? ' · <span>в работе:</span> <b>' + otkr.length + '</b>' : '') + '</div></div>';
 }
 
+// ══ «🥋 АТТЕСТАЦИЯ» У САМОГО ПРОДАВЦА (с 3.12.2026, боевая 2026-12-03 · 1) ═══
+// Функции moya* ниже - дословная копия боевой index.html, казахский берётся из её kk.json. Поменялась страница - скопировать заново.
+const escAttr2 = v => esc(String(v==null?'':v));
+const moyaFmt = n => Math.round(n||0).toLocaleString('ru-RU')+'₸';
+const mkLabel = mk => new Date(mk+'-01').toLocaleDateString('ru-RU',{month:'long',year:'numeric'});
+const prvDen = d => d?new Date(String(d).slice(0,10)+'T00:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long'}):'';
+const attSlot = iso => new Date(iso).toLocaleString('ru-RU',{timeZone:'Asia/Almaty',weekday:'short',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+const MOYA_ZNAK={ok:['✅','выполнено','ts'],poka:['⏳','пока нет','tw'],vperedi:['▫️','впереди','ti'],ne:['❌','не выполнено','td']};
+const moyaMes=mk=>new Date(mk+'-01').toLocaleDateString('ru-RU',{month:'long'});
+const moyaMesRo=mk=>new Date(mk+'-01').toLocaleDateString('ru-RU',{day:'numeric',month:'long'}).replace(/^\d+\s/,'');
+const moyaZagl=t=>{ t=String(t).replace(/\s*г\.$/,''); return t.charAt(0).toUpperCase()+t.slice(1); };
+const moyaP=(t,st)=>'<div style="font-size:13.5px;line-height:1.5;'+(st||'')+'">'+t+'</div>';
+// Данные выдуманные, но посчитаны настоящей логикой (attestaciya/moya.ts, условия по умолчанию): Белый - как сейчас у всех, Жёлтый - чтобы показать
+// «Чтобы не потерять свой пояс». Переключатель «Пример» есть только в тренажёре.
+const MOYA_OB = {"prodavec":true,"proverka":{"teper":null,"budet":null,"voprosov":10,"keysov":4,"minut":40,"zachet":80,"peresdacha_dney":14,"itogi":[{"vid":"pervichnaya","itog":"sdal","kogda":"2026-11-25","vSrok":true}]},"stazh_min":3,"poyasa":[{"code":"belyy","nazvanie":"Белый","ic":"⚪","nadbavka":0,"poluchit":[],"uderzhat":[]},{"code":"zheltyy","nazvanie":"Жёлтый","ic":"🟡","nadbavka":1000,"poluchit":["Стаж: от 3 мес.","Сданы все обязательные и назначенные курсы","План от 100 % в 2 месяцах из 3","Чек от 12 000 ₸ или UPT от 2 в 2 месяцах из 3","Антирейтинг: не больше 14 баллов за 3 месяца","Письменная часть: от 75 % - 12 из 16 баллов","Устный экзамен: от 5 баллов из 6"],"uderzhat":["Сданы все обязательные и назначенные курсы","План от 100 % в 1 месяце из 3","Чек от 12 000 ₸ или UPT от 2 в 1 месяце из 3","Антирейтинг: не больше 29 баллов за 3 месяца","Письменная часть: от 70 %","Устный экзамен: от 3 баллов из 6"]},{"code":"zelenyy","nazvanie":"Зелёный","ic":"🟢","nadbavka":2000,"poluchit":["Сданы все обязательные и назначенные курсы","План от 100 % в 2 месяцах из 3","В остальные месяцы план не ниже 80 %","Чек от 12 750 ₸ или UPT от 2,13 в 2 месяцах из 3","Антирейтинг: не больше 5 баллов за 3 месяца","Письменная часть: от 80 % - 15,2 из 19 баллов","Устный экзамен: от 5 баллов из 6"],"uderzhat":["Сданы все обязательные и назначенные курсы","План от 100 % в 2 месяцах из 3","Чек от 12 000 ₸ или UPT от 2 в 2 месяцах из 3","Антирейтинг: не больше 14 баллов за 3 месяца","Письменная часть: от 70 %","Устный экзамен: от 3 баллов из 6"]},{"code":"korichnevyy","nazvanie":"Коричневый","ic":"🟤","nadbavka":3000,"poluchit":["Сданы все обязательные и назначенные курсы","План от 100 % во всех 3 месяцах","Чек от 13 500 ₸ или UPT от 2,25 в 2 месяцах из 3","Антирейтинг: не больше 5 баллов за 3 месяца","Письменная часть: от 85 % - 18,7 из 22 баллов","Устный экзамен: от 5 баллов из 6"],"uderzhat":["Сданы все обязательные и назначенные курсы","План от 100 % в 2 месяцах из 3","В остальные месяцы план не ниже 80 %","Чек от 12 750 ₸ или UPT от 2,13 в 2 месяцах из 3","Антирейтинг: не больше 14 баллов за 3 месяца","Письменная часть: от 75 %","Устный экзамен: от 4 баллов из 6"]},{"code":"chernyy","nazvanie":"Чёрный","ic":"⚫","nadbavka":4000,"poluchit":["Сданы все обязательные и назначенные курсы","Сдан курс «Наставник стажёра»","План от 100 % во всех 3 месяцах","Хотя бы в одном месяце план от 140 %","Чек от 13 500 ₸ или UPT от 2,25 во всех 3 месяцах","Хотя бы в одном месяце чек от 15 000 ₸ или UPT от 2,5","Антирейтинг: ни одного балла за 3 месяца","Письменная часть: от 90 % - 22,5 из 25 баллов","Устный экзамен: от 6 баллов из 6"],"uderzhat":["Сданы все обязательные и назначенные курсы","План от 100 % во всех 3 месяцах","Чек от 13 500 ₸ или UPT от 2,25 в 2 месяцах из 3","Антирейтинг: не больше 5 баллов за 3 месяца","Письменная часть: от 80 %","Устный экзамен: от 4 баллов из 6"]}]};
+const MOYA_PR = {
+  belyy: {"seychas":"belyy","cel":"zheltyy","dalshe":{"mesyac":"2027-02","okno":["2026-11","2026-12","2027-01"],"nachalos":true,"sroki":{"otkrytie":1,"napominanie":7,"pismenno_do":10,"ustno_s":11,"ustno_do":25},"minut":25,"keysov":2,"voprosov":10,"ustno_at":null,"smen":10,"kursyOstalos":["Ревизии товара","Ручные скидки FBSM"],"povysh":[{"kod":"stazh","nado":"Стаж: от 3 мес.","fakt":["К аттестации будет 7 мес."],"znak":"ok"},{"kod":"kursy","nado":"Сданы все обязательные и назначенные курсы","fakt":["Сдано 9 из 11"],"znak":"poka"},{"kod":"plan","nado":"План от 100 % в 2 месяцах из 3","fakt":["ноябрь - 104 %","декабрь - 37 %, месяц идёт","январь - впереди"],"znak":"poka"},{"kod":"cu","nado":"Чек от 12 000 ₸ или UPT от 2 в 2 месяцах из 3","fakt":["ноябрь - чек 13 000 ₸, UPT 2,2","декабрь - чек 11 563 ₸, UPT 2, месяц идёт","январь - впереди"],"znak":"poka"},{"kod":"ar","nado":"Антирейтинг: не больше 14 баллов за 3 месяца","fakt":["Сейчас баллов: 3"],"znak":"ok"},{"kod":"pismenno","nado":"Письменная часть: от 75 % - 12 из 16 баллов","fakt":["Ещё впереди"],"znak":"vperedi"},{"kod":"ustno","nado":"Устный экзамен: от 5 баллов из 6","fakt":["Ещё впереди"],"znak":"vperedi"}],"uderzh":null,"ekzamen":null},"istoriya":[]},
+  zheltyy: {"seychas":"zheltyy","cel":"zelenyy","dalshe":{"mesyac":"2027-05","okno":["2027-02","2027-03","2027-04"],"nachalos":true,"sroki":{"otkrytie":1,"napominanie":7,"pismenno_do":10,"ustno_s":11,"ustno_do":25},"minut":35,"keysov":3,"voprosov":10,"ustno_at":null,"smen":10,"kursyOstalos":[],"povysh":[{"kod":"kursy","nado":"Сданы все обязательные и назначенные курсы","fakt":["Сданы все 11"],"znak":"ok"},{"kod":"plan","nado":"План от 100 % в 2 месяцах из 3","fakt":["февраль - 110 %","март - 60 %, месяц идёт","апрель - впереди"],"znak":"poka"},{"kod":"plan_ostalnye","nado":"В остальные месяцы план не ниже 80 %","fakt":["февраль - 110 %","март - 60 %, месяц идёт","апрель - впереди"],"znak":"poka"},{"kod":"cu","nado":"Чек от 12 750 ₸ или UPT от 2,13 в 2 месяцах из 3","fakt":["февраль - чек 13 095 ₸, UPT 2,3","март - чек 12 857 ₸, UPT 2,2, месяц идёт","апрель - впереди"],"znak":"ok"},{"kod":"ar","nado":"Антирейтинг: не больше 5 баллов за 3 месяца","fakt":["Сейчас баллов: 9"],"znak":"ne"},{"kod":"pismenno","nado":"Письменная часть: от 80 % - 15,2 из 19 баллов","fakt":["Ещё впереди"],"znak":"vperedi"},{"kod":"ustno","nado":"Устный экзамен: от 5 баллов из 6","fakt":["Ещё впереди"],"znak":"vperedi"}],"uderzh":[{"kod":"kursy","nado":"Сданы все обязательные и назначенные курсы","fakt":["Сданы все 11"],"znak":"ok"},{"kod":"plan","nado":"План от 100 % в 1 месяце из 3","fakt":["февраль - 110 %","март - 60 %, месяц идёт","апрель - впереди"],"znak":"ok"},{"kod":"cu","nado":"Чек от 12 000 ₸ или UPT от 2 в 1 месяце из 3","fakt":["февраль - чек 13 095 ₸, UPT 2,3","март - чек 12 857 ₸, UPT 2,2, месяц идёт","апрель - впереди"],"znak":"ok"},{"kod":"ar","nado":"Антирейтинг: не больше 29 баллов за 3 месяца","fakt":["Сейчас баллов: 9"],"znak":"ok"},{"kod":"pismenno","nado":"Письменная часть: от 70 %","fakt":["Ещё впереди"],"znak":"vperedi"},{"kod":"ustno","nado":"Устный экзамен: от 3 баллов из 6","fakt":["Ещё впереди"],"znak":"vperedi"}],"ekzamen":null},"istoriya":[{"mesyac":"2027-02","ishod":"povyshenie","poyas":"zheltyy"}]},
+};
+let _moyaPr = 'belyy';
+window.pgMoyaAttestaciya = function(){
+  nav('pgMoyaAttestaciya'); setTitle('Аттестация'); setBadge('');
+  const M = Object.assign({}, MOYA_OB, MOYA_PR[_moyaPr]);
+  const kn = (k, t) => '<button class="btn bsm' + (_moyaPr === k ? ' bp' : '') + '" id="uch-moya-' + k + '" style="min-height:44px" onclick="uchMoyaPr(\'' + k + '\')">' + t + '</button>';
+  setContent('<div style="max-width:760px"><div class="rnote" style="margin:0 0 12px"><div>В тренажёре два примера, в программе вы увидите свои цифры.</div>'
+    + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">' + kn('belyy', 'Белый пояс') + kn('zheltyy', 'Жёлтый пояс') + '</div></div>'
+    + moyaPoyasHtml(M) + moyaProverkaHtml(M) + moyaIstoriyaHtml(M) + '</div>');
+};
+window.uchMoyaPr = function(k){ _moyaPr = k; if(k === 'zheltyy') tr.sobytie('act:moya_zheltyy'); pgMoyaAttestaciya(); };
+function moyaStroki(st){
+  return st.map(s=>{ const z=MOYA_ZNAK[s.znak]||MOYA_ZNAK.vperedi;
+    return '<div style="display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--border)">'
+      +'<span aria-hidden="true" style="font-size:16px;line-height:1.35">'+z[0]+'</span>'
+      +'<div style="flex:1;min-width:0"><div style="font-size:13.5px;line-height:1.4;overflow-wrap:anywhere">'+esc(s.nado)+'</div>'
+      +(s.fakt||[]).map(f=>'<div style="font-size:12.5px;color:var(--muted);line-height:1.45">'+esc(f)+'</div>').join('')
+      +(s.kod==='kursy'&&(s.ostalos||[]).length?'<details style="font-size:12.5px;color:var(--muted)"><summary style="cursor:pointer;padding:4px 0">Какие остались</summary>'
+        +s.ostalos.map(k=>'<div>'+esc(k)+'</div>').join('')+'</details>':'')+'</div>'
+      +'<span class="tag '+z[2]+'" style="white-space:nowrap">'+z[1]+'</span></div>'; }).join('');
+}
+function moyaPoyasHtml(M){
+  const P=M.poyasa, tek=P.find(x=>x.code===M.seychas)||P[0], cel=M.cel?P.find(x=>x.code===M.cel):null, D=M.dalshe;
+  const nad=p=>p.nadbavka?'+'+moyaFmt(p.nadbavka)+' к каждой смене':'Надбавки к смене пока нет';
+  let h='<div class="card"><div style="display:flex;gap:14px;align-items:center">'
+    +'<img src="'+ACH_STAT+'poyas_'+escAttr2(tek.code)+'.webp" alt="" style="width:72px;height:72px;object-fit:contain;border-radius:12px;flex:none">'
+    +'<div style="min-width:0"><div style="font-size:12px;color:var(--muted)">Мой пояс</div><div style="font-size:20px;font-weight:700;line-height:1.25">'+esc(tek.nazvanie)+'</div>'
+    +'<div style="font-size:13.5px">'+esc(nad(tek))+'</div></div></div>'
+    +(cel?'<div style="margin-top:10px;font-size:13.5px"><span>Следующий пояс</span>: <b>'+esc(cel.nazvanie)+'</b> · <span>'+esc(nad(cel))+'</span></div>'
+      :'<div style="margin-top:10px;font-size:13.5px">Это высший пояс. На аттестации вы его подтверждаете.</div>')+'</div>';
+  // Когда
+  h+='<div class="card"><div class="ct">Следующая аттестация</div>';
+  if(!D) h+=moyaP('Месяц пока не назначен. Программа поставит его сама в течение суток и покажет здесь.')
+    +moyaP('В аттестацию берут тех, кто работает от '+M.stazh_min+' полных месяцев.','color:var(--muted);margin-top:4px');
+  else{
+    const s=D.sroki, mr=moyaMesRo(D.mesyac);
+    h+='<div style="font-size:18px;font-weight:700;margin-bottom:6px">'+esc(moyaZagl(mkLabel(D.mesyac)))+'</div>'
+      +moyaP('Считаются месяцы: '+esc(D.okno.map(moyaMes).join(', ')))
+      +(D.nachalos?'':moyaP('Показатели начнём считать с 1 '+esc(moyaMesRo(D.okno[0]))+'. До этого - учитесь и работайте спокойно.','color:var(--muted)'))
+      +moyaP('Письменная часть: '+s.otkrytie+'-'+s.pismenno_do+' '+esc(mr)+', '+D.minut+' минут. Вопросов '+D.voprosov+', ситуаций '+D.keysov+'.')
+      +(D.ustno_at?'<div style="font-size:13.5px"><span>Устный экзамен</span>: <b>'+esc(attSlot(D.ustno_at))+'</b></div>'
+        :moyaP('Устный экзамен: '+s.ustno_s+'-'+s.ustno_do+' '+esc(mr)+'. Точное время придёт сообщением.'));
+    if(D.ekzamen) h+='<div class="alert" style="display:block;background:var(--al);color:var(--amber);margin:10px 0 0">'
+      +(D.ekzamen.status==='sdan'?'<span>Письменная часть сдана. Дальше - устная.</span>'
+        :'<span>Письменная часть открыта.</span> <a class="btn bsm bp" href="'+escAttr2(D.ekzamen.ssylka)+'" target="_blank" rel="noopener">'+(D.ekzamen.status==='idet'?'Продолжить экзамен':'Пройти письменную часть')+'</a>')+'</div>';
+  }
+  h+='</div>';
+  // Что выполнено и что осталось
+  const sKursami=st=>st.map(s=>s.kod==='kursy'?Object.assign({},s,{ostalos:D.kursyOstalos}):s);
+  if(D&&D.povysh&&cel){ const est=D.povysh.filter(s=>s.znak==='ok').length;
+    h+='<div class="card"><div class="ct" style="margin-bottom:.4rem">Что нужно для следующего пояса</div>'
+      +'<div style="font-size:13px;color:var(--muted);margin-bottom:8px"><span>Нужно всё сразу.</span> <span>Выполнено '+est+' из '+D.povysh.length+'</span></div>'+moyaStroki(sKursami(D.povysh))
+      +'<div style="font-size:12px;color:var(--muted);margin-top:8px">Месяц считается, если в нём от '+D.smen+' смен. Цифры те же, что видит руководитель, и обновляются сами.</div></div>'; }
+  if(D&&D.uderzh) h+='<div class="card"><div class="ct" style="margin-bottom:.4rem">Чтобы не потерять свой пояс</div>'
+    +'<div style="font-size:13px;color:var(--muted);margin-bottom:8px">Не выполнено хотя бы одно условие - пояс опустится на одну ступень.</div>'+moyaStroki(sKursami(D.uderzh))+'</div>';
+  else if(M.seychas==='belyy') h+='<div class="card">'+moyaP('Белый пояс потерять нельзя: если условий не хватит, вы останетесь на Белом до следующей аттестации.')+'</div>';
+  // Условия всех поясов
+  const spis=a=>'<ul style="margin:4px 0 0 18px;padding:0">'+a.map(x=>'<li style="margin:3px 0">'+esc(x)+'</li>').join('')+'</ul>';
+  h+='<div class="card"><div class="ct" style="margin-bottom:.4rem">Условия всех поясов</div>'
+    +P.filter(p=>p.poluchit.length).map(p=>'<details style="border-top:1px solid var(--border)"><summary style="cursor:pointer;padding:12px 0;font-size:14px"><b>'+p.ic+' <span>'+esc(p.nazvanie)+'</span></b>'
+      +' <span style="color:var(--muted);font-size:13px">'+esc(nad(p))+'</span></summary><div style="font-size:13px;line-height:1.45;padding-bottom:12px">'
+      +'<b>Чтобы получить - нужно всё</b>'+spis(p.poluchit)+'<div style="margin-top:8px"><b>Чтобы не потерять - нужно всё</b>'+spis(p.uderzhat)+'</div></div></details>').join('')+'</div>';
+  return h;
+}
+const MOYA_ITOG={sdal:'сдана',ne_sdal:'не сдана, нужна пересдача',peresdacha:'не засчитана, пересдача без штрафа'};
+function moyaProverkaHtml(M){
+  const R=M.proverka, T=R.teper, prod=M.prodavec, posl=(R.itogi||[])[0], den=d=>esc(prvDen(d));
+  let st;
+  if(T){
+    const kn=t=>T.ssylka?' <a class="btn bsm bp" href="'+escAttr2(T.ssylka)+'" target="_blank" rel="noopener">'+t+'</a>':'';
+    st=T.status==='ne_nachat'?'<span>Пройдите до '+den(T.sdat_do)+' включительно.</span>'+kn('Пройти проверку')
+      :T.status==='idet'?'<span>Вы уже начали - время идёт.</span>'+kn('Продолжить')
+      :T.status==='pozzhe'?'<span>Пересдача откроется '+den(T.s)+'. Повторите курсы.</span>'
+      :T.status==='prosrochena'?'<span>Срок прошёл '+den(T.sdat_do)+'. Обратитесь к руководителю.</span>'
+      :'<span>Письменная часть пройдена. Итог сообщит руководитель.</span>'+(T.ustno_at?' <span>Устный разговор</span>: <b>'+esc(attSlot(T.ustno_at))+'</b>':'');
+  }
+  else if(R.budet) st='<span>Откроется '+den(R.budet)+' - через месяц после начала работы. Придёт сообщение.</span>';
+  else if(posl&&posl.itog==='sdal') st=prod?'<span>Сдана. Повторять не нужно: дальше ваши знания проверяет аттестация.</span>':'<span>Сдана. Следующая - через год.</span>';
+  else st='<span>Сейчас проверка вам не назначена.</span>';
+  let h='<div class="card" id="moya-proverka" style="scroll-margin-top:72px"><div class="ct" style="margin-bottom:.5rem">📚 Проверка знаний</div>'
+    +'<div style="font-size:14px;margin-bottom:10px"><b>Это не аттестация.</b> <span>Пояс и надбавку за него она не меняет.</span></div>'
+    +'<div style="background:var(--s2);border-radius:var(--rs);padding:10px 12px;font-size:13.5px;margin-bottom:10px;display:flex;gap:8px 12px;flex-wrap:wrap;align-items:center">'+st+'</div>'
+    +moyaP('Проверка нужна, чтобы убедиться: вы знаете инструкции своей работы и справитесь с обычными ситуациями сами. Если что-то забылось, по её итогам видно, что повторить.')
+    +'<div style="font-size:13.5px;line-height:1.5;margin-top:8px"><b>Как проходит</b><ul style="margin:4px 0 0 18px;padding:0">'
+    +'<li style="margin:3px 0">Вопросов '+R.voprosov+', ситуаций '+R.keysov+', '+R.minut+' минут, одна попытка.</li>'
+    +'<li style="margin:3px 0">Вопрос - 1 балл, ситуация - до 3 баллов. Для зачёта нужно '+R.zachet+' % баллов.</li>'
+    +'<li style="margin:3px 0">На ситуации отвечаете своими словами. Курсы и инструкции во время проверки не открывайте.</li>'
+    +'<li style="margin:3px 0">Итог ставит руководитель. Иногда перед этим бывает короткий устный разговор.</li>'
+    +'<li style="margin:3px 0">Не получилось - будет пересдача. За итог «не сдал» ставят 5 баллов антирейтинга.</li></ul></div>';
+  if(prod){
+    const td=(a,b,c)=>'<tr><td style="color:var(--muted);vertical-align:top">'+a+'</td><td style="vertical-align:top">'+b+'</td><td style="vertical-align:top">'+c+'</td></tr>';
+    h+='<div style="margin-top:14px"><b style="font-size:13.5px">В чём разница</b><table style="margin-top:6px;font-size:12.5px;table-layout:fixed"><colgroup><col style="width:22%"><col style="width:39%"><col style="width:39%"></colgroup>'
+      +'<tr><th></th><th style="white-space:normal">Проверка знаний</th><th style="white-space:normal">Аттестация</th></tr>'
+      +td('Зачем','Убедиться, что вы знаете инструкции','Получить или подтвердить пояс')
+      +td('Когда','Один раз, через месяц работы. В конце 2026 года её проходят и те, кто работает давно','Раз в три месяца')
+      +td('Что смотрят','Только ответы на вопросы и ситуации','План, чек, UPT, антирейтинг, курсы и экзамен')
+      +td('Что даёт','Видно, какие темы повторить','Надбавку к каждой смене')
+      +td('Если не сдать','Пересдача, за итог «не сдал» - 5 баллов антирейтинга','Пояс останется прежним или опустится на ступень')+'</table></div>';
+  }
+  if((R.itogi||[]).length) h+='<div style="margin-top:12px;font-size:12.5px;color:var(--muted)">'+R.itogi.map(x=>'<div><span>'+den(x.kogda)+'</span> - <span>'+esc(x.vSrok?(MOYA_ITOG[x.itog]||x.itog):'не пройдена в срок')+'</span></div>').join('')+'</div>';
+  return h+'</div>';
+}
+function moyaIstoriyaHtml(M){
+  const I=M.istoriya||[], im=c=>esc((M.poyasa.find(x=>x.code===c)||{nazvanie:c}).nazvanie);
+  const SL={povyshenie:'новый пояс',ostalsya:'пояс подтверждён',poteryal:'пояс ниже'};
+  return I.length?'<div class="card"><div class="ct" style="margin-bottom:.4rem">Мои аттестации</div>'+I.map(x=>'<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--border);font-size:13.5px">'
+    +'<span>'+esc(moyaZagl(mkLabel(x.mesyac)))+'</span><span><b>'+im(x.poyas)+'</b> · <span>'+esc(x.poyas==='belyy'&&x.ishod==='ostalsya'?'остались на Белом':SL[x.ishod]||'')+'</span></span></div>').join('')+'</div>'
+    :'';
+}
+
 // ══ АТТЕСТАЦИЯ ПРОДАВЦОВ И ПОЯСА (как в боевой 2026-11-03 · 3; только главный администратор) ═══
 // Упрощённо: видно, что есть на экране и что делает администратор. Данные выдуманные.
 const ATT_POYASA_U = [['⚪','Белый',0],['🟡','Жёлтый',1000],['🟢','Зелёный',2000],['🟤','Коричневый',3000],['⚫','Чёрный',4000]];
@@ -4054,6 +4182,15 @@ seller:[
       +'и с одной статуэткой.'],
   zad:'Откройте вкладку «Ордена» и нажмите первую статуэтку.',
   tyk:'#uch-ach-ord-0,#uch-ach-ordena,#n-pgAchivki,#m-pgAchivki,#s-pgAchivki'},
+ {t:'Аттестация и пояс', otkryt:'pgMoyaAttestaciya', cel:'act:moya_zheltyy',
+  txt:['С 3 декабря 2026 года в меню есть «🥋 Аттестация» (на телефоне - в «Ещё»). Здесь ваш пояс и надбавка к смене, месяц следующей аттестации '
+      +'и даты письменной и устной части. Месяц программа ставит сама, новому продавцу - в течение суток.',
+       'Ниже - что нужно для следующего пояса: ✅ выполнено, ⏳ пока нет, но время есть, ▫️ впереди, ❌ уже не выполнить. Нужно всё сразу. '
+      +'Если пояс выше Белого, есть и блок «Чтобы не потерять свой пояс». Цифры те же, что видит руководитель.',
+       'Внизу - «Проверка знаний». Это не аттестация: пояс и надбавку она не меняет, чем отличается - в таблице «В чём разница». '
+      +'Подробно - курс «Пояса и аттестация».'],
+  zad:'Откройте «Аттестация» и нажмите пример «Жёлтый пояс»: посмотрите, как не потерять свой пояс.',
+  tyk:'#uch-moya-zheltyy,#n-pgMoyaAttestaciya,#m-pgMoyaAttestaciya,#s-pgMoyaAttestaciya'},
  {t:'Заявка на товар', otkryt:'pgZayavkaTovar', cel:'act:zayavka_tovar',
   txt:['Заявку магазина на склад считает программа: «📦 Заявка на товар» в разделе «Магазин» (на телефоне - в «Ещё»). '
       +'«Рассчитать заявку» - и программа по продажам, остаткам магазина и склада и свободному месту предложит, что заказать, сколько и почему: '
