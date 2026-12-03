@@ -69,18 +69,25 @@ def fail_docx(shablon):
     return naideno[0]
 
 
-def bloki_docx(put):
-    """Документ в список блоков: (тег, текст) или ('table', строки)."""
+def bloki_docx(put, shemy=0):
+    """Документ в список блоков: (тег, текст) или ('table', строки). shemy - сколько схем в документе (поле «shemy» каталога):
+    тогда абзац с рисунком становится блоком ('shema', номер), а заголовки разделов без стиля узнаются по тексту."""
     import docx
     from docx.table import Table
     from docx.text.paragraph import Paragraph
     d = docx.Document(put)
-    out = []
+    out, risunok = [], 0
     for el in d.element.body.iterchildren():
         if el.tag.endswith('}p'):
             p = Paragraph(el, d)
             t = defis(p.text.strip())
+            if shemy and el.findall('.//{http://schemas.openxmlformats.org/drawingml/2006/picture}pic'):
+                risunok += 1
+                out.append(('shema', risunok))
             if not t:
+                continue
+            if shemy and RAZDEL.match(t):
+                out.append(('h3' if t.startswith('Пример ') else 'h2', t))
                 continue
             st = (p.style.name or '').lower()
             if 'title' in st or 'заголов' in st and '1' in st or st == 'heading 1':
@@ -103,7 +110,12 @@ def bloki_docx(put):
                     ya.append(defis(' '.join(x.text.strip() for x in c.paragraphs if x.text.strip())))
                 stroki.append(ya)
             out.append(('table', stroki))
+    if shemy and risunok != shemy:
+        raise SystemExit('в документе %s схем %d, в каталоге %d: перерисовать kursy-istochniki/shemy_zal_sklad.py и поправить каталог' % (os.path.basename(put), risunok, shemy))
     return out
+
+
+RAZDEL = re.compile(r'(\d+\. [А-ЯЁ][^.]{3,90}|Главное на одной странице|Примеры|Пример \d+\. .{3,120}|Приложение.{0,60}|Центральный склад - раз в месяц|Склад магазина - перед открытием и при закрытии)$')
 
 
 def teksty(bloki):
@@ -113,11 +125,11 @@ def teksty(bloki):
                 for c in r:
                     if c:
                         yield c
-        else:
+        elif b[0] != 'shema':
             yield b[1]
 
 
-def docx_html(bloki, slovar=None):
+def docx_html(bloki, slovar=None, shemy=()):
     per = (lambda s: slovar[s]) if slovar is not None else (lambda s: s)
     # ссылки на видео (YouTube) в тексте документа - нажимаемые, в новой вкладке. Только видео: сайт обучения открытый,
     # приглашения в рабочие чаты и прочие закрытые ссылки нажимаемыми не делаем.
@@ -134,7 +146,10 @@ def docx_html(bloki, slovar=None):
         if spisok:
             out.append('</ul>')
             spisok = False
-        if b[0] == 'table':
+        if b[0] == 'shema':
+            f = '../shemy/%s%s.png' % (shemy[b[1] - 1], '.kk' if slovar is not None else '')
+            out.append('<p class="kartinka"><a href="%s" target="_blank" rel="noopener"><img src="%s" alt="" loading="lazy" style="max-width:100%%;height:auto;border:1px solid #ddd;border-radius:8px"></a></p>' % (f, f))
+        elif b[0] == 'table':
             r0 = '<tr>' + ''.join('<th>' + e(c) + '</th>' for c in b[1][0]) + '</tr>'
             ost = ''.join('<tr>' + ''.join('<td>' + e(c) + '</td>' for c in r) + '</tr>' for r in b[1][1:])
             out.append('<div class="tab"><table>' + r0 + ost + '</table></div>')
@@ -165,12 +180,13 @@ def stranica(it, kk, telo, ot):
 def istochnik(it):
     """(русский текст страницы, казахский или None, отпечаток источника, список недостающих абзацев)."""
     if it['iz'] == 'docx':
-        bl = bloki_docx(fail_docx(it['fail']))
-        ru = docx_html(bl)
+        sh = it.get('shemy') or []   # файлы из platforma/shemy по порядку рисунков в документе
+        bl = bloki_docx(fail_docx(it['fail']), len(sh))
+        ru = docx_html(bl, None, sh)
         p = os.path.join(KK, 'instr_' + it['id'] + '.json')
         sl = json.load(io.open(p, encoding='utf-8')) if os.path.exists(p) else {}
         net = [t for t in dict.fromkeys(teksty(bl)) if t not in sl]
-        kk = docx_html(bl, sl) if not net else None
+        kk = docx_html(bl, sl, sh) if not net else None
         if it.get('kartinka'):
             # Картинка из папки инструкций лежит в platforma/dokumenty; на казахской странице та же, русская.
             img = '<p class="kartinka"><a href="../dokumenty/%s" target="_blank" rel="noopener"><img src="../dokumenty/%s" alt="%s" style="max-width:100%%;height:auto;border:1px solid #ddd;border-radius:8px"></a></p>\n'
