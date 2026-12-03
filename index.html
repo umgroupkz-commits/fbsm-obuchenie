@@ -434,7 +434,7 @@ tr:hover td{background:var(--s2)}
 //  Ни один клик не уходит на сервер. Двадцать человек, тренирующихся
 //  в боевой базе, оставили бы там записи в зарплате и графике.
 // ══════════════════════════════════════════════════════════════
-const VERSIYA_BOEVOY = '2026-12-03 · 4';
+const VERSIYA_BOEVOY = '2026-12-03 · 5';
 const TEL_RUK = '77771865433';
 
 // ── кто может учиться ──
@@ -1113,6 +1113,104 @@ function uchHozSpisok(tekst, otdel){
 
 // ── вкладка «Хоз. заявка» у всех сотрудников (07.10.2026) ──
 let _hozT = '';
+// Объяснительная из карточки сотрудника (с 3.12.2026, «HR-процессы», инструкция «Объяснительная сотрудника»). Это не экраны программы:
+// страница по личной ссылке из бота (fbsm-anketa/obyasnitelnaya.html) и раздел карточки Битрикс24. Окна для курсов
+// instrukcii-seller и upravlyayushchiy; тексты - дословно из obyasnitelnye/pravila.ts и страницы. Пример: запрос в четверг 10.12, срок - понедельник 14.12.
+let _obS = null;
+const OB_ZA = 'Опоздание 09.12: смена с 10:00, пришли в 11:20';
+const obShapka = () => { const b = document.getElementById('mh-nayti'); if(b) b.style.display = 'none'; };   // это не экран программы
+const obKn = (id, t, on, gl) => `<button class="btn ${gl===false?'':'bp'}" id="${id}" style="min-height:44px;margin-top:8px" onclick="${on}">${t}</button>`;
+window.pgObyasnitelnaya = function(){
+  nav('pgObyasnitelnaya'); setTitle('Объяснительная'); setBadge(''); obShapka();
+  if(!_obS) _obS = {st:'bot', n:0};
+  const s = _obS;
+  if(s.st === 'bot') return setContent(`
+  <div class="card" style="max-width:560px"><div class="ct">Telegram, @fbsmapp_bot</div>
+    <div style="background:var(--bg,#f3f4f6);border-radius:12px;padding:12px;font-size:15px;line-height:1.5">
+      <div>📝 Нужна объяснительная.</div><div>За что: ${OB_ZA}</div><div>Срок: до 14.12.</div>
+      <div style="margin-top:8px">Напишите её на листе: что произошло и почему, дата и подпись. Сфотографируйте лист и загрузите по ссылке (ответом боту фото не дойдёт):</div>
+      <button id="uch-ob-ssylka" style="background:none;border:0;padding:10px 0;min-height:44px;font:inherit;color:var(--blue,#2563eb);text-decoration:underline;cursor:pointer" onclick="obSotr('otkr')">Ваша личная ссылка</button>
+    </div>
+    <div class="rnote">Нажмите на ссылку в сообщении.</div></div>`);
+  setContent(`
+  <div style="max-width:560px">
+    ${s.st==='sdano' ? '<div class="alert as" style="display:block;margin-bottom:10px">Получили, спасибо.</div>' : ''}
+    <div class="card"><div class="ct">${s.st==='sdano' ? 'Объяснительная сдана' : 'Объяснительная'}</div>
+      <div class="rnote" style="margin:0 0 8px">Иванова Анна</div>
+      <div style="font-size:13px;color:var(--muted)">За что</div><div style="margin-bottom:8px"><b>${OB_ZA}</b></div>
+      <div style="font-size:13px;color:var(--muted)">Срок</div><div><b>до 14.12.2026</b></div></div>
+    ${s.st==='otkr' ? `<div class="card"><div>Подтвердите, что вы получили запрос. После этого откроется загрузка.</div>
+      ${obKn('uch-ob-poluchil', 'Запрос получил(а)', "obSotr('poluch')")}</div>` : ''}
+    ${s.st==='poluch' ? `<div class="card"><div class="ct">Как написать</div>
+      <ol style="margin:0;padding-left:20px;line-height:1.55">
+        <li>Напишите от руки на чистом листе или наберите на компьютере и распечатайте.</li>
+        <li>Вверху справа: «Директору ИП «Абсолют» Цой Н. Б. от» и ваши должность, фамилия, имя.</li>
+        <li>Ниже: «Объяснительная», что произошло, когда и почему.</li>
+        <li>Внизу дата и подпись.</li>
+        <li>Сфотографируйте лист целиком, чтобы текст и подпись читались.</li></ol>
+      <div class="rnote">Объяснительная без подписи не подойдёт.</div></div>
+      <div class="card"><div class="ct">Загрузите фото листа</div><div>Фото или PDF, до четырёх файлов.</div>
+      ${obKn('uch-ob-foto', 'Выбрать фото', "obSotr('sdano')")}
+      <div class="rnote">В тренажёре фото не нужно: кнопка сразу показывает, что будет после загрузки.</div></div>` : ''}
+    ${s.st==='sdano' ? `<div class="card"><div class="ct"><span>Файлов загружено:</span> ${s.n}</div>
+      <div>Больше ничего делать не нужно. Если в объяснительной есть ещё один лист, добавьте его.</div>
+      ${s.n<4 ? obKn('uch-ob-eshche', 'Добавить ещё лист', "obSotr('sdano')", false) : ''}
+      <div style="margin-top:12px">${obKn('uch-ob-snachala', '↺ Пройти сначала', "obSotr('snachala')", false)}</div></div>` : ''}
+  </div>`);
+};
+window.obSotr = function(st){
+  if(st === 'snachala') _obS = null; else { _obS.st = st; if(st === 'sdano') _obS.n++; }
+  tr.sobytie('act:obyasn_' + st); pgObyasnitelnaya();
+};
+
+let _obK = null;
+const obKarta0 = () => ({za:'', otm:false, sost:'', bylo:'', faza:'', fayl:false, fayly:0, lenta:[]});
+window.pgObyasnKarta = function(){
+  nav('pgObyasnKarta'); setTitle('Карточка сотрудника'); setBadge(''); obShapka();
+  if(!_obK) _obK = obKarta0();
+  const k = _obK;
+  setContent(`
+  <div class="card" style="max-width:640px"><div class="rnote" style="margin:0 0 10px">Битрикс24 → «HR-процессы» → карточка сотрудника. Вы указаны в ней «Непосредственным руководителем».</div>
+    <div class="ct">Объяснительные</div>
+    <label class="fl" for="uch-ob-za">За что нужна объяснительная</label>
+    <textarea id="uch-ob-za" class="fc" rows="2" style="font-size:16px;font-family:inherit" oninput="_obK.za=this.value" placeholder="Что случилось и когда">${esc(k.za)}</textarea>
+    <button class="btn" id="uch-ob-primer" style="min-height:44px;margin-top:6px" onclick="_obK.za=OB_ZA;pgObyasnKarta()">Вписать пример</button>
+    <label style="display:flex;gap:10px;align-items:center;min-height:44px;margin-top:6px"><input type="checkbox" id="uch-ob-otm" style="width:22px;height:22px" ${k.otm?'checked':''} onchange="_obK.otm=this.checked"><span>Запросить объяснительную</span></label>
+    <label class="fl" for="uch-ob-sost">Объяснительная: состояние</label>
+    <input id="uch-ob-sost" class="fc" style="font-size:16px" value="${esc(k.sost)}" oninput="_obK.sost=this.value">
+    <div class="fl" style="margin-top:8px">Объяснительные</div><div>${k.fayly ? '<div>📎 2026-12-11 Объяснительная Иванова.jpg</div>'.repeat(k.fayly) : '<span style="color:var(--muted)">пусто</span>'}</div>
+    ${obKn('uch-ob-sohr', 'Сохранить', "obKarta('sohr')")}
+    ${k.faza==='zhdem5' ? `<div class="alert ai" style="display:block;margin-top:10px"><div>Сохранено. Программа проверяет карточки каждые пять минут.</div>${obKn('uch-ob-5', '⏩ Прошло пять минут', "obKarta('5')")}</div>` : ''}
+    ${k.faza==='zhdem' ? `<div style="margin-top:10px">${obKn('uch-ob-sdal', '⏩ Сотрудник загрузил лист', "obKarta('sdal')", false)}</div>` : ''}
+  </div>
+  <div class="card" style="max-width:640px"><div class="ct">Лента карточки</div>
+    ${k.lenta.length ? k.lenta.map(x=>`<div style="padding:8px 0;border-top:1px solid var(--border,#e5e7eb);overflow-wrap:anywhere">${x.map(t=>`<div>${esc(t)}</div>`).join('')}</div>`).join('') : '<div style="color:var(--muted)">Пока пусто.</div>'}
+    <div style="margin-top:8px">${obKn('uch-ob-k-snachala', '↺ Начать сначала', '_obK=null;pgObyasnKarta()', false)}</div></div>`);
+};
+window.obKarta = function(d){
+  const k = _obK;
+  if(d === 'sohr'){
+    const ster = k.bylo && !k.sost.trim();
+    if(k.otm || ster) k.faza = 'zhdem5';
+  } else if(d === '5'){
+    if(k.bylo && k.faza && !k.sost.trim() && !k.fayl){
+      k.lenta.unshift(['Запрос объяснительной отменён: поле «Объяснительная: состояние» очищено в карточке']); k.bylo = ''; k.faza = '';
+      if(!k.otm){ tr.sobytie('act:obyasn_otmena'); return pgObyasnKarta(); }
+    }
+    if(k.otm){
+      k.otm = false;
+      if(k.bylo && !k.fayl){ k.lenta.unshift(['Объяснительная не запрошена: прошлую объяснительную уже ждём. Чтобы отменить её, сотрите поле «Объяснительная: состояние».']); k.sost = k.bylo; k.faza = 'zhdem'; }
+      else if(!k.za.trim()){ k.lenta.unshift(['Объяснительная не запрошена: заполните поле «За что нужна объяснительная» и поставьте отметку ещё раз.']); k.faza = ''; }
+      else { k.fayl = false; k.sost = k.bylo = 'Ждём до 14.12 (запрос 10.12)'; k.faza = 'zhdem';
+        k.lenta.unshift(['Запрошена объяснительная.', 'За что: ' + k.za.trim(), 'Срок: до 14.12.2026.', 'Сотруднику уходит сообщение бота с личной ссылкой.']); tr.sobytie('act:obyasn_zapros'); }
+    } else k.faza = k.bylo && !k.fayl ? 'zhdem' : '';
+  } else if(d === 'sdal'){
+    k.fayl = true; k.fayly++; k.sost = k.bylo = 'Сдана 11.12 (запрос 10.12)'; k.faza = '';
+    k.lenta.unshift(['Сдана объяснительная.', 'Файлов: 1, лежат в поле «Объяснительные».'], ['Сотрудник подтвердил, что получил запрос объяснительной 10.12.2026.']);
+  }
+  pgObyasnKarta();
+};
+
 window.pgHozZayavka = function(){
   nav('pgHozZayavka'); setTitle('Хоз. заявка'); setBadge('');
   const otdel = MAG;
