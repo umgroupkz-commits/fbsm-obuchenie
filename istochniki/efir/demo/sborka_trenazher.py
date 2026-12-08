@@ -21,7 +21,7 @@ FILTERS = ['wait', 'kaspi', 'halyk', 'nobank', 'correct', 'attention', 'notmine'
            'shipped', 'shipped_pickup', 'shipped_post', 'shipped_nodlv', 'hold',
            'st_ready', 'st_multi', 'st_check', 'st_nowa', 'st_sent', 'st_changed', 'failed', 'st_deleted']
 D = '2026-10-14'
-urls = {'list': f'?d={D}&s=*', 'open': '?d=open&s=*', 'holds': '?v=holds', 'tracks': '?v=tracks'}
+urls = {'list': f'?d={D}&s=*', 'open': '?d=open&s=*', 'holds': '?v=holds', 'tracks': '?v=tracks', 'pickup': '?v=pickup'}
 urls.update({'f-' + f: f'?d={D}&s=*&f={f}' for f in FILTERS})
 io.open(os.path.join(ZDES, 'urls.json'), 'w', encoding='utf-8').write(json.dumps(urls))
 
@@ -72,7 +72,7 @@ def target(q):
         return 'chek.svg'
     if 'export' in p or 'join' in p:
         return ''
-    if p.get('v') in ('holds', 'tracks'):
+    if p.get('v') in ('holds', 'tracks', 'pickup'):
         return p['v'] + '.html'
     if p.get('d') == 'open':
         return 'open.html'

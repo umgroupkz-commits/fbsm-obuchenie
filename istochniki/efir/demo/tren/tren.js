@@ -107,7 +107,13 @@
         ok: function (e) { return inside(e, '#hf table details summary'); } },
       { zad: 'Отметьте её галочкой и нажмите «Отправить это сообщение отмеченным» — напоминание с составом и суммой.',
         tyk: function () { var c = $('#hf .pick'); return c && !c.checked ? c : $('button[value="hold_note"]'); },
-        ok: function (e) { return e.t === 'send' && e.act === 'hold_note'; } }
+        ok: function (e) { return e.t === 'send' && e.act === 'hold_note'; } },
+      { zad: 'Клиентка 9122 просит отправить её отложку: отметьте её галочкой и нажмите «🚚 На отправку» (с 8.12.2026).',
+        tyk: function () {
+          if (PAGE !== 'holds') return tab('holds.html');
+          var c = $('#hf .pick'); return c && !c.checked ? c : $('button[value="hold_ship"]');
+        },
+        ok: function (e) { return e.t === 'submit' && e.act === 'hold_ship'; } }
     ],
     '6': [
       { zad: 'Клиентка 7405 заберёт сама: в её строке нажмите «🏬 самовывоз».',
@@ -125,7 +131,19 @@
           var c = inRow('8900', '.pick');
           return c && !c.checked ? c : $('button[value="close_chats"]');
         },
-        ok: function (e) { return e.t === 'submit' && e.act === 'close_chats'; } }
+        ok: function (e) { return e.t === 'submit' && e.act === 'close_chats'; } },
+      { zad: 'Откройте вкладку «🏬 Самовывоз» (с 8.12.2026) - кто забирает заказы в магазине, со всех эфиров.',
+        tyk: function () { return tab('pickup.html'); },
+        ok: function (e) { return e.t === 'page' && e.page === 'pickup'; } },
+      { zad: 'Клиентка 8708 забрала заказ: найдите её поиском по цифрам 8708.',
+        tyk: function () { return on('pickup', function () { return $('#q'); }, function () { return tab('pickup.html'); }); },
+        ok: function (e) { return e.t === 'input' && e.el.id === 'q' && e.el.value.indexOf('8708') >= 0 && PAGE === 'pickup'; } },
+      { zad: 'Отметьте её галочкой и нажмите «✅ Выдано - отмеченным». Клиенту ничего не уходит.',
+        tyk: function () {
+          if (PAGE !== 'pickup') return tab('pickup.html');
+          var c = $('tr[data-label="8708"] .pick'); return c && !c.checked ? c : $('button[value="pickup_issue"]');
+        },
+        ok: function (e) { return e.t === 'submit' && e.act === 'pickup_issue'; } }
     ],
     '7': [
       { zad: 'Откройте фильтр «ждём ответа» — кому состав ушёл, а ответа ещё нет.',
@@ -260,7 +278,11 @@
     hold_note: 'клиенту ушло бы напоминание об отложке',
     hold_sent: 'отложки были бы закрыты, карточки — «отправлено»',
     hold_off: 'клиенты были бы убраны из отложки',
-    track_load: 'выгрузка была бы загружена — в тренажёре она уже загружена'
+    track_load: 'выгрузка была бы загружена — в тренажёре она уже загружена',
+    hold_ship: 'у клиентов появилась бы пометка «🚚 на отправку», им ничего не уходит',
+    hold_unship: 'пометка «на отправку» была бы снята, клиентам ничего не уходит',
+    pickup_issue: 'заказы были бы отмечены «✅ выдано», клиентам ничего не уходит',
+    pickup_unissue: 'отметка «выдано» была бы снята, клиентам ничего не уходит'
   };
   document.addEventListener('submit', function (ev) {
     if (ev.defaultPrevented) return;          // окно само отменило или шлёт по одному запросами

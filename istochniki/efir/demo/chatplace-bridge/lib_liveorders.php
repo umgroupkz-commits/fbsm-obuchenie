@@ -91,7 +91,7 @@ class LiveOrders extends LiveOrdersReal
     function orderPhones(string $d): array { return []; }
     function adoptWz(?BitrixApp $bx, array $c = [], string $d = ''): int { return 0; }
     function notesFor(array $ids): array { return [37 => ['shipped_pickup' => ['at' => strtotime(DEMO_DATE . ' 19:30'), 'sure' => true]]]; }
-    function contactByPhone(string $p): ?array { return null; }
+    function contactByPhone(string $p, ?bool $preferOwn = null): ?array { return null; }
     function openDates(int $days = 30, bool $withShipped = false): array { return [DEMO_DATE]; }
     function staffCheck($bx, $st, array $want, bool $fresh = false): array
     {
@@ -136,7 +136,7 @@ class LiveOrders extends LiveOrdersReal
                 'pay_bank' => 'Kaspi', 'stage' => 'paid', 'stage_by' => 'Аида', 'stage_at' => $at + 900]),
             $k('9566') => $mk(43, '9566', ['status' => 'confirm', 'answer' => 'Подтверждаю, каспи', 'answered_at' => $at,
                 'pay_bank' => 'Kaspi', 'delivery' => 'доставка']),
-            $k('9677') => $mk(44, '9677', ['status' => 'confirm', 'answer' => 'Подтверждаю', 'answered_at' => $at, 'delivery' => 'доставка']),
+            $k('9677') => $mk(44, '9677', ['status' => 'confirm', 'answer' => 'Подтверждаю, копим, отправьте вместе со следующим', 'answered_at' => $at, 'delivery' => 'доставка']),
             $k('9233') => $mk(40, '9233', ['status' => 'notmine', 'answer' => 'Это не мой заказ', 'answered_at' => $at]),
             $k('9455') => $mk(41, '9455', ['status' => 'correct', 'answer' => 'Футболку синюю отмена', 'answered_at' => $at]),
             self::cardKey('8809', 'Кузьмина Алина') => ['seller' => 'Кузьмина Алина', 'phone' => '77750008809', 'dialog_id' => 'chat118',
@@ -161,6 +161,27 @@ class LiveOrders extends LiveOrdersReal
                     'items' => json_encode([['Аксессуары 3400', 'Free size', 1, 3400]], JSON_UNESCAPED_UNICODE)]]]];
     }
     function holdOrderIds(): array { return ['demo-1114' => '77020009122']; }
+    /** «🏬 Самовывоз» (с 8.12.2026): самовывоз со всех эфиров, один уже выдан (серый). */
+    function pickupList(int $days = 45, int $issuedDays = 7): array
+    {
+        $all = $this->sendsFor(DEMO_DATE);
+        $r = [];
+        foreach (['8708', '8900', '7506'] as $t) {
+            $x = $all[self::cardKey($t, DEMO_SELLER)];
+            $x['stage'] = $t === '7506' ? 'paid' : $x['stage'];
+            $x['efir_date'] = DEMO_DATE; $x['issued_at'] = null; $x['issued_by'] = null;
+            $x['total'] = array_sum(array_column(array_filter($this->ordersFor(''), fn($o) => $o['comment'] === $t), 'total_amount'));
+            $x['text'] = "Вы заказали в Астане:
+1. " . implode("
+2. ", array_column(array_merge(...array_column(array_filter($this->ordersFor(''), fn($o) => $o['comment'] === $t), 'items')), 'name'));
+            $r[] = $x;
+        }
+        $r[] = ['id' => 45, 'tail' => '5102', 'seller' => DEMO_SELLER, 'phone' => '77020005102', 'dialog_id' => 'chat104',
+            'efir_date' => '2026-10-09', 'order_nums' => '00RT-0981', 'total' => 2400, 'text' => "Вы заказали в Астане:
+1. Champion pants",
+            'stage' => 'sent_out', 'issued_at' => strtotime(DEMO_DATE . ' 12:10'), 'issued_by' => 'Аида'];
+        return $r;
+    }
     /** «Трек-коды»: выгрузка уже загружена. */
     function parcels(int $days = 14): array
     {

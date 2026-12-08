@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Подтверждение заказов с эфира — FBSM</title>
+<style>
+  :root { --line:#dfe3e8; --muted:#6b7684; --ok:#2f9e44; --accent:#2f6fed; --warn:#d9480f; }
+  * { box-sizing:border-box; }
+  body { font:15px/1.5 -apple-system,Segoe UI,Roboto,sans-serif; margin:0; padding:16px;
+         background:#f5f6f8; color:#1f2933; }
+  .wrap { max-width:1100px; margin:0 auto; }
+  h1 { font-size:19px; margin:0 0 4px; }
+  .hint { font-size:12px; color:var(--muted); }
+  .msg { padding:9px 12px; border-radius:6px; margin:10px 0; background:#ebfbee; color:var(--ok); }
+  .err { padding:9px 12px; border-radius:6px; margin:10px 0; background:#fff4e6; color:var(--warn); }
+  .bar { display:flex; gap:8px; align-items:center; margin:12px 0; flex-wrap:wrap; }
+  .pill { padding:4px 10px; border-radius:14px; background:#fff; border:1px solid var(--line); font-size:13px;
+          text-decoration:none; color:inherit; }
+  a.pill.on { font-weight:700; border-color:currentColor; box-shadow:0 0 0 1px currentColor; }
+  a.pill.zero { opacity:.45; }
+  .tabs { display:flex; gap:6px; margin:10px 0; flex-wrap:wrap; }
+  .tabs a { padding:7px 14px; border-radius:8px; text-decoration:none; color:#1f2933; background:#fff;
+            border:1px solid var(--line); font-weight:600; font-size:14px; }
+  .tabs a.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .filters { background:#fff; border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin:12px 0; }
+  .fhead { font-weight:700; font-size:14px; margin-bottom:6px; display:flex; gap:8px; align-items:center; }
+  .fgroup { display:flex; gap:6px; flex-wrap:wrap; align-items:center; padding:5px 0; border-top:1px dashed var(--line); }
+  .gname { font-size:12px; font-weight:700; color:var(--muted); text-decoration:none; min-width:150px; }
+  .gname.on { color:var(--accent); }
+  table { border-collapse:collapse; width:100%; background:#fff;
+          border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+  th,td { border-bottom:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+  th { font-size:12px; color:var(--muted); background:#fafbfc; }
+  tr:last-child td { border-bottom:none; }
+  tr.dim td { color:var(--muted); }
+  tr.gone td { opacity:.45; }
+  tr.idle td { background:#fff5f5; }
+  /* Как в 1С (8.12, Света): оплачено - зелёным, ждём оплату - красным. */
+  tr.paid td { background:#ebfbee; }
+  tr.waitpay td { background:#fff0f0; }
+  .chip.ship { background:#e7f5ff; color:#1864ab; }
+  #holdTable.shiponly tr[data-ship="0"] { display:none; }
+  input[type=text],input[type=date],input[type=search] { padding:6px; border:1px solid var(--line);
+          border-radius:5px; font:inherit; }
+  button { padding:8px 14px; border:1px solid var(--line); border-radius:6px; background:#fff; font:inherit; cursor:pointer; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .tail { font-size:17px; font-weight:700; }
+  .st { font-size:12px; font-weight:600; }
+  .board { font-weight:700; }
+  .chip { display:inline-block; font-size:12px; padding:1px 7px; border-radius:10px; background:#f1f3f5; margin:2px 4px 0 0; }
+  .chip[hidden] { display:none !important; }
+  .chip.hold { background:#f8f0fc; color:#9c36b5; font-weight:600; }
+  .holdbtn { padding:3px 9px; font-size:12px; margin-top:6px; color:#9c36b5; border-color:#e5c7ef; }
+  .holdbtn[hidden], .holdon[hidden] { display:none !important; }
+  .dlvbox { display:inline-block; margin:2px 4px 0 0; white-space:nowrap; }
+  .dlvbox a.dlv { font-size:12px; padding:1px 7px; border-radius:10px; border:1px solid var(--line);
+                  text-decoration:none; color:var(--muted); margin-right:3px; }
+  .dlvbox a.dlv.on { background:#e3fafc; border-color:#0c8599; color:#0c8599; font-weight:700; }
+  .dlvbtn { padding:3px 9px; font-size:12px; color:#0c8599; border-color:#99e9f2; }
+  .holdon { display:inline-block; margin-top:6px; font-size:12px; font-weight:700; color:#9c36b5;
+            background:#f8f0fc; border-radius:10px; padding:2px 8px; white-space:nowrap; }
+  .holdon a { font-weight:400; color:#9c36b5; margin-left:4px; }
+  .chip.rc { background:#f3f0ff; color:#7048e8; font-weight:600; }
+  .chip.fu { background:#e7f5ff; color:#1971c2; }
+  pre { white-space:pre-wrap; font:13px/1.45 inherit; background:#f8f9fa; padding:8px; border-radius:6px; margin:6px 0 0; }
+  details summary { cursor:pointer; color:var(--accent); font-size:13px; }
+  details.more { margin-top:4px; }
+  .tools { position:sticky; top:0; z-index:5; background:#f5f6f8; padding:8px 0; margin:0 0 8px;
+           border-bottom:1px solid var(--line); }
+  select { padding:6px; border:1px solid var(--line); border-radius:5px; font:inherit; background:#fff; }
+  .rowmk { margin-top:6px; font-size:13px; padding:3px; }
+  .chip.cnote { cursor:pointer; background:#fff3bf; border:1px solid #f0c36d; color:#5c3c00; font-weight:600; white-space:normal; }
+  .chip.cnote.empty { background:#fff; border:1px dashed #1971c2; color:#1971c2; font-weight:400; }
+  .chip.cnote:hover { border-style:solid; }
+  .chip.cnotero { background:#fff9db; white-space:normal; }
+  button.kaspi { margin:4px 4px 0 0; font-size:13px; padding:3px 8px; }
+  .chip.kaspi-st { color:#1971c2; }
+  .chip.kaspi-rf { color:#c2255c; }
+  #rfd { border:1px solid var(--line); border-radius:10px; padding:18px 20px; width:min(640px, calc(100vw - 32px));
+         max-height:calc(100vh - 48px); box-sizing:border-box; }
+  #rfd::backdrop { background:rgba(20,30,55,.45); }
+  #rfd h3 { margin:0 0 6px; font-size:18px; }
+  #rfd .rl { max-height:46vh; overflow:auto; border:1px solid var(--line); border-radius:8px; margin:10px 0; }
+  #rfd label.li { display:flex; gap:10px; align-items:center; padding:8px 10px; border-bottom:1px solid var(--line); cursor:pointer; }
+  #rfd label.li:last-child { border-bottom:none; }
+  #rfd label.li.off { color:#868e96; cursor:default; }
+  #rfd label.li .nm { flex:1; min-width:0; }
+  #rfd label.li .am { white-space:nowrap; font-variant-numeric:tabular-nums; }
+  #rfd select { padding:2px 4px; }
+  #rfd input.rcpt { padding:7px 9px; border:1px solid var(--line); border-radius:6px; font:inherit; width:170px; }
+  #rfd .tot { font-size:20px; font-weight:700; margin:12px 0; }
+  #rfd .bt { display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; }
+  #rfd .er { color:#c92a2a; min-height:1.3em; }
+  #rfd button:disabled { opacity:.45; cursor:default; }
+  #rfd .pp { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0; }
+  #rfd .cd { margin:14px 0; }
+  #up { position:fixed; right:18px; bottom:18px; width:46px; height:46px; border-radius:50%;
+        background:var(--accent); color:#fff; border:none; font-size:22px; line-height:1;
+        box-shadow:0 2px 8px rgba(20,30,55,.25); display:block; z-index:20; cursor:pointer; opacity:.85; }
+  #up:hover { opacity:1; }
+  #toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:#1f2933; color:#fff;
+           padding:9px 16px; border-radius:8px; font-size:14px; z-index:30; display:none; max-width:90%; }
+  .uzr { padding:6px 0; border-top:1px solid rgba(0,0,0,.08); margin-top:6px; }
+  .uzr.bad > b:first-child { color:#c92a2a; }
+  /* Обновления окна (22.10): полоса «есть изменения» и время данных у вкладок. */
+  #upd { position:sticky; top:0; z-index:25; background:#fff3bf; border:1px solid #f0c36d; border-radius:6px;
+         padding:8px 12px; margin:0 0 10px; font-size:14px; }
+  #upd button { margin-left:8px; }
+  #fresh { align-self:center; margin-left:6px; }
+  #fresh.stale { color:var(--warn); font-weight:600; }
+  @media (max-width:700px) { th.hide, td.hide { display:none; } }
+</style>
+<link rel="stylesheet" href="tren.css">
+</head>
+<body data-at="11:32" data-poll="20000">
+<div class="wrap" id="top">
+<div id="upd" hidden><span id="updTxt">Есть изменения: новые заказы или ответы.</span>
+  <button type="button" id="updNow">Обновить</button></div>
+
+  <div class="hint"><a href="../admin/admin.php">← Панель ассистента</a></div>
+<h1>Подтверждение заказов с эфира</h1>
+<div class="hint">Заказы из 1С. Клиент находится по 4 цифрам из комментария среди тех, кто писал
+в WhatsApp за неделю до даты заказа и на следующий день; кто писал только задолго до эфира — «проверьте»,
+такого отмечаете сами. Сообщение уходит только отмеченным и только по кнопке, по одному, с паузами.
+Ответ клиента бот разбирает сам и ставит статус. Счёт, оплату, отправку и отложку отмечаете вы —
+списком в строке или галочками → «Поставить»; клиенту при этом ничего не уходит. Кроме «ожидания
+платежа»: клиенту уходит «счёт выставлен, ждём оплату» (один раз) — окно сначала спросит.</div>
+
+<div class="tabs">
+  <a class="" href="list.html">Эфир за дату</a>
+  <a class="" href="open.html">Все незакрытые</a>
+  <a class="" href="holds.html" id="tabHolds">📦 Отложки: 1</a>
+  <a class="" href="tracks.html">📮 Трек-коды</a>
+  <a class="on" href="pickup.html">🏬 Самовывоз</a>
+  <span class="hint" id="fresh">данные на 11:32</span>
+</div>
+
+
+<!-- ======================= Самовывоз (8.12, Света) ======================= -->
+<p class="hint">Заказы на самовывоз со всех эфиров за 45 дней: оплаченные, готовые к выдаче и «отправлено».
+Клиент пришёл в магазин - найдите его по 4 цифрам, отдайте пакет и отметьте «Выдано». Клиенту ничего не уходит,
+в окне остаётся, кто и когда выдал. Выданные видны здесь ещё 7 дней серым: ошибку можно снять.
+Город - по кнопке города в строке «Продавец».</p>
+<form method="post" id="pf">
+<button type="submit" disabled hidden aria-hidden="true" tabindex="-1"></button>
+<input type="hidden" name="csrf" value="25da3d8df4896a29d1a2c388be1ef02032391bfed21c7f9f1ba8895a4f67565e">
+<input type="hidden" name="v" value="pickup">
+<div class="bar tools">
+  <label>Кто <input type="text" name="who" id="who" value="Ученик" placeholder="Имя" required size="12"></label>
+  <button type="submit" name="act" value="pickup_issue" class="primary">✅ Выдано - отмеченным</button>
+  <button type="submit" name="act" value="pickup_unissue">↩ Снять «выдано»</button>
+  <span class="hint" id="n">Отмечено: 0</span>
+</div>
+<div class="bar">
+  <input type="search" id="q" placeholder="Поиск: 4 цифры или номер" inputmode="numeric" autocomplete="off">
+  <span class="hint" id="qn"></span>
+  <span class="hint">Ждут выдачи: 3</span>
+</div>
+<table>
+<tr><th><input type="checkbox" id="all" title="Все"></th><th>Клиент</th><th>Эфир</th><th>Заказ</th><th>Статус</th></tr>
+<tr class="" data-find="8708 77070008708" data-label="8708">
+  <td><input type="checkbox" name="sel[35]" value="1" class="pick"></td>
+  <td><span class="tail">8708</span>
+    <div class="hint">+7 707 000 87 08     · <a href="#" data-tren="dialog" target="_blank">диалог</a></div></td>
+  <td>14.10<div class="hint">Бектемирова Аида Сырымбетовна</div></td>
+  <td>00RT-01110 · 9 990 ₸    <details class="more"><summary>состав</summary><div class="hint">1. Куртка</div></details></td>
+  <td>готово к отправке        </td>
+</tr>
+<tr class="" data-find="8900 77090008900" data-label="8900">
+  <td><input type="checkbox" name="sel[37]" value="1" class="pick"></td>
+  <td><span class="tail">8900</span>
+    <div class="hint">+7 709 000 89 00     · <a href="#" data-tren="dialog" target="_blank">диалог</a></div></td>
+  <td>14.10<div class="hint">Бектемирова Аида Сырымбетовна</div></td>
+  <td>00RT-01112 · 3 990 ₸    <details class="more"><summary>состав</summary><div class="hint">1. Свитер</div></details></td>
+  <td>отправлено        </td>
+</tr>
+<tr class="" data-find="7506 77050007506" data-label="7506">
+  <td><input type="checkbox" name="sel[33]" value="1" class="pick"></td>
+  <td><span class="tail">7506</span>
+    <div class="hint">+7 705 000 75 06     · <a href="#" data-tren="dialog" target="_blank">диалог</a></div></td>
+  <td>14.10<div class="hint">Бектемирова Аида Сырымбетовна</div></td>
+  <td>00RT-01108 · 6 090 ₸    <details class="more"><summary>состав</summary><div class="hint">1. Штаны тедди</div><div class="hint">2. Футболка GBL</div></details></td>
+  <td>оплачено        </td>
+</tr>
+<tr class="dim" data-find="5102 77020005102" data-label="5102">
+  <td><input type="checkbox" name="sel[45]" value="1" class="pick"></td>
+  <td><span class="tail">5102</span>
+    <div class="hint">+7 702 000 51 02     · <a href="#" data-tren="dialog" target="_blank">диалог</a></div></td>
+  <td>09.10<div class="hint">Бектемирова Аида Сырымбетовна</div></td>
+  <td>00RT-0981 · 2 400 ₸    <details class="more"><summary>состав</summary><div class="hint">1. Champion pants</div></details></td>
+  <td>отправлено        <div style="color:#2b8a3e">✅ выдано 14.10 12:10, Аида</div></td>
+</tr>
+</table>
+</form>
+
+</div>
+<button type="button" id="up" title="Наверх" onclick="goTop()">↑</button>
+<div id="toast"></div>
+<script>
+function picks() { return Array.prototype.slice.call(document.querySelectorAll('.pick')); }
+function picked() { return document.querySelectorAll('.pick:checked').length; }
+function upd() { var n = document.getElementById('n'); if (n) n.textContent = 'Выбрано: ' + picked(); }
+function visible(c) { return c.closest('tr').style.display !== 'none'; }
+function toast(t) {
+  var el = document.getElementById('toast');
+  el.textContent = t; el.style.display = 'block';
+  clearTimeout(toast.t); toast.t = setTimeout(function () { el.style.display = 'none'; }, 4000);
+}
+// «Не дошло через WhatsApp Караганды»: сотрудница написала клиенту сама - убрать строку.
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('button[data-uz]');
+  if (!b) return;
+  var w = document.getElementById('who'), name = w ? w.value.trim() : '';
+  if (!name) { alert('Впишите в поле «Кто» своё имя.'); if (w) w.focus(); return; }
+  if (!confirm('Вы уже написали клиенту сами? Строка уйдёт из списка.')) return;
+  var fd = new FormData();
+  fd.append('csrf', document.querySelector('[name=csrf]').value);
+  fd.append('who', name); fd.append('act', 'uzel_close'); fd.append('id', b.dataset.uz);
+  b.disabled = true;
+  fetch(location.pathname + location.search, { method: 'POST', body: fd, credentials: 'same-origin' })
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      toast(j.msg || 'Убрано.');
+      var box = document.getElementById('uzOpen'); b.closest('.uzr').remove();
+      if (box && !box.querySelector('.uzr')) box.remove();
+    })
+    .catch(function () { b.disabled = false; alert('Нет связи с окном - попробуйте ещё раз.'); });
+});
+// Какой кнопкой отправили форму. В старом Safari (до 15.4) нет e.submitter —
+// подтверждение не показывалось, форма уходила сразу (ревью 16.10, М11).
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('button[type=submit]');
+  if (b && b.form) b.form._btn = b;
+}, true);
+function submitter(e) { return e.submitter || (e.target && e.target._btn) || null; }
+// Ход отправки — постоянной строкой над формой: подсказка гаснет через 4 с, а список идёт минутами.
+function progress(f, t) {
+  var p = document.getElementById('sendprog');
+  if (!p) { p = document.createElement('div'); p.id = 'sendprog'; p.className = 'msg'; f.parentNode.insertBefore(p, f); }
+  p.textContent = t; p.scrollIntoView({ block: 'nearest' });
+}
+// Пауза между сообщениями — как у человека, 3–7 с (Андрей, 15.10).
+function pause() { return 3000 + Math.floor(Math.random() * 4000); }
+
+// Итог отправки в адресе — не длиннее ~1500 байт: адрес в 9 КБ сервер отклонил бы
+// (414), и окно не открылось бы вовсе. Причины — сколько влезет и «…и ещё N»;
+// полный список окно берёт из sessionStorage этой вкладки (сверка 17.10, Д3).
+var MSG_MAX = 1500;
+function shortMsg(head, bad, saved) {
+  var fit = function (s) { while (encodeURIComponent(s).length > MSG_MAX) s = s.slice(0, -10); return s; };
+  if (!bad.length) return fit(head);
+  var lead = head + ' Не отправлено (' + bad.length + ')', note = saved ? ' — полный список ниже' : '';
+  var body = '', i = 0;
+  for (; i < bad.length; i++) {
+    var next = body + (i ? '; ' : ': ') + bad[i];
+    if (encodeURIComponent(lead + next + ' …и ещё 999' + note).length > MSG_MAX) break;
+    body = next;
+  }
+  return i === bad.length ? lead + body : fit(lead + body + (i ? ' …и ещё ' + (bad.length - i) : '') + note);
+}
+// Полный итог из sessionStorage — вместо короткого из адреса (только после своей отправки).
+try {
+  var fullMsg = sessionStorage.getItem('liveMsg');
+  if (fullMsg !== null) {
+    sessionStorage.removeItem('liveMsg');
+    var msgBox = document.querySelector('.msg');
+    if (msgBox && new URL(location.href).searchParams.get('m')) msgBox.textContent = fullMsg;
+  }
+} catch (x) {}
+
+// Отправка по одному клиенту за запрос, паузу держит окно (ревью 16.10, В5).
+// Раньше сервер слал порцию по 10 с паузами — запрос дольше минуты рвал прокси,
+// и окно не знало, кому ушло. Теперь запрос короткий, ход точный, а обрыв касается
+// одного клиента. Второй раз тому же клиенту сервер не пошлёт: он сверяет, какую
+// отправку карточки видела эта страница (К1).
+function sendQueue(f, act, doneLabel) {
+  window.liveBusy = true;   // пока идёт отправка, окно не обновляется
+  var list = Array.prototype.slice.call(f.querySelectorAll('.pick:checked'));
+  var base = new FormData(f);
+  list.forEach(function (c) { base.delete(c.name); });
+  base.set('act', act); base.set('ajax', '1');
+  var sent = 0, bad = [], i = 0, lost = '';
+  var label = function (c) { var tr = c.closest('tr'); return (tr && tr.dataset.label) || c.name; };
+  f.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
+  function finish() {
+    // «На ком оборвалось» — первым: длинный список причин раньше отрезал его (сверка 17.10, Д3).
+    var head = (lost ? lost.trim() + ' ' : '') + doneLabel + sent + '.';
+    var saved = false;
+    try { sessionStorage.setItem('liveMsg', head + (bad.length ? ' Не отправлено: ' + bad.join('; ') : '')); saved = true; } catch (x) {}
+    var u = new URL(location.href); u.searchParams.set('m', shortMsg(head, bad, saved)); location.replace(u.toString());
+  }
+  function step() {
+    if (i >= list.length) { finish(); return; }
+    var c = list[i], fd = new FormData();
+    base.forEach(function (v, k) { fd.append(k, v); });
+    fd.append(c.name, '1');
+    progress(f, 'Отправляю по одному, с паузами: ' + i + ' из ' + list.length + ' готово… не закрывайте окно (около '
+      + Math.max(1, Math.round((list.length - i) * 10 / 60)) + ' мин)');
+    fetch(location.pathname + location.search, { method: 'POST', body: fd, credentials: 'same-origin' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j.ok) { bad.push(j.msg || 'ошибка'); i = list.length; step(); return; }
+        sent += j.sent || 0; bad = bad.concat(j.bad || []); i++;
+        if (j.sent) setTimeout(step, pause()); else step();
+      })
+      .catch(function () {
+        var rest = list.length - i - 1;
+        lost = 'Связь прервалась на «' + label(c) + '»: ушло ли ему — неизвестно, посмотрите диалог.'
+          + (rest > 0 ? ' Остальным (' + rest + ') не отправлялось — обновите страницу и отправьте снова;'
+            + ' кому уже ушло, окно второй раз не отправит.' : '');
+        i = list.length; step();
+      });
+  }
+  step();
+}
+
+// «Кто» — запоминается в браузере, если пароль Plesk не даёт имени.
+var who = document.getElementById('who');
+try {
+  if (who && !who.value) who.value = localStorage.getItem('liveWho') || '';
+  if (who) who.addEventListener('change', function () { localStorage.setItem('liveWho', who.value.trim()); });
+} catch (e) {}
+
+// Галочки: «все» — все видимые в списке; Shift — диапазон от прошлой галочки.
+var all = document.getElementById('all');
+if (all) all.addEventListener('click', function () {
+  picks().forEach(function (c) { if (visible(c)) c.checked = all.checked; });
+  upd();
+});
+var pr = document.getElementById('pickready');
+if (pr) pr.addEventListener('click', function (e) {
+  e.preventDefault();
+  // С клиентом уже работает продавец — такие отмечаются только руками.
+  picks().forEach(function (c) { if (visible(c) && c.dataset.st === 'ready' && c.dataset.staff !== '1') c.checked = true; });
+  upd();
+});
+// Примечание к клиенту (26.11, Света): видно на всех его эфирах, меняется на месте.
+document.querySelectorAll('.chip.cnote').forEach(function (c) {
+  c.addEventListener('click', function () {
+    var w = document.getElementById('who');
+    if (!w || !w.value.trim()) { alert('Впишите сверху, кто пишет примечание.'); if (w) w.focus(); return; }
+    var t = prompt('Примечание к клиенту - видно на всех его эфирах. Пусто - убрать.', c.dataset.note || '');
+    if (t === null) return;
+    var fd = new FormData();
+    fd.append('csrf', form.querySelector('[name=csrf]').value);
+    fd.append('d', form.querySelector('[name=d]').value);
+    fd.append('who', w.value.trim());
+    fd.append('act', 'client_note');
+    fd.append('ck', c.dataset.ck);
+    fd.append('text', t);
+    fetch(location.pathname + location.search, { method: 'POST', body: fd, credentials: 'same-origin' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        toast(j.msg || '');
+        if (!j.ok) return;
+        document.querySelectorAll('.chip.cnote').forEach(function (x) {
+          if (x.dataset.ck !== c.dataset.ck) return;
+          x.dataset.note = j.note;
+          x.classList.toggle('empty', j.note === '');
+          x.querySelector('.cntext').textContent = j.note || 'добавить примечание';
+        });
+      })
+      .catch(function () { toast('Нет связи - не сохранено, попробуйте ещё раз.'); });
+  });
+});
+
+// «Трек-коды»: лишний неотправленный трек - убрать (Аида, 26.11), с подтверждением.
+document.querySelectorAll('button.trdel').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var w = document.getElementById('who');
+    if (!w || !w.value.trim()) { alert('Впишите сверху, кто убирает трек.'); if (w) w.focus(); return; }
+    if (!confirm('Убрать трек ' + b.dataset.track + '? Клиенту ничего не уйдёт, при повторной загрузке файла он не вернётся.')) return;
+    var f = document.createElement('form');
+    f.method = 'post';
+    [['csrf', document.querySelector('[name=csrf]').value], ['v', 'tracks'], ['act', 'track_del'],
+     ['who', w.value.trim()], ['track', b.dataset.track]].forEach(function (p) {
+      var i = document.createElement('input'); i.type = 'hidden'; i.name = p[0]; i.value = p[1]; f.appendChild(i);
+    });
+    document.body.appendChild(f);
+    f.submit();
+  });
+});
+// «Трек-коды»: отметить все уверенные совпадения; перед отправкой — подтверждение.
+var pok = document.getElementById('pickok');
+if (pok) pok.addEventListener('click', function (e) {
+  e.preventDefault();
+  picks().forEach(function (c) { if (c.dataset.ok === '1') c.checked = true; });
+  upd();
+});
+var tf = document.getElementById('tf');
+if (tf) tf.addEventListener('submit', function (e) {
+  var k = picked();
+  if (!k) { alert('Отметьте посылки галочками.'); e.preventDefault(); return; }
+  // Чья посылка — кружком у каждой: по одним 4 цифрам окно само не выбирает (ревью 16.10, К3).
+  var none = Array.prototype.filter.call(tf.querySelectorAll('.pick:checked'), function (c) {
+    return !c.closest('tr').querySelector('input[type=radio]:checked');
+  }).length;
+  if (none) { alert('У ' + none + ' отмеченных посылок не выбрано, чья посылка, — выберите кружком.'); e.preventDefault(); return; }
+  if (!confirm('Отправить трек-коды ' + k + ' клиент(ам)?\nВ сообщении ФИО, адрес и трек-код — проверьте, что карточки'
+      + ' выбраны верно. Уходит по одному, с паузами.')) { e.preventDefault(); return; }
+  if (!window.fetch || !window.FormData) return;          // старый браузер — обычной формой
+  e.preventDefault();
+  sendQueue(tf, 'track_send', 'Трек-коды отправлены: ');
+});
+var lastPick = null;
+picks().forEach(function (c) {
+  c.addEventListener('click', function (e) {
+    if (e.shiftKey && lastPick && lastPick !== c) {
+      var list = picks().filter(visible), a = list.indexOf(lastPick), b = list.indexOf(c);
+      if (a >= 0 && b >= 0) {
+        list.slice(Math.min(a, b), Math.max(a, b) + 1).forEach(function (x) { x.checked = c.checked; });
+      }
+    }
+    lastPick = c;
+    upd();
+  });
+});
+
+var form = document.getElementById('f');
+// Отправка клиентам — с подтверждением: это уходит людям.
+if (form) form.addEventListener('submit', function (e) {
+  var sb = submitter(e);
+  if (sb && sb.value === 'note') {
+    var k = picked();
+    var t = (form.querySelector('[name=note_text]') || {}).value || '';
+    if (!k) { alert('Отметьте клиентов галочками.'); e.preventDefault(); return; }
+    if (!t.trim()) { alert('Напишите текст сообщения.'); e.preventDefault(); return; }
+    if (!confirm('Отправить ' + k + ' клиент(ам)? Уходит по одному, с паузами.\n\n' + t.trim())) e.preventDefault();
+    return;
+  }
+  if (sb && sb.value === 'close_chats') {
+    var kc = picked();
+    if (!kc) { alert('Отметьте клиентов галочками.'); e.preventDefault(); return; }
+    if (!confirm('Завершить чаты ' + kc + ' клиент(ов) в Битриксе?\nПереписка сохранится; клиент напишет — откроется новый диалог.')) e.preventDefault();
+    return;
+  }
+  if (!sb || sb.value !== 'send') { e.preventDefault(); return; }   // неизвестная кнопка — ничего не шлём
+  var n = picked();
+  if (!n) { alert('Отметьте клиентов галочками.'); e.preventDefault(); return; }
+  var can = document.querySelectorAll('.pick:checked[data-can="1"]').length;
+  var again = document.querySelectorAll('.pick:checked[data-st="sent"]').length;
+  var unk = document.querySelectorAll('.pick:checked[data-st="unknown"]').length;
+  var chk = document.querySelectorAll('.pick:checked[data-st="check"]').length;
+  if (!can) { alert('Среди отмеченных некому отправлять: им уже отправлено или заказ удалён.'); e.preventDefault(); return; }
+  if (!confirm('Отправить сообщение с составом заказа ' + can + ' клиент(ам)? Уходит по одному, с паузами.'
+      + (again ? '\nИз них ' + again + ' уже получали его — получат повторно.' : '')
+      + (unk ? '\nИз них ' + unk + ' — «возможно, ушло»: сначала посмотрите их диалог, иначе клиент получит дважды.' : '')
+      + (chk ? '\nИз них ' + chk + ' — «проверьте»: убедитесь, что номер того клиента.' : ''))) e.preventDefault();
+});
+
+// Отправка — по одному клиенту за запрос, с паузами в окне (ревью 16.10, В5; см. sendQueue).
+// Раньше сервер слал порциями (Аида, 15.10: из 108 ушло 30, остальные 78 — непонятно кому).
+if (form) form.addEventListener('submit', function (e) {
+  var sb = submitter(e);
+  if (e.defaultPrevented || !sb || ['send', 'note'].indexOf(sb.value) < 0) return;
+  if (!window.fetch || !window.FormData) return;          // старый браузер — обычной формой
+  e.preventDefault();
+  sendQueue(form, sb.value, sb.value === 'send' ? 'Отправлено: ' : 'Сообщение отправлено: ');
+});
+
+// Калькулятор сумм: «7 395 + 2 000 =» → 9 395. Только цифры и + - * / ( ),
+// поэтому строку можно посчитать без eval чужого кода.
+(function () {
+  var inp = document.getElementById('calc'), res = document.getElementById('calcres'),
+      cp = document.getElementById('calccopy');
+  if (!inp) return;
+  var fmt = function (v) { return (Math.round(v * 100) / 100).toLocaleString('ru-RU').replace(/ /g, ' '); };
+  var line = '';
+  var run = function () {
+    var raw = inp.value.replace(/=\s*$/, '').trim();
+    var e = raw.replace(/(\d)[\s ]+(?=\d)/g, '$1').replace(/,/g, '.').replace(/[хx×]/gi, '*').replace(/\s+/g, '');
+    line = ''; res.textContent = ''; cp.hidden = true;
+    if (!e || !/^[\d.+\-*\/()]+$/.test(e) || !/[+\-*\/]/.test(e)) return;
+    var v;
+    try { v = Function('"use strict";return (' + e + ')')(); } catch (x) { return; }
+    if (typeof v !== 'number' || !isFinite(v)) return;
+    var pretty = e.replace(/\d+(\.\d+)?/g, function (n) { return fmt(+n); }).replace(/([+\-*\/])/g, ' $1 ').replace(/\*/g, '×');
+    res.textContent = '= ' + fmt(v) + ' ₸';
+    line = pretty + ' = ' + fmt(v) + ' ₸';
+    cp.hidden = false;
+  };
+  inp.addEventListener('input', run);
+  inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); run(); } });
+  cp.addEventListener('click', function () {
+    if (!line) return;
+    var done = function () { toast('Скопировано: ' + line); };
+    if (navigator.clipboard) { navigator.clipboard.writeText(line).then(done, function () { prompt('Скопируйте:', line); }); }
+    else { prompt('Скопируйте:', line); }
+  });
+})();
+
+// Чей заказ и номер вручную — сохраняем и перечитываем окно: карточки делятся.
+function assign(d, orders, phone, el, stay) {
+  if (!who || !who.value.trim()) { alert('Впишите сверху, кто ставит статус.'); if (who) who.focus(); return; }
+  var fd = new FormData();
+  fd.append('csrf', form.querySelector('[name=csrf]').value);
+  fd.append('who', who.value.trim());
+  fd.append('d', form.querySelector('[name=d]').value);
+  fd.append('act', 'assign');
+  fd.append('od', d);
+  fd.append('phone', phone);
+  orders.forEach(function (o) { fd.append('orders[]', o); });
+  if (el) el.disabled = true;
+  fetch(location.pathname + location.search, { method: 'POST', body: fd, credentials: 'same-origin' })
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      toast(j.ok && stay ? 'Номер запомнен — после обновления окна у карточки останется он.' : (j.msg || ''));
+      if (j.ok && !stay) location.reload(); else if (el) el.disabled = false;
+    })
+    .catch(function () { toast('Нет связи — не сохранено, попробуйте ещё раз.'); if (el) el.disabled = false; });
+}
+// Выбор номера кружком — сразу на сервер: иначе терялся при обновлении окна и смене статуса.
+document.querySelectorAll('input.phpick').forEach(function (r) {
+  r.addEventListener('change', function () {
+    if (r.checked) assign(r.dataset.d, r.dataset.orders.split(','), r.value, null, true);
+  });
+});
+document.querySelectorAll('select.whose').forEach(function (s) {
+  s.addEventListener('change', function () { assign(s.dataset.d, [s.dataset.order], s.value, s); });
+});
+document.querySelectorAll('a.setph').forEach(function (a) {
+  a.addEventListener('click', function (e) {
+    e.preventDefault();
+    var v = prompt('Номер WhatsApp клиента (например 8 701 123 45 67)' + (a.dataset.has === '1' ? '. Пусто — снять номер.' : ':'), '');
+    if (v === null) return;
+    if (v.trim() === '' && a.dataset.has !== '1') return;
+    assign(a.dataset.d, a.dataset.orders.split(','), v.trim(), null);
+  });
+});
+
+// Статус — без перезагрузки: строка меняется на месте. Без подтверждения — всё,
+// кроме «ожидания платежа»: оно пишет клиенту (ниже, payConfirm).
+var FLT = [];
+function mark(keys, code, done) {
+  if (!who || !who.value.trim()) { alert('Впишите сверху, кто ставит статус.'); if (who) who.focus(); done && done(false, null); return; }
+  var fd = new FormData();
+  fd.append('csrf', form.querySelector('[name=csrf]').value);
+  fd.append('d', form.querySelector('[name=d]').value);
+  fd.append('who', who.value.trim());
+  fd.append('act', 'mark:' + code);
+  fd.append('ajax', '1');
+  keys.forEach(function (k) { fd.append('sel[' + k + ']', '1'); });
+  // «Отправлено» у клиента с отложкой закрывает её целиком - только с согласия
+  // (22.10: «отправлено» на карточках 20.10 молча закрыло пять отложек).
+  if (code === 'sent_out') {
+    var held = keys.map(function (k) { return document.querySelector('tr[data-key="' + CSS.escape(k) + '"]'); })
+      .filter(function (tr) {
+        var hb = tr && tr.querySelector('.holdbox'), hc = tr && tr.querySelector('.chip.hold');
+        return hb ? hb.dataset.on === '1' : !!(hc && !hc.hidden);
+      });
+    if (held.length) {
+      var tails = held.map(function (tr) { return tr.dataset.tail || '?'; }).join(', ');
+      if (!confirm('У клиентов есть отложка: ' + tails + '.\n«Отправлено» закроет их отложку целиком:'
+          + ' все заказы из отложки будут считаться отправленными.\n\nПосылка с отложкой ушла?\n'
+          + 'ОК - поставить «отправлено» и закрыть отложку. Отмена - ничего не менять.')) {
+        done && done(false, null);
+        return;
+      }
+      fd.append('hold_ok', '1');
+    }
+  }
+  fetch(location.pathname + location.search, { method: 'POST', body: fd, credentials: 'same-origin' })
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      toast(j.msg || (j.ok ? 'Готово' : 'Не получилось'));
+      Object.keys(j.rows || {}).forEach(function (k) {
+        var tr = document.querySelector('tr[data-key="' + CSS.escape(k) + '"]');
+        if (!tr) return;
+        var r = j.rows[k], b = tr.querySelector('.board'), hc = tr.querySelector('.chip.hold');
+        if (r.label !== '' || code !== 'hold_on' && code !== 'hold_off') {
+          b.textContent = r.label; b.style.color = r.color || '#1f2933';
+        }
+        if (r.hold !== null) holdUi(tr, !!r.hold);
+        // r.dlv '' - отметку сняли (в отложку с «доставкой», 26.11): не горит ни одна.
+        if (typeof r.dlv === 'string') tr.querySelectorAll('.dlvbox a.dlv').forEach(function (a) {
+          a.classList.toggle('on', r.dlv !== '' && (a.dataset.v === 'dlv_pickup') === (r.dlv === 'самовывоз'));
+        });
+        // Под фильтром строка, ушедшая из выбранного статуса, бледнеет.
+        if (FLT.length && FLT.indexOf(r.board) < 0 && !(FLT.indexOf('hold') >= 0 && r.hold !== 0)) tr.classList.add('gone');
+        var c = tr.querySelector('.pick'); if (c) c.checked = false;
+      });
+      upd();
+      if (j.ok && window.liveAdopt) window.liveAdopt();   // своя правка - не повод обновляться
+      done && done(j.ok, j);
+    })
+    // Ответа нет — это не «не поставлен»: сервер мог успеть (и написать клиенту).
+    .catch(function () { toast('Нет связи — не знаю, поставлен ли статус: обновите страницу и проверьте строку.'); done && done(false, null); });
+}
+
+// «Ожидание платежа» пишет клиенту «счёт выставлен» — только после подтверждения,
+// по одному клиенту, с паузами (ревью 16.10, К2). Раньше выбор в списке строки
+// слал сразу, а «Поставить» — всем отмеченным подряд без пауз.
+var PAY_TEXT = "";
+function payConfirm(trs) {
+  var will = trs.filter(function (tr) { return tr.dataset.paymsg === '1'; }).length;
+  return confirm('Поставить «ожидание платежа» ' + trs.length + ' клиент(ам)?\n\n'
+    + (will ? 'Клиентам (' + will + ') уйдёт сообщение — по одному, с паузами:\n«' + PAY_TEXT
+        + '»\n(банк подставится, если он известен). Кому уже писали, второй раз не уйдёт.'
+      : 'Сообщение никому не уйдёт: им уже писали или диалога в WhatsApp нет.'));
+}
+function payQueue(keys, done) {
+  var i = 0, n = 0, bad = [];
+  (function next() {
+    if (i >= keys.length) {
+      progress(form, '«Ожидание платежа» поставлено: ' + n + ' из ' + keys.length + '.'
+        + (bad.length ? ' «Счёт выставлен» не ушло: ' + bad.join('; ') : ''));
+      done && done();
+      return;
+    }
+    progress(form, '«Ожидание платежа»: ' + i + ' из ' + keys.length + ' готово, пишу клиентам по одному с паузами…'
+      + ' не закрывайте окно');
+    mark([keys[i]], 'wait_pay', function (ok, j) {
+      if (!j || !ok) {   // нет связи или сервер отказал — дальше не идём
+        progress(form, '«Ожидание платежа» поставлено: ' + n + '. Остановилось на ' + (i + 1) + '-м из ' + keys.length
+          + (j && j.msg ? ': ' + j.msg : ' — нет связи: обновите страницу и проверьте строки') + '.');
+        done && done();
+        return;
+      }
+      n += Object.keys(j.rows || {}).length;
+      bad = bad.concat(j.paybad || []);
+      i++;
+      if (j.notified) setTimeout(next, pause()); else next();
+    });
+  })();
+}
+var mkgo = document.getElementById('mkgo');
+if (mkgo) mkgo.addEventListener('click', function () {
+  var code = document.getElementById('mk').value;
+  if (!code) { alert('Выберите статус в списке рядом с кнопкой.'); return; }
+  var trs = Array.prototype.map.call(document.querySelectorAll('.pick:checked'), function (c) { return c.closest('tr'); });
+  var keys = trs.map(function (tr) { return tr.dataset.key; });
+  if (!keys.length) { alert('Отметьте клиентов галочками.'); return; }
+  if (code === 'wait_pay') {
+    if (!payConfirm(trs)) return;
+    mkgo.disabled = true;
+    payQueue(keys, function () { mkgo.disabled = false; });
+    return;
+  }
+  mkgo.disabled = true;
+  mark(keys, code, function () { mkgo.disabled = false; });
+});
+function holdUi(tr, on) {
+  var box = tr.querySelector('.holdbox'), hc = tr.querySelector('.chip.hold');
+  if (box) {
+    box.dataset.on = on ? '1' : '0';
+    box.querySelector('.holdbtn').hidden = on;
+    box.querySelector('.holdon').hidden = !on;
+    if (on && !box.dataset.add) box.dataset.add = '📦 добавить к отложке';
+  }
+  if (hc) { hc.hidden = !on; if (on) hc.textContent = '📦 отложка'; }
+}
+document.querySelectorAll('.dlvbox').forEach(function (box) {
+  box.querySelectorAll('a.dlv').forEach(function (a) {
+    // Повторное нажатие на горящую отметку снимает её (Света, 26.11).
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      mark([box.dataset.key], a.classList.contains('on') ? 'dlv_clear' : a.dataset.v);
+    });
+  });
+});
+// Excel для post-blank: отмеченные клиенты с Казпочтой из формы доставки (27.10).
+var pbx = document.getElementById('pbx');
+if (pbx) pbx.addEventListener('click', function () {
+  var keys = Array.prototype.map.call(document.querySelectorAll('.pick:checked'), function (c) { return c.closest('tr').dataset.key; });
+  if (!keys.length) { alert('Отметьте клиентов галочками.'); return; }
+  // Кто не войдёт в файл и почему - сразу, а не пустым бланком и пропавшими посылками.
+  var out = [];
+  var ready = Array.prototype.filter.call(document.querySelectorAll('.pick:checked'), function (c) {
+    var tr = c.closest('tr');
+    if (tr.dataset.pb) { out.push(tr.dataset.label + ' - ' + tr.dataset.pb); }
+    return !tr.dataset.pb;
+  }).length;
+  if (!ready) { alert('В файл некого включить. Причины:\n' + out.join('\n')); return; }
+  if (out.length && !confirm('В файл войдут: ' + ready + '. Не войдут:\n' + out.join('\n') + '\n\nСкачать файл?')) { return; }
+  var u = new URL(location.href);
+  ['m', 'join', 'export', 'stamp', 'k[]'].forEach(function (k) { u.searchParams.delete(k); });
+  u.searchParams.set('postblank', '1');
+  keys.forEach(function (k) { u.searchParams.append('k[]', k); });
+  alert('Здесь в настоящем окне начнётся загрузка файла для post-blank.');
+});
+['dlvpick', 'dlvpost', 'dlvclr'].forEach(function (id) {
+  var bt = document.getElementById(id);
+  if (!bt) return;
+  bt.addEventListener('click', function () {
+    var keys = Array.prototype.map.call(document.querySelectorAll('.pick:checked'), function (c) { return c.closest('tr').dataset.key; });
+    if (!keys.length) { alert('Отметьте клиентов галочками.'); return; }
+    mark(keys, id === 'dlvpick' ? 'dlv_pickup' : (id === 'dlvclr' ? 'dlv_clear' : 'dlv_post'));
+  });
+});
+document.querySelectorAll('.holdbox').forEach(function (box) {
+  box.querySelector('.holdbtn').addEventListener('click', function () { mark([box.dataset.key], 'hold_on'); });
+  box.querySelector('.holdoff').addEventListener('click', function (e) { e.preventDefault(); mark([box.dataset.key], 'hold_off'); });
+});
+['holdon', 'holdoff'].forEach(function (id) {
+  var bt = document.getElementById(id);
+  if (!bt) return;
+  bt.addEventListener('click', function () {
+    var trs = Array.prototype.map.call(document.querySelectorAll('.pick:checked'), function (c) { return c.closest('tr'); });
+    if (!trs.length) { alert('Отметьте клиентов галочками.'); return; }
+    var on = id === 'holdon';
+    mark(trs.map(function (tr) { return tr.dataset.key; }), on ? 'hold_on' : 'hold_off');
+  });
+});
+// Счёт Kaspi у карточки (26.11): номер можно поправить, сумма - из 1С, всё с подтверждением.
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('button.kaspi');
+  if (!b) return;
+  e.preventDefault();
+  if (!who || !who.value.trim()) { alert('Впишите сверху, кто выставляет счёт.'); if (who) who.focus(); return; }
+  if (b.dataset.op === 'refund') { refundOpen(b); return; }
+  var op = b.dataset.op, fd = new FormData();
+  var sum = Number(b.dataset.amount || 0).toLocaleString('ru-RU') + ' ₸';
+  if (op === 'create') {
+    var ph = prompt('Счёт Kaspi клиенту ' + (b.dataset.tail || '') + ' на ' + sum
+      + '.\nНомер Kaspi клиента - поправьте, если клиент назвал другой:', b.dataset.phone || '');
+    if (ph === null) return;
+    if (!confirm('Выставить счёт Kaspi на ' + sum + ' на номер ' + ph + '?\n'
+      + 'Клиенту придёт счёт в приложении Kaspi и сообщение «счёт выставлен».')) return;
+    fd.append('phone', ph);
+    fd.append('amount', b.dataset.amount);
+  } else if (op === 'cancel') {
+    if (!confirm('Отменить счёт Kaspi? Клиент больше не сможет его оплатить.')) return;
+  } else if (op === 'forget') {
+    if (!confirm('Снять отметку? Только если в Kaspi Pay этого счёта нет - иначе у клиента будет два счёта.')) return;
+  }
+  fd.append('csrf', form.querySelector('[name=csrf]').value);
+  fd.append('d', form.querySelector('[name=d]').value);
+  fd.append('who', who.value.trim());
+  fd.append('act', 'kaspi');
+  fd.append('op', op);
+  fd.append('key', b.dataset.key);
+  if (b.dataset.id) fd.append('id', b.dataset.id);
+  if (b.dataset.rid) fd.append('rid', b.dataset.rid);
+  b.disabled = true;
+  fetch(location.pathname + location.search, { method: 'POST', body: fd, credentials: 'same-origin' })
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      if (j.need === 'who') { b.disabled = false; whoDialog(b, j.people); return; }
+      if (!j.ok) { alert(j.msg || 'Не получилось.'); b.disabled = false; return; }
+      toast(j.msg);
+      // Обновиться на том же месте списка, а не наверху.
+      setTimeout(function () { try { sessionStorage.setItem('liveY', String(window.scrollY)); } catch (x) {} location.reload(); }, 1500);
+    })
+    .catch(function () {
+      alert('Нет ответа окна - счёт мог выставиться. Обновите страницу и посмотрите отметку у карточки.');
+      b.disabled = false;
+    });
+});
+
+// Возврат Kaspi (3.12, Аида): отметить вещи - сумма считается сама, вписать чек возврата 1С, подтвердить.
+function kaspiPost(b, op, extra) {
+  var fd = new FormData();
+  fd.append('csrf', form.querySelector('[name=csrf]').value);
+  fd.append('d', form.querySelector('[name=d]').value);
+  fd.append('who', who.value.trim());
+  fd.append('act', 'kaspi');
+  fd.append('op', op);
+  fd.append('key', b.dataset.key);
+  fd.append('id', b.dataset.id);
+  Object.keys(extra || {}).forEach(function (k) { fd.append(k, extra[k]); });
+  return fetch(location.pathname + location.search, { method: 'POST', body: fd, credentials: 'same-origin' })
+    .then(function (r) { return r.json(); });
+}
+function refundOpen(b) {
+  b.disabled = true;
+  kaspiPost(b, 'refund_info').then(function (j) {
+    b.disabled = false;
+    if (j.need === 'who') { whoDialog(b, j.people); return; }
+    if (!j.ok) { alert(j.msg || 'Не получилось.'); return; }
+    refundDialog(b, j);
+  }).catch(function () { b.disabled = false; alert('Нет связи с окном - попробуйте ещё раз.'); });
+}
+// Прямая ссылка, пароль общий: человек выбирает себя, код приходит ему в Битрикс, браузер помнит 90 дней.
+function whoDialog(b, people) {
+  var el = function (t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  var old = document.getElementById('rfd');
+  if (old) old.remove();
+  var d = el('dialog'); d.id = 'rfd';
+  d.appendChild(el('h3', '', 'Кто оформляет возврат?'));
+  var tx = el('div', 'hint', 'Выберите себя - код придёт вам в Битрикс. На этом компьютере спросим один раз.');
+  var pp = el('div', 'pp'), cd = el('div', 'cd'), er = el('div', 'er'), bt = el('div', 'bt');
+  var inp = el('input', 'rcpt'), ok = el('button', 'primary', 'Продолжить'), no = el('button', '', 'Отмена'), uid = 0;
+  inp.inputMode = 'numeric'; inp.autocomplete = 'one-time-code'; inp.placeholder = '6 цифр'; cd.hidden = true; ok.hidden = true;
+  ok.type = no.type = 'button';
+  cd.appendChild(el('label', '', 'Код из Битрикса: ')).appendChild(inp);
+  bt.appendChild(no); bt.appendChild(ok);
+  [tx, pp, cd, er, bt].forEach(function (x) { d.appendChild(x); });
+  var fail = function () { er.textContent = 'Нет связи с окном - попробуйте ещё раз.'; };
+  people.forEach(function (p) {
+    var x = el('button', '', p.name); x.type = 'button'; pp.appendChild(x);
+    x.addEventListener('click', function () {
+      er.textContent = 'Отправляю код...'; x.disabled = true;
+      kaspiPost(b, 'who_send', { uid: p.uid }).then(function (j) {
+        x.disabled = false; uid = p.uid;
+        er.textContent = j.ok ? '' : j.msg;
+        tx.textContent = p.name + ', откройте сообщения в Битриксе: там код от ИИ-ассистента, он действует 10 минут.';
+        cd.hidden = ok.hidden = false; inp.value = ''; inp.focus();
+      }).catch(function () { x.disabled = false; fail(); });
+    });
+  });
+  var go = function () {
+    if (!uid || !inp.value.trim()) return;
+    ok.disabled = true;
+    kaspiPost(b, 'who_check', { uid: uid, code: inp.value }).then(function (j) {
+      ok.disabled = false;
+      if (!j.ok) { er.textContent = j.msg; inp.select(); return; }
+      d.close();
+      if (b.dataset.op === 'refund') refundOpen(b); else b.click();
+    }).catch(function () { ok.disabled = false; fail(); });
+  };
+  ok.addEventListener('click', go);
+  inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+  no.addEventListener('click', function () { d.close(); });
+  d.addEventListener('close', function () { d.remove(); });
+  document.body.appendChild(d);
+  d.showModal();
+}
+function refundDialog(b, info) {
+  var tg = function (n) { return Number(n).toLocaleString('ru-RU') + ' ₸'; };
+  var el = function (t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  var old = document.getElementById('rfd');
+  if (old) old.remove();
+  var d = el('dialog'); d.id = 'rfd';
+  d.appendChild(el('h3', '', 'Возврат Kaspi, клиент ' + (b.dataset.tail || '')));
+  d.appendChild(el('div', 'hint', 'Оплачено ' + tg(info.amount) + (info.refunded ? ', уже возвращено ' + tg(info.refunded) : '')
+    + '. Сначала пробейте чек возврата в 1С, потом отметьте здесь те же вещи.'));
+  if (info.me) {
+    var me = el('div', 'hint', 'Оформляет: ' + info.me + '. ');
+    if (info.forget) {
+      var nm = el('a', '', 'Это не я'); nm.href = '#';
+      nm.addEventListener('click', function (e) {
+        e.preventDefault();
+        kaspiPost(b, 'who_forget').then(function (j) { d.close(); whoDialog(b, j.people); });
+      });
+      me.appendChild(nm);
+    }
+    d.appendChild(me);
+  }
+  var list = el('div', 'rl'), rows = [];
+  info.lines.forEach(function (l) {
+    var lb = el('label', 'li' + (l.left > 0 ? '' : ' off')), c = el('input');
+    c.type = 'checkbox'; c.disabled = l.left <= 0;
+    lb.appendChild(c);
+    lb.appendChild(el('span', 'nm', l.name + (l.left > 0 ? '' : ' - возвращено')));
+    var q = null;
+    if (l.left > 1) {
+      q = el('select');
+      for (var i = l.left; i >= 1; i--) { var o = el('option', '', i + ' шт'); o.value = i; q.appendChild(o); }
+      lb.appendChild(q);
+    }
+    var am = el('span', 'am'); lb.appendChild(am); list.appendChild(lb);
+    var row = { l: l, c: c, q: q, n: function () { return c.checked ? (q ? +q.value : 1) : 0; },
+      // Последняя штука забирает остаток строки - так же считает сервер.
+      sum: function (n) { return n === l.left ? l.left_amount : l.one * n; } };
+    row.draw = function () { am.textContent = l.left > 0 ? tg(row.sum(q ? +q.value : 1)) : ''; };
+    row.draw(); rows.push(row);
+    c.addEventListener('change', draw);
+    if (q) q.addEventListener('change', function () { row.draw(); draw(); });
+  });
+  d.appendChild(list);
+  var rl = el('label', '', 'Номер чека возврата в 1С: '), rc = el('input', 'rcpt');
+  rc.placeholder = '00RT-065952'; rc.autocomplete = 'off'; rl.appendChild(rc); d.appendChild(rl);
+  var tot = el('div', 'tot'), er = el('div', 'er'), bt = el('div', 'bt');
+  d.appendChild(tot); d.appendChild(er); d.appendChild(bt);
+  var no = el('button', '', 'Отмена'), ok = el('button', 'primary', '');
+  no.type = ok.type = 'button'; bt.appendChild(no); bt.appendChild(ok);
+  var sum = 0, busy = false;
+  function draw() {
+    sum = rows.reduce(function (a, r) { var n = r.n(); return a + (n ? r.sum(n) : 0); }, 0);
+    tot.textContent = 'К возврату: ' + tg(sum);
+    ok.textContent = 'Вернуть ' + tg(sum);
+    ok.disabled = busy || sum <= 0 || !rc.value.trim();
+  }
+  rc.addEventListener('input', draw);
+  no.addEventListener('click', function () { d.close(); });
+  d.addEventListener('cancel', function (e) { if (busy) e.preventDefault(); });
+  d.addEventListener('close', function () { d.remove(); });
+  ok.addEventListener('click', function () {
+    if (!confirm('Вернуть клиенту ' + tg(sum) + ' на Kaspi по чеку ' + rc.value.trim() + '?\n'
+      + 'Сверьте сумму с чеком возврата в 1С: отменить возврат нельзя.')) return;
+    var picks = {};
+    rows.forEach(function (r) { var n = r.n(); if (n) picks[r.l.k] = n; });
+    busy = true; no.disabled = true; draw(); er.textContent = 'Отправляю в Kaspi...';
+    kaspiPost(b, 'refund', { picks: JSON.stringify(picks), amount: sum, receipt: rc.value.trim() }).then(function (j) {
+      busy = false; no.disabled = false;
+      if (j.ok || j.state === 'unknown') {
+        if (!j.ok) alert(j.msg);
+        d.close(); toast(j.msg);
+        setTimeout(function () { try { sessionStorage.setItem('liveY', String(window.scrollY)); } catch (x) {} location.reload(); }, 1500);
+        return;
+      }
+      er.textContent = j.msg || 'Не получилось.'; draw();
+    }).catch(function () {
+      alert('Нет ответа окна - деньги могли вернуться. Обновите страницу и посмотрите отметку у карточки, второй раз не возвращайте.');
+      location.reload();
+    });
+  });
+  draw();
+  document.body.appendChild(d);
+  d.showModal();
+}
+
+document.querySelectorAll('.rowmk').forEach(function (sel) {
+  sel.addEventListener('change', function () {
+    if (!sel.value) return;
+    var code = sel.value;
+    // Промах мышью мимо «отменили» / «оплачено» не должен писать клиенту «счёт выставлен».
+    if (code === 'wait_pay' && !payConfirm([sel.closest('tr')])) { sel.value = ''; return; }
+    sel.disabled = true;
+    mark([sel.dataset.key], code, function () { sel.disabled = false; sel.value = ''; });
+  });
+});
+
+// Раздел «Отложки»: все три кнопки — с подтверждением, напоминание — по одному,
+// с паузами (ревью 16.10, В9). Раньше Enter в поле «Кто» закрывал отложки.
+var hf = document.getElementById('hf');
+if (hf) hf.addEventListener('submit', function (e) {
+  var k = picked(), sb = submitter(e), act = sb ? sb.value : '';
+  if (!k) { alert('Отметьте клиентов галочками.'); e.preventDefault(); return; }
+  if (act === 'hold_note') {
+    var t = (hf.querySelector('[name=hold_text]') || {}).value || '';
+    if (!t.trim()) { alert('Напишите текст напоминания.'); e.preventDefault(); return; }
+    if (!confirm('Отправить напоминание ' + k + ' клиент(ам)? Уходит по одному, с паузами;'
+        + ' {состав} и {сумма} подставятся каждому свои.\n\n' + t.trim())) { e.preventDefault(); return; }
+    if (!window.fetch || !window.FormData) return;          // старый браузер — обычной формой
+    e.preventDefault();
+    sendQueue(hf, 'hold_note', 'Напоминание отправлено: ');
+    return;
+  }
+  if (act === 'hold_sent') {
+    if (!confirm('Посылка отправлена ' + k + ' клиент(ам)?\nИх отложки закроются, карточки с заказами из отложек'
+        + ' станут «отправлено». Клиентам ничего не уйдёт.')) e.preventDefault();
+    return;
+  }
+  if (act === 'hold_ship' || act === 'hold_unship') {
+    if (!confirm((act === 'hold_ship' ? 'Отметить «на отправку» ' : 'Снять «на отправку» у ') + k
+        + ' клиент(ов)? Клиентам ничего не уйдёт.')) e.preventDefault();
+    return;
+  }
+  if (act === 'hold_off') {
+    if (!confirm('Убрать из отложки ' + k + ' клиент(ов)? Клиентам ничего не уйдёт.')) e.preventDefault();
+    return;
+  }
+  e.preventDefault();   // неизвестная кнопка — ничего не делаем
+});
+
+// «Только на отправку» в «Отложках» (8.12, Света).
+var shipOnly = document.getElementById('shipOnly');
+if (shipOnly) shipOnly.addEventListener('change', function () {
+  document.getElementById('holdTable').classList.toggle('shiponly', shipOnly.checked);
+});
+// «Самовывоз»: «выдано» и «снять» - с подтверждением; клиентам ничего не уходит.
+var pf = document.getElementById('pf');
+if (pf) pf.addEventListener('submit', function (e) {
+  var k = picked(), sb = submitter(e), act = sb ? sb.value : '';
+  if (!k) { alert('Отметьте заказы галочками.'); e.preventDefault(); return; }
+  if (act === 'pickup_issue' || act === 'pickup_unissue') {
+    if (!confirm((act === 'pickup_issue' ? 'Отметить «выдано» ' : 'Снять «выдано» у ') + k
+        + ' заказ(ов)? Клиентам ничего не уйдёт.')) e.preventDefault();
+    return;
+  }
+  e.preventDefault();
+});
+// Поиск по 4 цифрам или номеру — прямо на странице.
+var q = document.getElementById('q');
+if (q) q.addEventListener('input', function () {
+  var v = q.value.replace(/\D+/g, ''), shown = 0;
+  document.querySelectorAll('tr[data-find]').forEach(function (tr) {
+    var ok = v === '' || tr.dataset.find.replace(/[^\d ]+/g, '').indexOf(v) >= 0;
+    tr.style.display = ok ? '' : 'none';
+    if (ok) shown++;
+  });
+  document.getElementById('qn').textContent = v === '' ? '' : 'Найдено: ' + shown;
+});
+
+// Сортировка — на странице, выбор запоминается.
+var sortSel = document.getElementById('sort'), tbody = document.getElementById('rows');
+function sortRows(how) {
+  if (!tbody) return;
+  var rows = Array.prototype.slice.call(tbody.querySelectorAll('tr[data-key]'));
+  var num = function (tr, k) { return +tr.dataset[k] || 0; };
+  rows.sort(function (a, b) {
+    if (how === 'sum') return num(b, 'sum') - num(a, 'sum');
+    if (how === 'tail') return (a.dataset.tail || '').localeCompare(b.dataset.tail || '');
+    if (how === 'board') return num(a, 'board') - num(b, 'board') || num(a, 'time') - num(b, 'time');
+    return num(a, 'time') - num(b, 'time');
+  });
+  rows.forEach(function (tr) { tbody.appendChild(tr); });
+}
+if (sortSel) {
+  try { sortSel.value = localStorage.getItem('liveSort') || 'time'; } catch (e) {}
+  sortRows(sortSel.value);
+  sortSel.addEventListener('change', function () {
+    try { localStorage.setItem('liveSort', sortSel.value); } catch (e) {}
+    sortRows(sortSel.value);
+  });
+}
+
+// Внутри Битрикса окно не растягиваем по содержимому, а даём ему высоту
+// экрана и свою прокрутку: тогда панель сверху и стрелка «наверх» видны
+// всегда, а не только в конце длинного списка.
+var inFrame = window.top !== window;
+window.B24_FIXED = inFrame;   // высоту задаёт вход Битрикса (b24/index.php)
+// Стрелка «наверх» парит справа всегда — нажать можно из любого места.
+function goTop() {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (inFrame && window.BX24 && BX24.scrollParentWindow) BX24.scrollParentWindow(0);
+}
+
+// Обновления (22.10): раз в 20 с окно спрашивает у сервера отпечаток данных и
+// перезагружается, только когда что-то поменялось и человек не занят. Поиск,
+// галочки, набранный текст, раскрытые тексты и прокрутка остаются на месте.
+// Раньше страница перезагружалась раз в 2 минуты и молчала, пока набран поиск, -
+// у Алины она простояла с утра (20 отложек вместо 14).
+(function () {
+  var B = document.body.dataset, stamp = B.stamp || '';
+  var KEEP = 'liveKeep', Y = 'liveY';
+  // Что человек поменял на странице: значение отличается от исходного. Не берём то,
+  // что уже сохранено на сервере или ставится само: «чей» и статус строки, кружок
+  // номера, «Все», сортировку, «Кто».
+  var SKIP = 'input[type=hidden],input[type=file],input[type=button],input[type=submit],'
+    + 'select.whose,select.rowmk,input.phpick,#all,#sort,#who';
+  function cleanUrl() {
+    var u = new URL(location.href);
+    ['m', 'join', 'export', 'stamp'].forEach(function (k) { u.searchParams.delete(k); });
+    return u.toString();
+  }
+  function editable(el) {
+    return !!el && (el.tagName === 'TEXTAREA' || el.tagName === 'SELECT'
+      || el.tagName === 'INPUT' && !/^(checkbox|radio|button|submit|hidden|file)$/.test(el.type));
+  }
+  function key(el) {
+    var n = el.id ? '#' + el.id : el.name ? el.tagName + ':' + el.name : '';
+    return n && el.type === 'radio' ? n + '=' + el.value : n;
+  }
+  function selDefault(el) {
+    var d = Array.prototype.filter.call(el.options, function (o) { return o.defaultSelected; })[0];
+    return d ? d.value : (el.options[0] ? el.options[0].value : '');
+  }
+  function collect() {
+    var out = { url: cleanUrl(), f: [], open: [], focus: null };
+    document.querySelectorAll('input,textarea,select').forEach(function (el) {
+      if (el.matches(SKIP)) return;
+      var k = key(el);
+      if (!k) return;
+      if (el.type === 'checkbox' || el.type === 'radio') {
+        if (el.checked !== el.defaultChecked) out.f.push({ k: k, c: el.checked });
+      } else if (el.tagName === 'SELECT') {
+        var dv = selDefault(el);
+        if (el.value !== dv) out.f.push({ k: k, v: el.value, d: dv });
+      } else if (el.value !== el.defaultValue) {
+        out.f.push({ k: k, v: el.value, d: el.defaultValue });
+      }
+    });
+    document.querySelectorAll('details[open]').forEach(function (dt) {
+      var tr = dt.closest('tr[data-key]'), all = (tr || document).querySelectorAll('details');
+      out.open.push({ r: tr ? tr.dataset.key : '', i: Array.prototype.indexOf.call(all, dt) });
+    });
+    var a = document.activeElement;
+    if (editable(a) && key(a)) {
+      var s = null, e = null;
+      try { s = a.selectionStart; e = a.selectionEnd; } catch (x) {}
+      out.focus = { k: key(a), s: s, e: e };
+    }
+    return out;
+  }
+  function find(k) {
+    if (k.charAt(0) === '#') return document.getElementById(k.slice(1));
+    var m = k.match(/^([A-Z]+):(.*?)(?:=([^=]*))?$/);
+    if (!m) return null;
+    var list = document.getElementsByName(m[2]);
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].tagName === m[1] && (m[3] === undefined || list[i].value === m[3])) return list[i];
+    }
+    return null;
+  }
+  // Возвращаем только то, что сервер не поменял: если исходное значение на новой
+  // странице другое (коллега поменяла то же самое), верх берёт сервер.
+  function restore(s) {
+    (s.f || []).forEach(function (x) {
+      var el = find(x.k);
+      if (!el || el.disabled) return;
+      if ('c' in x) {
+        if (el.checked === el.defaultChecked) el.checked = x.c;
+      } else if (el.tagName === 'SELECT') {
+        if (selDefault(el) === x.d) el.value = x.v;
+      } else if (el.defaultValue === x.d) {
+        el.value = x.v;
+        el.dispatchEvent(new Event('input'));   // поиск отфильтрует строки
+      }
+    });
+    (s.open || []).forEach(function (o) {
+      var scope = o.r ? document.querySelector('tr[data-key="' + CSS.escape(o.r) + '"]') : document;
+      var dt = scope && scope.querySelectorAll('details')[o.i];
+      if (dt) dt.open = true;
+    });
+    if (s.focus) {
+      var f = find(s.focus.k);
+      if (f) {
+        try { f.focus({ preventScroll: true }); } catch (x) { f.focus(); }   // старый Safari
+        try { if (s.focus.s !== null) f.setSelectionRange(s.focus.s, s.focus.e); } catch (x) {}
+      }
+    }
+    if (typeof upd === 'function') upd();
+  }
+  // После своей перезагрузки - вернуть, как было.
+  try {
+    var kept = JSON.parse(sessionStorage.getItem(KEEP) || 'null');
+    sessionStorage.removeItem(KEEP);
+    if (kept && kept.url === cleanUrl()) restore(kept);
+    var y = sessionStorage.getItem(Y);
+    if (y !== null && !inFrame) { sessionStorage.removeItem(Y); window.scrollTo(0, +y); }
+  } catch (e) {}
+  if (!stamp) return;   // стенд без отпечатка и тренажёр - без опроса
+
+  var POLL = +B.poll || 20000, loaded = Date.now(), lastOk = Date.now();
+  var changed = false, fresh = document.getElementById('fresh'), bar = document.getElementById('upd');
+  window.liveBusy = false;
+  function showBar(text) {
+    var t = document.getElementById('updTxt');
+    if (t) t.textContent = text;
+    bar.hidden = false;
+  }
+  function reload() {
+    try {
+      sessionStorage.setItem(Y, String(window.scrollY));
+      sessionStorage.setItem(KEEP, JSON.stringify(collect()));
+    } catch (e) {}
+    location.replace(cleanUrl());
+  }
+  // Окно само не перезагружается (26.11, Света и Аида: страница скакала посреди работы
+  // с клиентом). Изменилось - плашка сверху, обновляют сами кнопкой. Раз в 5 минут -
+  // напоминание для того, чего отпечаток не видит (недавние чаты Битрикса, «работает продавец»).
+  function apply() {
+    if (document.hidden) return;
+    if (changed) { showBar('Есть изменения: новые заказы или ответы.'); return; }
+    if (Date.now() - loaded >= 15 * POLL) showBar('Окно открыто больше 5 минут - обновите, чтобы увидеть свежее.');
+  }
+  function ask() {
+    var u = new URL(cleanUrl());
+    u.searchParams.set('stamp', '1');
+    // Сервер завис - запрос не висит вечно: через 15 с считается неудачным.
+    var ac = window.AbortController ? new AbortController() : null;
+    if (ac) setTimeout(function () { ac.abort(); }, 15000);
+    return fetch(u.toString(), { credentials: 'same-origin', cache: 'no-store', signal: ac ? ac.signal : undefined })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { if (!j || !j.ok) throw new Error('нет ответа'); return j; });
+  }
+  var asking = false;   // прежний вопрос ещё без ответа - новый не задаём
+  function check() {
+    if (document.hidden || asking) return;
+    asking = true;
+    ask().then(function (j) {
+      asking = false;
+      lastOk = Date.now();
+      fresh.classList.remove('stale');
+      fresh.textContent = 'данные на ' + B.at;
+      var th = document.getElementById('tabHolds');
+      if (th && typeof j.holds === 'number') th.textContent = '📦 Отложки: ' + j.holds;
+      if (j.stamp && j.stamp !== stamp) changed = true;
+      apply();
+    }).catch(function () { asking = false; });   // давность связи смотрит tick()
+  }
+  // Сервер молчит дольше 2 минут - время данных оранжевым: окно может быть старым.
+  function tick() {
+    if (!document.hidden && Date.now() - lastOk > 2 * 60000 && !fresh.classList.contains('stale')) {
+      fresh.classList.add('stale');
+      fresh.textContent = 'нет связи с сервером, данные на ' + B.at;
+    }
+    apply();
+  }
+  // Своя правка строки на месте (статус, отложка, доставка) - не повод перезагружаться:
+  // если чужих изменений ещё не было, берём новый отпечаток. Что могло проскочить
+  // между проверками, поймает страховочное обновление.
+  window.liveAdopt = function () {
+    if (changed) return;
+    ask().then(function (j) { if (!changed && j.stamp) stamp = j.stamp; }).catch(function () {});
+  };
+  document.getElementById('updNow').addEventListener('click', reload);
+  setInterval(check, POLL);
+  setInterval(tick, 1000);
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) return;
+    lastOk = Math.max(lastOk, Date.now() - POLL);   // время в фоне связью не считаем
+    check();
+  });
+})();
+</script>
+<script>
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('a[href*="IM_DIALOG=chat"]');
+  if (!a) return;
+  var m = a.href.match(/IM_DIALOG=(chat\d+)/);
+  if (!m) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  var u = new URL(location.href);
+  u.searchParams.set('join', m[1]);
+  var go = function () {
+    if (window.BX24 && BX24.im) { BX24.im.openMessenger(m[1]); }
+    else { window.open(a.href, a.target || '_self'); }
+  };
+  fetch(u.toString(), { credentials: 'same-origin' }).then(go, go);
+}, true);
+</script><script>window.TREN_PAGE="pickup";</script>
+<script src="tren.js"></script>
+</body>
+</html>

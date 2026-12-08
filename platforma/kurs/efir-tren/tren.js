@@ -107,7 +107,13 @@
         ok: function (e) { return inside(e, '#hf table details summary'); } },
       { zad: 'Отметьте её галочкой и нажмите «Отправить это сообщение отмеченным» — напоминание с составом и суммой.',
         tyk: function () { var c = $('#hf .pick'); return c && !c.checked ? c : $('button[value="hold_note"]'); },
-        ok: function (e) { return e.t === 'send' && e.act === 'hold_note'; } }
+        ok: function (e) { return e.t === 'send' && e.act === 'hold_note'; } },
+      { zad: 'Клиентка 9122 просит отправить её отложку: отметьте её галочкой и нажмите «🚚 На отправку» (с 8.12.2026).',
+        tyk: function () {
+          if (PAGE !== 'holds') return tab('holds.html');
+          var c = $('#hf .pick'); return c && !c.checked ? c : $('button[value="hold_ship"]');
+        },
+        ok: function (e) { return e.t === 'submit' && e.act === 'hold_ship'; } }
     ],
     '6': [
       { zad: 'Клиентка 7405 заберёт сама: в её строке нажмите «🏬 самовывоз».',
@@ -125,7 +131,19 @@
           var c = inRow('8900', '.pick');
           return c && !c.checked ? c : $('button[value="close_chats"]');
         },
-        ok: function (e) { return e.t === 'submit' && e.act === 'close_chats'; } }
+        ok: function (e) { return e.t === 'submit' && e.act === 'close_chats'; } },
+      { zad: 'Откройте вкладку «🏬 Самовывоз» (с 8.12.2026) - кто забирает заказы в магазине, со всех эфиров.',
+        tyk: function () { return tab('pickup.html'); },
+        ok: function (e) { return e.t === 'page' && e.page === 'pickup'; } },
+      { zad: 'Клиентка 8708 забрала заказ: найдите её поиском по цифрам 8708.',
+        tyk: function () { return on('pickup', function () { return $('#q'); }, function () { return tab('pickup.html'); }); },
+        ok: function (e) { return e.t === 'input' && e.el.id === 'q' && e.el.value.indexOf('8708') >= 0 && PAGE === 'pickup'; } },
+      { zad: 'Отметьте её галочкой и нажмите «✅ Выдано - отмеченным». Клиенту ничего не уходит.',
+        tyk: function () {
+          if (PAGE !== 'pickup') return tab('pickup.html');
+          var c = $('tr[data-label="8708"] .pick'); return c && !c.checked ? c : $('button[value="pickup_issue"]');
+        },
+        ok: function (e) { return e.t === 'submit' && e.act === 'pickup_issue'; } }
     ],
     '7': [
       { zad: 'Откройте фильтр «ждём ответа» — кому состав ушёл, а ответа ещё нет.',
@@ -171,13 +189,8 @@
   function cur() { return list && !done() ? list[idx()] : null; }
 
   // ── связь с курсом ──
-  // Отметка «шаг пройден» - в общей памяти сайта: окно «открыть крупнее» на
-  // телефоне (Битрикс) открывается без связи с курсом, и postMessage до курса
-  // не доходит. Курс читает эту отметку сам, когда к нему возвращаются.
-  var DONE_KEY = 'efirTren.done.' + Z;
   function tell(msg) {
     msg.type = 'efir-tren'; msg.z = Z;
-    if (msg.done && Z !== '') { try { localStorage.setItem(DONE_KEY, String(Date.now())); } catch (e) {} }
     try { if (window.parent && window.parent !== window) window.parent.postMessage(msg, '*'); } catch (e) {}
     try { if (window.opener) window.opener.postMessage(msg, '*'); } catch (e) {}
   }
@@ -197,28 +210,10 @@
       bar.className = 'tren-bar ok';
       bar.innerHTML = '<span class="tren-dots">' + dots + '</span><b>✓ Все задания выполнены</b> '
         + '<span class="tren-next">Вернитесь в курс и нажмите «Дальше».</span>';
-      if (window.parent === window) {
-        var back = document.createElement('button');
-        back.type = 'button'; back.className = 'tren-back'; back.textContent = '← Вернуться в курс';
-        back.addEventListener('click', kVursu);
-        bar.appendChild(back);
-      }
       return;
     }
     bar.className = 'tren-bar';
     bar.innerHTML = '<span class="tren-dots">' + dots + '</span><b>Задание ' + (i + 1) + ' из ' + n + '</b> ' + esc(list[i].zad);
-  }
-  // Куда возвращаться: страница курса, с которой открыли окно (ru или kk).
-  var KURS_KEY = 'efirTren.kurs';
-  try {
-    if (/\/kurs\/efir(\.kk)?\.html/.test(document.referrer)) sessionStorage.setItem(KURS_KEY, document.referrer.split('#')[0]);
-  } catch (e) {}
-  // Окно не закрываем: в Битриксе на телефоне закрылся бы весь просмотр.
-  // Переходим на страницу курса - он прочитает отметку и засчитает шаг.
-  function kVursu() {
-    var u = '';
-    try { u = sessionStorage.getItem(KURS_KEY) || ''; } catch (e) {}
-    location.href = u || '../efir.html';
   }
   document.body.insertBefore(bar, document.body.firstChild);
   drawBar();
@@ -283,7 +278,11 @@
     hold_note: 'клиенту ушло бы напоминание об отложке',
     hold_sent: 'отложки были бы закрыты, карточки — «отправлено»',
     hold_off: 'клиенты были бы убраны из отложки',
-    track_load: 'выгрузка была бы загружена — в тренажёре она уже загружена'
+    track_load: 'выгрузка была бы загружена — в тренажёре она уже загружена',
+    hold_ship: 'у клиентов появилась бы пометка «🚚 на отправку», им ничего не уходит',
+    hold_unship: 'пометка «на отправку» была бы снята, клиентам ничего не уходит',
+    pickup_issue: 'заказы были бы отмечены «✅ выдано», клиентам ничего не уходит',
+    pickup_unissue: 'отметка «выдано» была бы снята, клиентам ничего не уходит'
   };
   document.addEventListener('submit', function (ev) {
     if (ev.defaultPrevented) return;          // окно само отменило или шлёт по одному запросами
