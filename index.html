@@ -457,7 +457,7 @@ tr:hover td{background:var(--s2)}
 //  Ни один клик не уходит на сервер. Двадцать человек, тренирующихся
 //  в боевой базе, оставили бы там записи в зарплате и графике.
 // ══════════════════════════════════════════════════════════════
-const VERSIYA_BOEVOY = '2026-12-08 · 2';
+const VERSIYA_BOEVOY = '2026-12-08 · 3';
 const TEL_RUK = '77771865433';
 
 // ── кто может учиться ──
@@ -1253,18 +1253,60 @@ window.uchHozT = function(){ const t = document.getElementById('uch-hoz'); _hozT
 // Единица места - толстовка: футболка - треть, джинсы - половина, пуховик - три.
 const ZT_SKLAD = ['whhead','store'];
 const ZT_RAZDELY = [
-  {r:'Продавалось, сейчас нет', s:[{m:'Толстовка оверсайз', c:'чёрный', z:'M', k:2, e:1, max:6, p:'За 4 недели продано 4 шт, в магазине 0, на складе 9.'}]},
-  {r:'Дополнить размеры', s:[{m:'Джинсы прямые', c:'синий', z:'30', k:1, e:0.5, max:5, p:'Есть 28 и 32, размера 30 нет; на складе 5.'}]},
-  {r:'Пополнить', s:[{m:'Футболка базовая', c:'белый', z:'L', k:3, e:1/3, max:3, p:'За 4 недели продано 6 шт, в магазине осталась 1.'}]},
-  {r:'Новинки и пробные партии', s:[{m:'Пуховик короткий', c:'бежевый', z:'S', k:1, e:3, max:2, p:'Новинка: пробная партия, по 1 шт в магазин.'}]},
+  {r:'Продавалось, сейчас нет', s:[{m:'Толстовка оверсайз', c:'чёрный', z:'M', k:2, e:1, max:6, p:'За 4 недели продано 4 шт, в магазине 0, на складе 9.', lot:'2604', art:'HDO-1182', cena:15990, shk:'2900000001015', site:1}]},
+  {r:'Дополнить размеры', s:[{m:'Джинсы прямые', c:'синий', z:'30', k:1, e:0.5, max:5, p:'Есть 28 и 32, размера 30 нет; на складе 5.', lot:'2587', art:'JNS-0430', cena:18900, shk:'2900000001022', site:1}]},
+  {r:'Пополнить', s:[{m:'Футболка базовая', c:'белый', z:'L', k:3, e:1/3, max:3, p:'За 4 недели продано 6 шт, в магазине осталась 1.', lot:'2601', art:'TSB-2210', cena:5990, shk:'2900000001039'}]},
+  {r:'Новинки и пробные партии', s:[{m:'Пуховик короткий', c:'бежевый', z:'S', k:1, e:3, max:2, p:'Новинка: пробная партия, по 1 шт в магазин.', lot:'2612', art:'PHK-0057', cena:39900, shk:'2900000001046', site:1}]},
 ];
 // Добавочная часть (с 1.12.2026, Андрей «Да, от 8 шт»): модели, по которым магазину нужно меньше 8 шт и продаж меньше чем на 20 000 ₸.
 // «Добавить» кладёт модель целиком (все цвета и размеры) в раздел «Из добавочной части»; там - / + / удалить / вернуть, предел - свободное на складе (sv).
 const ZT_DOBCH = [
-  {t:'d1', m:'Кардиган крупной вязки', lot:'2611', cena:12900, e:1, s:[{c:'молочный', z:'S', k:1, sv:2}, {c:'молочный', z:'M', k:2, sv:2}, {c:'серый', z:'M', k:1, sv:3}]},
-  {t:'d2', m:'Ремень кожаный', lot:'2598', cena:4900, e:1/3, s:[{c:'чёрный', z:'-', k:2, sv:4}]},
+  {t:'d1', m:'Кардиган крупной вязки', lot:'2611', art:'KRD-0915', site:1, cena:12900, e:1, s:[{c:'молочный', z:'S', k:1, sv:2, shk:'2900000002012'}, {c:'молочный', z:'M', k:2, sv:2, shk:'2900000002029'}, {c:'серый', z:'M', k:1, sv:3, shk:'2900000002036'}]},
+  {t:'d2', m:'Ремень кожаный', lot:'2598', art:'RMN-0311', cena:4900, e:1/3, s:[{c:'чёрный', z:'-', k:2, sv:4, shk:'2900000003019'}]},
 ];
 const ztTg = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+// Артикул, «Штрихкод» и «На сайте korea.kz» у вещи (с 8.12.2026, zayavki-sklad b640bcb, Андрей: «не всегда продавцы понимают, что это»).
+// В боевой: окно со штрихкодом размера картинкой и цифрами - экран подносят к сканеру кассы; ссылка - карточка korea.kz в новой вкладке.
+// Здесь штрихкоды выдуманные (EAN-13 с 29...), ссылка никуда не ведёт.
+const _ztShk = [];
+function ztKnopki(spisok, site){
+  const i = _ztShk.push(spisok) - 1;
+  return `<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:2px">
+    <button class="btn" style="min-height:44px;border:0;background:none;color:var(--blue,#2563eb);padding:0 6px" onclick="ztShtrihkod(${i})">▥ ${spisok.length>1?'Штрихкоды':'Штрихкод'}</button>
+    ${site?`<button class="btn" style="min-height:44px;border:0;background:none;color:var(--blue,#2563eb);padding:0 6px" onclick="alert('В программе откроется карточка этой вещи на сайте korea.kz в новой вкладке: с фото и сразу на нужном цвете. В тренажёре вещи выдуманные, поэтому ссылка никуда не ведёт.')">На сайте korea.kz</button>`:''}</div>`;
+}
+function ztEan13(kod){
+  const L = ['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011'];
+  const G = ['0100111','0110011','0011011','0100001','0011101','0111001','0000101','0010001','0001001','0010111'];
+  const R = L.map(x=>x.replace(/./g, c=>c==='0'?'1':'0'));
+  const P = ['LLLLLL','LLGLGG','LLGGLG','LLGGGL','LGLLGG','LGGLLG','LGGGLL','LGLGLG','LGLGGL','LGGLGL'][+kod[0]];
+  let b = '101';
+  for(let i=1;i<=6;i++) b += (P[i-1]==='L'?L:G)[+kod[i]];
+  b += '01010';
+  for(let i=7;i<=12;i++) b += R[+kod[i]];
+  b += '101';
+  let r = '';
+  for(let i=0;i<b.length;i++) if(b[i]==='1') r += `<rect x="${i+11}" y="0" width="1" height="70"/>`;
+  return `<svg viewBox="0 0 117 70" width="234" height="70" role="img" aria-label="Штрихкод ${kod}" style="display:block;max-width:100%;height:auto;margin:0 auto" fill="#000" shape-rendering="crispEdges">${r}</svg>`;
+}
+window.ztShtrihkod = function(i){
+  const spisok = _ztShk[i]; if(!spisok) return;
+  tr.sobytie('act:zayavka_shtrihkod');
+  const fon = document.createElement('div');
+  fon.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:1000';
+  fon.innerHTML = `<div role="dialog" aria-modal="true" style="background:var(--card,#fff);color:inherit;border-radius:12px;padding:16px;width:min(100%,440px);max-height:calc(100vh - 32px);overflow:auto">
+    <h2 style="margin-top:0">${spisok.length>1?'Штрихкоды':'Штрихкод'}</h2>`
+    + spisok.map(p=>`<div style="margin-top:10px"><div style="font-size:13px"><b>${p[0][0]}</b> · ${p[0][1]}${p[0][2]==='-'?'':' · '+p[0][2]}</div><div style="font-size:13px">арт. ${p[0][3]}</div>` + p[1].map(k=>`<div style="background:#fff;color:#000;border-radius:4px;padding:10px 8px 8px;margin-top:6px;text-align:center">${ztEan13(k)}<div style="font:600 18px/1.3 monospace;letter-spacing:.06em;color:#000">${k}</div></div>`).join('') + '</div>').join('')
+    + `<p style="font-size:13px;color:var(--muted,#667085)">Поднесите экран к сканеру кассы: касса покажет вещь и остаток. Не читает с экрана - наберите цифры.</p>
+    <div class="rnote" style="font-size:12.5px">В тренажёре штрихкод выдуманный: касса его не найдёт.</div>
+    <button class="btn bp" id="uch-zt-shk-zakryt" style="min-height:44px;margin-top:8px">Закрыть</button></div>`;
+  document.body.appendChild(fon);
+  const zakryt = ()=>{ fon.remove(); document.removeEventListener('keydown', klav); };
+  const klav = e=>{ if(e.key==='Escape') zakryt(); };
+  document.addEventListener('keydown', klav);
+  fon.addEventListener('click', e=>{ if(e.target===fon || e.target.id==='uch-zt-shk-zakryt') zakryt(); });
+  fon.querySelector('#uch-zt-shk-zakryt').focus();
+};
 let _zt = null;
 function ztNovyy(){ return {raschet:false, kol:{}, status:'', vkl:'z', ist:[], dob:{}, skan:false, dch:{}, star:false}; }
 // Старый черновик (с 3.12.2026, Андрей «Да, запретить», zayavki-sklad миграция 031, экран 63b665f): остатки после расчёта обновились -
@@ -1294,6 +1336,7 @@ function ztMesto(){
 }
 window.pgZayavkaTovar = function(){
   nav('pgZayavkaTovar');
+  _ztShk.length = 0;
   const sklad = ZT_SKLAD.indexOf(CU.role) >= 0;
   setTitle(CU.role==='admin' ? 'Заявки на товар' : sklad ? 'Заявки магазинов' : 'Заявка на товар'); setBadge('');
   if(sklad || CU.role==='admin') return ztSklad();
@@ -1327,8 +1370,10 @@ window.pgZayavkaTovar = function(){
       <div id="uch-zt-info">${_zt.skan?ztSkanHtml():''}</div><div id="uch-zt-pinfo" style="font-size:13px"></div>`
       + ZT_RAZDELY.map((g,gi)=>`<div class="ct" style="margin-top:12px">${g.r}</div>` + g.s.map((x,xi)=>{
         const id = gi+'_'+xi, k = _zt.kol[id]||0;
-        return `<div class="zt-str" data-poisk="${(x.m+' '+x.c+' '+x.z).toLowerCase()}" style="padding:8px 0;border-top:1px solid var(--border,#e5e7eb)">
+        return `<div class="zt-str" data-poisk="${(x.m+' '+x.c+' '+x.z+' '+x.art+' '+x.lot).toLowerCase()}" style="padding:8px 0;border-top:1px solid var(--border,#e5e7eb)">
           <div><b>${x.m}</b> · ${x.c} · ${x.z}</div>
+          <div style="font-size:12.5px;color:var(--muted,#667085)">Лот ${x.lot} · арт. ${x.art} · ${ztTg(x.cena)} ₸</div>
+          ${ztKnopki([[[x.m, x.c, x.z, x.art], [x.shk]]], x.site)}
           <div style="font-size:12.5px;color:var(--muted,#667085)">Почему столько: ${x.p}</div>
           ${x.ne?'':`<div style="display:flex;gap:8px;align-items:center;margin-top:6px">
             <button class="btn" onclick="ztKol('${id}',-1)">-</button><b id="uch-zt-k-${id}">${k}</b>
@@ -1376,8 +1421,8 @@ function ztDchBlok(){
     + ZT_DOBCH.map(d=>{
       const sht = d.s.reduce((a,x)=>a+x.k,0), v = _zt.dch[d.t], vSht = v ? v.reduce((a,x)=>a+(x.ud?0:x.k),0) : 0;
       const cveta = [...new Set(d.s.map(x=>x.c))].map(c=>`<div style="font-size:13px">${c}: ${d.s.filter(x=>x.c===c).map(x=>x.z==='-'?x.k+' шт':x.z+' '+x.k).join(', ')}</div>`).join('');
-      return `<div class="zt-str zt-dobm" data-poisk="${(d.m+' '+d.lot+' '+d.s.map(x=>x.c+' '+x.z).join(' ')).toLowerCase()}" style="display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--border,#e5e7eb)">
-        <div><div><b>${d.m}</b></div><div style="font-size:12.5px;color:var(--muted,#667085)">Лот ${d.lot} · ${sht} шт на ${ztTg(sht*d.cena)} ₸</div>${cveta}</div>
+      return `<div class="zt-str zt-dobm" data-poisk="${(d.m+' '+d.lot+' '+d.art+' '+d.s.map(x=>x.c+' '+x.z).join(' ')).toLowerCase()}" style="display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--border,#e5e7eb)">
+        <div><div><b>${d.m}</b></div><div style="font-size:12.5px;color:var(--muted,#667085)">Лот ${d.lot} · арт. ${d.art} · ${sht} шт на ${ztTg(sht*d.cena)} ₸</div>${cveta}${ztKnopki(d.s.map(x=>[[d.m, x.c, x.z, d.art], [x.shk]]), d.site)}</div>
         <div style="display:flex;gap:8px;align-items:center">${v ? `<span class="tag">в заявке ${vSht} шт</span><button class="btn" onclick="ztDch('${d.t}',0)">убрать</button>`
           : `<button class="btn" id="uch-zt-dch-${d.t}" style="min-height:44px" onclick="ztDch('${d.t}',1)">Добавить</button>`}</div></div>`;
     }).join('');
@@ -1387,8 +1432,10 @@ function ztDchHtml(){
   const d = ZT_DOBCH.filter(x=>_zt.dch[x.t]);
   if(!d.length) return '';
   return `<div class="ct" style="margin-top:12px">Из добавочной части</div>` + d.map(m=>_zt.dch[m.t].map((x,i)=>{ const s = m.s[i];
-    return `<div class="zt-str" data-poisk="${(m.m+' '+s.c+' '+s.z).toLowerCase()}" style="padding:8px 0;border-top:1px solid var(--border,#e5e7eb)${x.ud?';opacity:.55':''}">
+    return `<div class="zt-str" data-poisk="${(m.m+' '+s.c+' '+s.z+' '+m.art).toLowerCase()}" style="padding:8px 0;border-top:1px solid var(--border,#e5e7eb)${x.ud?';opacity:.55':''}">
       <div><b>${m.m}</b> · ${s.c} · ${s.z}</div>
+      <div style="font-size:12.5px;color:var(--muted,#667085)">Лот ${m.lot} · арт. ${m.art} · ${ztTg(m.cena)} ₸</div>
+      ${ztKnopki([[[m.m, s.c, s.z, m.art], [s.shk]]], m.site)}
       <div style="font-size:12.5px;color:var(--muted,#667085)">Почему столько: Из добавочной части: по модели магазину нужно меньше 8 шт.</div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px">${x.ud
         ? `<span style="font-size:12.5px">удалено</span><button class="btn" onclick="ztDchStr('${m.t}',${i},'vernut')">вернуть</button>`
