@@ -1296,7 +1296,7 @@ window.ztShtrihkod = function(i){
   fon.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:1000';
   fon.innerHTML = `<div role="dialog" aria-modal="true" style="background:var(--card,#fff);color:inherit;border-radius:12px;padding:16px;width:min(100%,440px);max-height:calc(100vh - 32px);overflow:auto">
     <h2 style="margin-top:0">${spisok.length>1?'Штрихкоды':'Штрихкод'}</h2>`
-    + spisok.map(p=>`<div style="margin-top:10px"><div style="font-size:13px"><b>${p[0][0]}</b> · ${p[0][1]}${p[0][2]==='-'?'':' · '+p[0][2]}</div><div style="font-size:13px">арт. ${p[0][3]}</div>` + p[1].map(k=>`<div style="background:#fff;color:#000;border-radius:4px;padding:10px 8px 8px;margin-top:6px;text-align:center">${ztEan13(k)}<div style="font:600 18px/1.3 monospace;letter-spacing:.06em;color:#000">${k}</div></div>`).join('') + '</div>').join('')
+    + spisok.map(p=>`<div style="margin-top:10px"><div style="font-size:13px"><b>${p[0][0]}</b> · <span>${p[0][1]}</span>${p[0][2]==='-'?'':' · <span>'+p[0][2]+'</span>'}</div><div style="font-size:13px">арт. ${p[0][3]}</div>` + p[1].map(k=>`<div style="background:#fff;color:#000;border-radius:4px;padding:10px 8px 8px;margin-top:6px;text-align:center">${ztEan13(k)}<div style="font:600 18px/1.3 monospace;letter-spacing:.06em;color:#000">${k}</div></div>`).join('') + '</div>').join('')
     + `<p style="font-size:13px;color:var(--muted,#667085)">Поднесите экран к сканеру кассы: касса покажет вещь и остаток. Не читает с экрана - наберите цифры.</p>
     <div class="rnote" style="font-size:12.5px">В тренажёре штрихкод выдуманный: касса его не найдёт.</div>
     <button class="btn bp" id="uch-zt-shk-zakryt" style="min-height:44px;margin-top:8px">Закрыть</button></div>`;
@@ -1601,7 +1601,7 @@ function nvKartochka(){
 
 // склад: заявки всех магазинов
 let _zs = null;
-function ztSklad(){
+function ztSklad(){ _ztShk.length = 0;
   if(!_zs) _zs = [{mag:'Алматы', poz:4, sht:7, kto:'Уркинбаева Аиша', kom:'нужен размер 30', st:'отправлена'},
                   {mag:'Астана, Манаса', poz:3, sht:5, kto:'Жумагул Молдыр', kom:'', st:'отправлена'}];
   const admin = CU.role==='admin';
@@ -1620,13 +1620,14 @@ function ztSklad(){
     + `</div>`);
 }
 window.ztS = function(i, st){ _zs[i].st = st; if(st==='закрыта') tr.sobytie('act:zayavka_sklad'); ztSklad(); };
+// С 8.12.2026 в строке модели - «Штрихкоды» (все размеры модели в листе) и «На сайте korea.kz», как в боевой (zayavki-sklad, knopkiVeshchi).
 // Сборочный лист по моделям (с 1.12.2026, Андрей «Да, делай»): открытых заявок две и больше - галки (по умолчанию все) и «Собрать лист».
 // Строка - модель, цвет, размер: «Всего» и колонка на каждую заявку. Лист только читает заявки: взять, закрыть, отклонить - по одной.
 // n - штук по заявкам _zs[0] (Алматы) и _zs[1] (Астана, Манаса); суммы сходятся с их sht (7 и 5).
 const ZS_LIST = [
-  {lot:'2601', m:'Толстовка оверсайз', c:'чёрный', r:[{z:'M', n:[2,1]}, {z:'L', n:[0,1]}]},
-  {lot:'2604', m:'Джинсы прямые', c:'синий', r:[{z:'30', n:[1,0]}, {z:'32', n:[1,2]}]},
-  {lot:'2611', m:'Футболка базовая', c:'белый', r:[{z:'L', n:[3,1]}]},
+  {lot:'2601', m:'Толстовка оверсайз', c:'чёрный', art:'HDO-1182', site:1, r:[{z:'M', n:[2,1], shk:'2900000004016'}, {z:'L', n:[0,1], shk:'2900000004023'}]},
+  {lot:'2604', m:'Джинсы прямые', c:'синий', art:'JNS-0430', site:1, r:[{z:'30', n:[1,0], shk:'2900000004030'}, {z:'32', n:[1,2], shk:'2900000004047'}]},
+  {lot:'2611', m:'Футболка базовая', c:'белый', art:'TSB-2210', r:[{z:'L', n:[3,1], shk:'2900000004054'}]},
 ];
 let _zsL = {vyb:null, list:false};
 function ztListHtml(){
@@ -1649,7 +1650,7 @@ function ztListHtml(){
     <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13.5px">
     <thead><tr><th style="text-align:left;padding:6px">Размер</th><th style="padding:6px">Всего</th>${kol.map(i=>`<th style="padding:6px">${_zs[i].mag}</th>`).join('')}</tr></thead><tbody>`
     + mod.map(m=>{ const vs = m.r.reduce((a,x)=>a+kol.reduce((b,i)=>b+x.n[i],0),0);
-      return `<tr><td colspan="${2+kol.length}" style="padding:8px 6px 4px;border-top:1px solid var(--border,#e5e7eb)"><b>${m.m}</b> · <span>${m.c}</span> · <span>лот ${m.lot}</span> · <span>всего ${vs} шт</span></td></tr>`
+      return `<tr><td colspan="${2+kol.length}" style="padding:8px 6px 4px;border-top:1px solid var(--border,#e5e7eb)"><b>${m.m}</b> · <span>${m.c}</span> · <span>лот ${m.lot}</span> · <span>всего ${vs} шт</span>${ztKnopki(m.r.map(x=>[[m.m, m.c, x.z, m.art], [x.shk]]), m.site)}</td></tr>`
         + m.r.map(x=>`<tr><td style="padding:4px 6px">${x.z}</td><td style="padding:4px 6px;text-align:center"><b>${kol.reduce((b,i)=>b+x.n[i],0)}</b></td>${kol.map(i=>`<td style="padding:4px 6px;text-align:center">${x.n[i]||''}</td>`).join('')}</tr>`).join(''); }).join('')
     + `</tbody></table></div>
     <button class="btn" style="margin-top:8px" onclick="alert('В боевой программе скачается тот же лист файлом: лот, модель, цвет, размер, артикул, всего и колонка на каждую заявку.')">Скачать в Excel</button>`;
