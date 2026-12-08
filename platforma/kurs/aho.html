@@ -1,0 +1,1327 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<script src="../kurs-start.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex, nofollow">
+<title>Руководитель АХО</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=PT+Serif:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+  :root {
+    --paper: #EFF2F0;
+    --panel: #FFFFFF;
+    --panel-2: #F7F9F8;
+    --ink: #15201B;
+    --muted: #5C6A64;
+    --line: #D2DAD5;
+    --line-soft: #E4EAE7;
+    --stamp: #22307E;
+    --stamp-soft: #E8EBF7;
+    --ok: #2C6640;
+    --ok-soft: #E4F0E7;
+    --bad: #9E2B25;
+    --bad-soft: #F7E7E5;
+    --warn: #8C5A0C;
+    --warn-soft: #F6EEDF;
+    --shadow: 0 1px 2px rgba(21, 32, 27, .06), 0 8px 24px -18px rgba(21, 32, 27, .5);
+    --serif: "PT Serif", Georgia, "Times New Roman", serif;
+    --sans: "Golos Text", "Segoe UI", system-ui, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", monospace;
+  }
+  :root:not([data-theme="light"]) {
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #10161A;
+      --panel: #171F24;
+      --panel-2: #1C252B;
+      --ink: #E7EEEA;
+      --muted: #99A8A2;
+      --line: #2B363D;
+      --line-soft: #222C32;
+      --stamp: #9DAEF5;
+      --stamp-soft: #1B2440;
+      --ok: #7FC08F;
+      --ok-soft: #172C1D;
+      --bad: #E8938C;
+      --bad-soft: #331917;
+      --warn: #D9A952;
+      --warn-soft: #2C2214;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 30px -20px rgba(0, 0, 0, .9);
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #10161A;
+    --panel: #171F24;
+    --panel-2: #1C252B;
+    --ink: #E7EEEA;
+    --muted: #99A8A2;
+    --line: #2B363D;
+    --line-soft: #222C32;
+    --stamp: #9DAEF5;
+    --stamp-soft: #1B2440;
+    --ok: #7FC08F;
+    --ok-soft: #172C1D;
+    --bad: #E8938C;
+    --bad-soft: #331917;
+    --warn: #D9A952;
+    --warn-soft: #2C2214;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 30px -20px rgba(0, 0, 0, .9);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 28px 20px 80px; }
+
+  /* ─── шапка ─── */
+  .masthead { display: flex; flex-direction: column; gap: 6px; margin-bottom: 22px; }
+  .eyebrow {
+    font-size: 11px; letter-spacing: .13em; text-transform: uppercase;
+    color: var(--muted); font-weight: 600;
+  }
+  h1 {
+    font-family: var(--serif); font-weight: 700; font-size: clamp(28px, 5vw, 40px);
+    line-height: 1.12; margin: 0; text-wrap: balance;
+  }
+  .lede { color: var(--muted); max-width: 60ch; margin: 2px 0 0; }
+
+  /* ─── рельс стадий: повторяет полосу стадий в карточке Битрикса ─── */
+  .rail { display: flex; gap: 3px; margin: 20px 0 26px; overflow-x: auto; padding-bottom: 4px; }
+  .rail button {
+    flex: 1 1 0; min-width: 84px; border: 0; cursor: default;
+    background: var(--line-soft); color: var(--muted);
+    font: 600 11px/1.25 var(--sans); letter-spacing: .02em;
+    padding: 9px 8px; text-align: left;
+    clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 0 100%);
+  }
+  .rail button:first-child { border-radius: 4px 0 0 4px; }
+  .rail button.done { background: var(--stamp-soft); color: var(--stamp); }
+  .rail button.now { background: var(--stamp); color: #fff; }
+  .rail button.can { cursor: pointer; }
+  .rail button.can:hover { filter: brightness(.97); }
+  .rail button:focus-visible { outline: 2px solid var(--stamp); outline-offset: 2px; }
+
+  /* ─── шаг ─── */
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+    box-shadow: var(--shadow); padding: 26px 28px 24px;
+  }
+  .card h2 {
+    font-family: var(--serif); font-size: 25px; line-height: 1.2; margin: 4px 0 14px;
+    text-wrap: balance;
+  }
+  .card h3 {
+    font-size: 12px; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--muted); margin: 22px 0 8px; font-weight: 600;
+  }
+  .card p { margin: 0 0 12px; max-width: 64ch; }
+  .card ul { margin: 0 0 12px; padding-left: 20px; }
+  .card li { margin-bottom: 6px; max-width: 62ch; }
+  .card strong { font-weight: 600; }
+  code {
+    font-family: var(--mono); font-size: .88em; background: var(--panel-2);
+    border: 1px solid var(--line-soft); border-radius: 4px; padding: 1px 5px;
+  }
+
+  .robot, .pitfall {
+    border-left: 3px solid var(--stamp); background: var(--panel-2);
+    padding: 12px 16px; margin: 14px 0; border-radius: 0 6px 6px 0;
+  }
+  .robot p, .pitfall p { margin: 0; max-width: 60ch; }
+  .robot .tag, .pitfall .tag {
+    display: block; font-size: 11px; letter-spacing: .1em; text-transform: uppercase;
+    font-weight: 600; color: var(--stamp); margin-bottom: 4px;
+  }
+  .pitfall { border-left-color: var(--warn); }
+  .pitfall .tag { color: var(--warn); }
+
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+  .scroller { overflow-x: auto; margin: 6px 0 14px; }
+  th, td { text-align: left; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+  th { font-size: 11px; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+
+  /* ─── проверка внутри шага ─── */
+  .check { margin-top: 24px; border-top: 1px dashed var(--line); padding-top: 18px; }
+  .check .q { font-weight: 600; margin: 0 0 10px; max-width: 62ch; }
+  .opts { display: flex; flex-direction: column; gap: 7px; }
+  .opt {
+    display: flex; gap: 10px; align-items: flex-start; width: 100%; text-align: left;
+    background: var(--panel-2); border: 1px solid var(--line); border-radius: 7px;
+    padding: 10px 13px; font: 400 15px/1.45 var(--sans); color: var(--ink); cursor: pointer;
+  }
+  .opt:hover:not([disabled]) { border-color: var(--stamp); }
+  .opt:focus-visible { outline: 2px solid var(--stamp); outline-offset: 2px; }
+  .opt .mark { font-family: var(--mono); font-size: 12px; color: var(--muted); padding-top: 2px; }
+  .opt.right { background: var(--ok-soft); border-color: var(--ok); }
+  .opt.right .mark { color: var(--ok); }
+  .opt.wrong { background: var(--bad-soft); border-color: var(--bad); }
+  .opt.wrong .mark { color: var(--bad); }
+  .verdict { margin: 12px 0 0; font-size: 14.5px; max-width: 62ch; }
+  .verdict.ok { color: var(--ok); }
+  .verdict.no { color: var(--bad); }
+
+  /* ─── подвал шага ─── */
+  .foot { display: flex; align-items: center; gap: 14px; margin-top: 22px; flex-wrap: wrap; }
+  .btn {
+    font: 600 15px/1 var(--sans); border-radius: 8px; padding: 12px 20px;
+    border: 1px solid var(--stamp); background: var(--stamp); color: #fff; cursor: pointer;
+  }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+  .btn.ghost { background: transparent; color: var(--stamp); }
+  .btn:focus-visible { outline: 2px solid var(--stamp); outline-offset: 2px; }
+  .hint { color: var(--muted); font-size: 13.5px; }
+
+  /* ─── экзамен ─── */
+  .qbox { border: 1px solid var(--line); border-radius: 9px; padding: 18px 20px; margin-bottom: 12px; background: var(--panel-2); }
+  .qnum { font: 600 11px/1 var(--mono); color: var(--muted); letter-spacing: .06em; }
+  .qbox .q { margin: 8px 0 12px; font-weight: 600; }
+  .score {
+    display: flex; gap: 26px; align-items: baseline; flex-wrap: wrap;
+    border-top: 1px solid var(--line); padding-top: 18px; margin-top: 18px;
+  }
+  .score b { font-family: var(--serif); font-size: 34px; font-variant-numeric: tabular-nums; }
+
+  /* ─── сертификат ─── */
+  .cert {
+    border: 1px solid var(--stamp); border-radius: 10px; background: var(--panel);
+    padding: 26px 28px; position: relative; overflow: hidden;
+  }
+  .cert::after {
+    content: ""; position: absolute; right: -34px; bottom: -34px;
+    width: 168px; height: 168px; border: 8px double var(--stamp);
+    border-radius: 50%; opacity: .10; pointer-events: none;
+  }
+  .cert h2 { font-family: var(--serif); margin: 0 0 4px; font-size: 24px; }
+  .cert .who { font-family: var(--serif); font-size: 22px; margin: 14px 0 2px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px 22px; margin: 18px 0 6px; }
+  .grid div span {
+    display: block; font-size: 11px; letter-spacing: .09em; text-transform: uppercase;
+    color: var(--muted); font-weight: 600; margin-bottom: 2px;
+  }
+  .grid div b { font-weight: 600; font-variant-numeric: tabular-nums; }
+  canvas.certimg {
+    display: block; width: 100%; max-width: 560px; height: auto;
+    border-radius: 10px; margin: 18px 0 6px; box-shadow: 0 2px 10px rgba(0,0,0,.14);
+  }
+  .codebox {
+    font-family: var(--mono); font-size: 19px; font-weight: 600; letter-spacing: .04em;
+    color: var(--stamp); background: var(--stamp-soft); border: 1px dashed var(--stamp);
+    border-radius: 8px; padding: 12px 16px; margin: 16px 0 6px; word-break: break-all;
+  }
+  .wa {
+    display: inline-flex; align-items: center; gap: 9px; text-decoration: none;
+    background: #1E8E5A; color: #fff; border: 0; border-radius: 8px;
+    padding: 13px 20px; font: 600 15px/1 var(--sans);
+  }
+  .wa:focus-visible { outline: 2px solid var(--stamp); outline-offset: 2px; }
+
+  input[type="text"] {
+    font: 400 15px/1.3 var(--sans); color: var(--ink); background: var(--panel-2);
+    border: 1px solid var(--line); border-radius: 7px; padding: 11px 13px; width: 100%;
+  }
+  input[type="text"]:focus-visible { outline: 2px solid var(--stamp); outline-offset: 1px; }
+  label.f { display: block; margin-bottom: 14px; max-width: 420px; }
+  label.f span {
+    display: block; font-size: 11px; letter-spacing: .09em; text-transform: uppercase;
+    color: var(--muted); font-weight: 600; margin-bottom: 5px;
+  }
+
+  details.verify { margin-top: 34px; border-top: 1px solid var(--line); padding-top: 18px; }
+  details.verify summary {
+    cursor: pointer; font-size: 13px; color: var(--muted); font-weight: 600;
+    letter-spacing: .04em;
+  }
+  details.verify > div { margin-top: 16px; }
+
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  @media (prefers-reduced-motion: no-preference) {
+    .card, .cert { transition: box-shadow .2s ease; }
+  }
+  @media (max-width: 560px) {
+    .card { padding: 20px 18px; }
+    .rail button { min-width: 64px; font-size: 10px; }
+  }
+  .primer, .keis { margin: 14px 0; padding: 12px 14px; border-radius: 8px; border-left: 3px solid var(--ok); background: var(--ok-soft); }
+  .keis { border-left-color: var(--stamp); background: var(--stamp-soft); }
+  .primer .tag, .keis .tag { display: block; font-size: 11px; letter-spacing: .09em; text-transform: uppercase; font-weight: 600; margin-bottom: 6px; color: var(--ok); }
+  .keis .tag { color: var(--stamp); }
+  .primer p, .keis p { margin: 0 0 6px; max-width: 62ch; }
+  .keis details, details.razbor { margin-top: 6px; }
+  .keis summary, details.razbor summary { cursor: pointer; font-weight: 600; color: var(--stamp); }
+  details.razbor { padding: 10px 14px; border: 1px dashed var(--line); border-radius: 8px; margin: 12px 0; }
+  .hangyl { font-size: 1.08em; }
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead">
+    <div class="eyebrow">FBSM · АХО · ревизор сети</div>
+    <h1>Руководитель АХО</h1>
+    <p class="lede">8 шагов по инструкции руководителя АХО (ред. 1 от 08.12.2026) и его части в регламентах ревизий, списания, выкладки, склада, управляющего, кассы и объяснительных. После шага - вопрос. В конце экзамен: 15 вопросов, зачёт от 12, и сертификат. Документы целиком - по ссылкам в шагах и в курсах «Ревизии товара», «Списание товара», «Зал и склад магазина».</p>
+  </header>
+
+  <nav class="rail" id="rail" aria-label="Ход обучения"></nav>
+  <main id="stage"></main>
+
+  <details class="verify">
+    <summary>Проверка сертификата - для руководителя</summary>
+    <div>
+      <p class="hint" style="max-width:60ch">Введите то, что человек прислал, и сверьте код. Код считается из фамилии, даты и результата - если хоть что-то изменить, он не сойдётся.</p>
+      <label class="f"><span>Ф. И. О. из сертификата</span><input type="text" id="vName" autocomplete="off"></label>
+      <label class="f"><span>Дата (ДД.ММ.ГГГГ)</span><input type="text" id="vDate" inputmode="numeric" autocomplete="off"></label>
+      <label class="f"><span>Результат (например 9/10)</span><input type="text" id="vScore" autocomplete="off"></label>
+      <label class="f"><span>Код</span><input type="text" id="vCode" autocomplete="off" spellcheck="false"></label>
+      <button class="btn ghost" id="vBtn" type="button">Сверить</button>
+      <p class="verdict" id="vOut" role="status"></p>
+    </div>
+  </details>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var VERSION = "ред.1 · 08.12.2026";
+  var VERSION_PREV = [];   // сертификаты прежней редакции продолжают сверяться
+  var CERT_PODPIS = "Руководитель АХО";
+  var KURS_NAZV = "Инструкция руководителя АХО: день, проверка точек, ревизии, списание, хоз. заявки, склад и транспорт, права, документы";
+  var PHONE = "77771865433";
+  var DWELL = 20000;          // столько миллисекунд шаг должен побыть открытым
+  var EXAM_SIZE = 15;
+  var PASS = 12;
+
+  /* ─────────────────── содержание ─────────────────── */
+
+  var STEPS = [
+ {
+  "rail": "Главное",
+  "title": "Руководитель АХО: вы проверяете, а не отвечаете за товар",
+  "html": "<div class=\"robot\"><span class=\"tag\">Главное</span><p>Вы - <strong>ревизор сети</strong>: в любой момент можете назначить пересчёт на складе и в магазине. Материальной ответственности не несёте, товар руками не берёте и не переносите - всё делают склад, экспедитор и магазин. Ваше хозяйство - заявки магазинов и склада, транспорт, порядок в точках.</p></div><h3>Каждый день</h3><div class=\"scroller\"><table><thead><tr><th>Что</th><th>Где</th><th>Срок</th></tr></thead><tbody><tr><td>Отчёт за день: обязательно «Что сделано за день», планы и проблемы - по желанию. Уходит руководству в Telegram</td><td>Программа FBSM, «📝 Отчёт за день»</td><td>В тот же день; забыли - досдать за вчера до 12:00. Не сдан - 1 балл</td></tr><tr><td>Хоз. заявки магазинов, склада и офиса</td><td>«🧰 Заявки на хоз. нужды»</td><td>Обычная - 3 суток, «срочно» - 1 сутки</td></tr><tr><td>Задачи по ревизиям и списанию</td><td>Битрикс24</td><td>Срок в задаче. Просрочено - 1 балл</td></tr><tr><td>Сообщения магазинов: кража покупателем, сырость, протечка, поломка</td><td>Звонок, чат, хоз. заявка «❗ Срочно»</td><td>Сразу</td></tr></tbody></table></div><p>Управляющий магазином решает с вами хозяйство, ремонт, ревизии, проверку порядка и инкассацию (регламент управляющего). Полный текст вашей инструкции - <a href=\"../instrukcii/aho.html\" target=\"_blank\" rel=\"noopener\">«Руководитель АХО»</a>.</p><div class=\"pitfall\"><span class=\"tag\">Так делать нельзя</span><p>Самому пересчитывать и переносить товар на складе или в магазине. Вы проверяете и назначаете пересчёт, а считают и переносят те, кто за товар отвечает.</p></div>",
+  "check": {
+   "q": "Отвечает ли руководитель АХО материально за товар на складе?",
+   "opts": [
+    "Да, как заведующий складом",
+    "Нет: он ревизор, проверяет и назначает пересчёт",
+    "Только за транспорт",
+    "Только в Астане"
+   ],
+   "right": 1,
+   "why": "Руководитель АХО - ревизор сети. Материальной ответственности он не несёт и товар руками не берёт."
+  }
+ },
+ {
+  "rail": "Проверка точек",
+  "title": "Проверка точки: раз в неделю, без предупреждения",
+  "html": "<ul><li><strong>Каждая точка - раз в неделю, без предупреждения.</strong> Алматы и Караганда - выезд или видеозвонок.</li><li>Программа FBSM → <strong>«🔎 Проверка точки»</strong> → магазин. По каждому пункту «Порядка» - «✅ В порядке» или «❌ Нарушение»: что не так и фото. Затем «📤 Записать проверку».</li><li>Одна проверка на точку в день, результат уходит в чат отчётов. <strong>Отменить записанную проверку нельзя.</strong></li><li>За пункт с нарушением, о котором смена не сообщила утром при приёмке, - 1 штрафной балл каждому на смене; до 11:00 - прошлой смене.</li></ul><h3>Как выглядит «в порядке»</h3><p>Зал - <a href=\"../instrukcii/vykladka.html\" target=\"_blank\" rel=\"noopener\">«Регламент выкладки товара в зале»</a>, склад магазина - раздел 8 <a href=\"../instrukcii/sklad-tovar.html\" target=\"_blank\" rel=\"noopener\">«Регламента расположения товара на складе»</a>. Пункты - из памятки <a href=\"../instrukcii/poryadok.html\" target=\"_blank\" rel=\"noopener\">«Порядок в магазине»</a>. Пунктов сейчас 12, с 11 января 2027 года - 13: уточнены «Развеска», «Витрина и манекены», «Склад» и добавлен «Вход и проходы свободны, таблички верные».</p><p><strong>Центральный склад:</strong> вы проверяете порядок и в любой момент можете назначить пересчёт. Сырость, плесень, протечка на любом складе - сообщают вам.</p><div class=\"okno\"><p><strong>Посмотрите сами.</strong> Так выглядит «Проверка точки»: выберите магазин и пройдите пункты. Это тренажёр на выдуманных данных: нажимайте что угодно, в настоящую программу ничего не уйдёт. <a href=\"../../index.html?pokaz=pgProverka&rol=aho\" target=\"_blank\" rel=\"noopener\">Открыть на весь экран</a></p><iframe src=\"../../index.html?pokaz=pgProverka&rol=aho\" title=\"Тренажёр программы FBSM\" loading=\"lazy\" style=\"width:100%;height:600px;border:1px solid #E2E4EA;border-radius:12px\"></iframe></div><div class=\"robot\"><span class=\"tag\">Случай</span><p>В понедельник в 12:00 вы нашли в Республике мятые вещи на рейле. Утром смена при приёмке об этом не сообщила.</p><p><strong>Как правильно:</strong> Отмечаете пункт «❌ Нарушение»: что не так и фото, затем «📤 Записать проверку». Смене - по 1 баллу каждому: беспорядок не был отмечен при приёмке.</p></div>",
+  "check": {
+   "q": "Сколько проверок одной точки можно записать за день?",
+   "opts": [
+    "Одну",
+    "Сколько угодно",
+    "Две: утром и вечером",
+    "Ни одной, если магазин закрыт на приёмку"
+   ],
+   "right": 0,
+   "why": "Одна проверка на точку в день. Записанную проверку отменить нельзя."
+  }
+ },
+ {
+  "rail": "Ревизии",
+  "title": "Ревизии: вы главный ревизор",
+  "html": "<ul><li>Задачи ставит Битрикс24 сам (проект «Ревизии»): <strong>полная ревизия - за 30 дней до даты счёта</strong>; внеплановая - когда выборочная подтвердила недостачу больше 20 000 ₸, срок 3 дня.</li><li><strong>Дату полной ревизии объявите за 7 дней.</strong> К этому дню точка или склад убраны, товар разложен, документы в 1С проведены.</li><li>Комиссия: вы, управляющий (в Астане - старший продавец-кассир) и продавцы смены; на складе - вы и бригада склада. В Алматы и Караганде управляющий присутствует обязательно.</li></ul><div class=\"scroller\"><table><thead><tr><th>Ревизия</th><th>Когда</th><th>Кто</th></tr></thead><tbody><tr><td>Полная, магазины</td><td>Октябрь и март</td><td>Вы и комиссия</td></tr><tr><td>Полная, склад</td><td>Ноябрь и апрель</td><td>Вы и бригада склада</td></tr><tr><td>Выборочная</td><td>Магазин раз в 2 недели, склад раз в месяц</td><td>Сами точки и склад, вы не участвуете</td></tr><tr><td>Внеплановая</td><td>При смене управляющего или заведующего складом - назначает директор; после подтверждённой недостачи больше 20 000 ₸ - 3 дня</td><td>Вы</td></tr></tbody></table></div><h3>После полной ревизии</h3><ol><li>В течение 1 дня - сличительная ведомость в 1С и объяснительные материально ответственных.</li><li>В течение 3 рабочих дней вы с бухгалтером разбираете причину: учётная ошибка, пересорт, кража, брак.</li><li>Закрывая задачу, прикрепите файлы (ведомость, объяснительные) и напишите итог одной строкой.</li></ol><p>Объяснительные по ревизии сдаются прежним порядком, не через запрос в программе (<a href=\"../instrukcii/obyasnitelnaya.html\" target=\"_blank\" rel=\"noopener\">«Объяснительная сотрудника»</a>). Подробно - <a href=\"../instrukcii/revizii.html\" target=\"_blank\" rel=\"noopener\">«Регламент ревизий»</a> и памятка <a href=\"../instrukcii/otvetstvennost.html\" target=\"_blank\" rel=\"noopener\">«Ответственность за товар»</a>, курс «Ревизии товара».</p>",
+  "check": {
+   "q": "За сколько дней вы объявляете дату полной ревизии?",
+   "opts": [
+    "За 1 день",
+    "За 3 дня",
+    "Не объявляете: ревизия без предупреждения",
+    "За 7 дней"
+   ],
+   "right": 3,
+   "why": "Дату полной ревизии ревизор объявляет за 7 дней: к этому дню точка убрана и документы в 1С проведены."
+  }
+ },
+ {
+  "rail": "Списание",
+  "title": "Списание: вы председатель комиссии",
+  "html": "<p>Комиссия по списанию: <strong>вы - председатель</strong>, бухгалтер и управляющий точки (на складе - заведующий складом).</p><ol><li>Заявка на брак, порчу, кражу и прочее приходит вам <strong>задачей на 3 рабочих дня</strong>.</li><li>Проверьте товар (в Алматы и Караганде - по фото или видеозвонку) и подтвердите, что вид указан верно и продать или вернуть поставщику нельзя.</li><li>Согласны - закройте задачу. Нет - впишите «Причину отказа» и закройте.</li><li>Подпишите акт вместе с бухгалтером.</li></ol><ul><li>Маркетинг и нужды компании идут <strong>без вас</strong>: сразу директору.</li><li><strong>Кража покупателем:</strong> если магазин в тот же день сообщил вам и подал заявление в полицию, недостача на компании, а не на бригаде.</li></ul><p>Подробно - <a href=\"../instrukcii/spisanie.html\" target=\"_blank\" rel=\"noopener\">«Регламент списания товара»</a>, курс «Списание товара».</p><div class=\"robot\"><span class=\"tag\">Случай</span><p>Магазин прислал заявку на списание худи как брак. По фото видно, что пятно отстирывается.</p><p><strong>Как правильно:</strong> Продать вещь ещё можно, значит, это не брак. Впишите «Причину отказа» и закройте задачу: магазин отстирает худи и вернёт в зал.</p></div>",
+  "check": {
+   "q": "Сколько у вас времени на заявку на списание брака?",
+   "opts": [
+    "1 день",
+    "7 дней",
+    "3 рабочих дня",
+    "Без срока"
+   ],
+   "right": 2,
+   "why": "Заявка на брак, порчу, кражу и прочее приходит ревизору задачей на 3 рабочих дня."
+  }
+ },
+ {
+  "rail": "Хоз. заявки",
+  "title": "Хоз. заявки магазинов, склада и офиса",
+  "html": "<p>Магазины, склад и офис отправляют заявки в программе, они приходят <strong>только вам</strong>: «🧰 Заявки на хоз. нужды», по магазинам, «срочно» и «просрочено» отмечены. Сверху - сколько позиций в работе и сколько просрочено.</p><h3>По каждой позиции</h3><ul><li><strong>Сделано.</strong></li><li><strong>Не будет</strong> - причина обязательна, магазин её увидит.</li><li><strong>Ответить</strong> - позиция остаётся в работе, например «купил 2 из 3, остальное в пятницу».</li><li>Всё закрыто - <strong>«✓ Всё по магазину сделано»</strong>.</li></ul><p>Срок - 3 суток, срочной - 1 сутки. Покупки - по правилам владельца: чего не хватает из оборудования, покупается только по его решению. Закуп по заявкам выполняет АХО (<a href=\"../instrukcii/upravlyayushchiy.html\" target=\"_blank\" rel=\"noopener\">регламент управляющего</a>).</p><div class=\"okno\"><p><strong>Посмотрите сами.</strong> Так выглядят «Заявки на хоз. нужды»: отметьте позицию и ответьте магазину. Это тренажёр на выдуманных данных: нажимайте что угодно, в настоящую программу ничего не уйдёт. <a href=\"../../index.html?pokaz=pgHozZayavki&rol=aho\" target=\"_blank\" rel=\"noopener\">Открыть на весь экран</a></p><iframe src=\"../../index.html?pokaz=pgHozZayavki&rol=aho\" title=\"Тренажёр программы FBSM\" loading=\"lazy\" style=\"width:100%;height:600px;border:1px solid #E2E4EA;border-radius:12px\"></iframe></div>",
+  "check": {
+   "q": "Магазин просил три лампы, вы купили две. Как ответить в заявке?",
+   "opts": [
+    "Отметить «сделано»",
+    "Ответить «купил 2 из 3, остальное в пятницу» - позиция остаётся в работе",
+    "Отметить «не будет»",
+    "Ничего, магазин сам увидит"
+   ],
+   "right": 1,
+   "why": "Ответ оставляет позицию в работе и виден магазину. «Сделано» - когда сделано всё."
+  }
+ },
+ {
+  "rail": "Склад и транспорт",
+  "title": "Склад, транспорт и инкассация",
+  "html": "<ul><li>Приёмку и отправку ведёт заведующий складом, вы контролируете: <strong>каждая передача товара - пересчёт и подпись</strong> (склад → экспедитор → магазин).</li><li>Расхождение, заявленное магазином, разбираете вы: чья ошибка - склада, экспедитора или магазина.</li><li><strong>Экспедитор:</strong> график развоза по точкам и поручения; автомобиль компании - техсостояние, ТО, учёт топлива и пробега.</li><li><strong>Инкассация</strong> выручки магазинов - ваша зона. В кассе инкассацию забирают до пересчёта, а её документ фотографируют в сверке: без фото сверку не отправить (<a href=\"../instrukcii/kassa.html\" target=\"_blank\" rel=\"noopener\">«Инструкция по кассе»</a>).</li></ul><h3>Склад: что вы проверяете</h3><ul><li>Вы проверяете порядок и в любой момент можете назначить пересчёт. Товар руками не берёте и не переносите.</li><li>На полу ничего: товар на поддонах или полках. Сухо, от батареи не меньше 1 м. Сырость, плесень, протечка - сразу вам.</li><li>Чего не хватает из оборудования - хоз. заявка, покупки только по решению владельца.</li></ul><p>Подробно - <a href=\"../instrukcii/sklad-tovar.html\" target=\"_blank\" rel=\"noopener\">«Регламент расположения товара на складе»</a> (раздел 8 - склад магазина) и курс «Зал и склад магазина».</p>",
+  "check": {
+   "q": "Магазин заявил, что в поставке не хватает двух вещей. Кто разбирает расхождение?",
+   "opts": [
+    "Руководитель АХО: чья ошибка - склада, экспедитора или магазина",
+    "Сам магазин",
+    "Бухгалтер",
+    "Никто, недостачу спишут"
+   ],
+   "right": 0,
+   "why": "Каждая передача товара - пересчёт и подпись, а расхождение, заявленное магазином, разбирает руководитель АХО."
+  }
+ },
+ {
+  "rail": "Права",
+  "title": "Права в программе",
+  "html": "<ul><li><strong>График:</strong> строите и меняете график склада, в том числе сегодняшний и прошедшие дни; ставите факт выхода; подписываете табель.</li><li><strong>Вычеты из ЗП:</strong> вносите сотрудникам складов - «🧾 Вычеты из ЗП» → «Внести вычет», основание обязательно. Удаляет вычет только главный администратор.</li><li><strong>Не можете:</strong> снимать штрафные баллы и решать оспаривания - это делает руководство.</li></ul><div class=\"okno\"><p><strong>Посмотрите сами.</strong> Так выглядят «Вычеты из ЗП»: внесите вычет с основанием. Это тренажёр на выдуманных данных: нажимайте что угодно, в настоящую программу ничего не уйдёт. <a href=\"../../index.html?pokaz=pgVychety&rol=aho\" target=\"_blank\" rel=\"noopener\">Открыть на весь экран</a></p><iframe src=\"../../index.html?pokaz=pgVychety&rol=aho\" title=\"Тренажёр программы FBSM\" loading=\"lazy\" style=\"width:100%;height:600px;border:1px solid #E2E4EA;border-radius:12px\"></iframe></div><p>Программу целиком вы проходите в тренажёре «Программа учёта продаж: руководитель АХО».</p>",
+  "check": {
+   "q": "Вы внесли вычет сотруднику склада по ошибке. Кто его удалит?",
+   "opts": [
+    "Вы сами",
+    "Бухгалтер",
+    "Заведующий складом",
+    "Только главный администратор"
+   ],
+   "right": 3,
+   "why": "Вычет удаляет только главный администратор."
+  }
+ },
+ {
+  "rail": "Документы",
+  "title": "Что изучить: документы с вашим участием",
+  "html": "<div class=\"scroller\"><table><thead><tr><th>Документ</th><th>Ваша часть</th><th>Курс</th></tr></thead><tbody><tr><td><a href=\"../instrukcii/revizii.html\" target=\"_blank\" rel=\"noopener\">«Регламент ревизий»</a> ред. 5 и <a href=\"../instrukcii/otvetstvennost.html\" target=\"_blank\" rel=\"noopener\">«Ответственность за товар»</a></td><td>Весь: вы ревизор</td><td>«Ревизии товара»</td></tr><tr><td><a href=\"../instrukcii/spisanie.html\" target=\"_blank\" rel=\"noopener\">«Регламент списания товара»</a> ред. 2</td><td>Весь: вы председатель комиссии</td><td>«Списание товара»</td></tr><tr><td><a href=\"../instrukcii/poryadok.html\" target=\"_blank\" rel=\"noopener\">«Порядок в магазине»</a> ред. 8, <a href=\"../instrukcii/vykladka.html\" target=\"_blank\" rel=\"noopener\">«Регламент выкладки товара в зале»</a> ред. 4</td><td>Что проверять на «Проверке точки»</td><td>«Зал и склад магазина»</td></tr><tr><td><a href=\"../instrukcii/sklad-tovar.html\" target=\"_blank\" rel=\"noopener\">«Регламент расположения товара на складе»</a> ред. 2</td><td>Весь склад; раздел 8 - склад магазина</td><td>«Зал и склад магазина»</td></tr><tr><td><a href=\"../instrukcii/upravlyayushchiy.html\" target=\"_blank\" rel=\"noopener\">«Регламент работы управляющего магазином»</a> ред. 21</td><td>Хоз. заявки, ЧП, что управляющий решает с вами</td><td>Этот курс</td></tr><tr><td><a href=\"../instrukcii/kassa.html\" target=\"_blank\" rel=\"noopener\">«Инструкция по кассе»</a> ред. 4</td><td>Инкассация и её документ</td><td>Этот курс</td></tr><tr><td><a href=\"../instrukcii/obyasnitelnaya.html\" target=\"_blank\" rel=\"noopener\">«Объяснительная сотрудника»</a> ред. 3</td><td>Ревизия и списание: объяснительные по прежнему порядку</td><td>Этот курс</td></tr></tbody></table></div><p>Документы целиком - в разделе «Инструкции» обучения, по ссылкам в таблице.</p>",
+  "check": {
+   "q": "По какому документу вы проверяете, как должен выглядеть зал магазина?",
+   "opts": [
+    "По регламенту ручных скидок",
+    "По регламенту управляющего",
+    "По «Регламенту выкладки товара в зале» и памятке «Порядок в магазине»",
+    "По инструкции по кассе"
+   ],
+   "right": 2,
+   "why": "Зал - регламент выкладки, пункты проверки - памятка «Порядок в магазине»."
+  }
+ }
+];
+
+  var BANK = [
+ {
+  "s": 0,
+  "q": "Чем руководитель АХО занимается на складе?",
+  "o": [
+   "Принимает и раскладывает товар",
+   "Проверяет порядок и может назначить пересчёт",
+   "Отвечает материально за остатки",
+   "Ведёт продажи"
+  ],
+  "r": 1
+ },
+ {
+  "s": 0,
+  "q": "До какого времени можно досдать отчёт за вчера?",
+  "o": [
+   "До 9:00",
+   "До 12:00",
+   "До конца недели",
+   "Нельзя"
+  ],
+  "r": 1
+ },
+ {
+  "s": 0,
+  "q": "Что будет, если отчёт за день не сдан?",
+  "o": [
+   "Ничего",
+   "1 штрафной балл",
+   "Вычет из зарплаты",
+   "Увольнение"
+  ],
+  "r": 1
+ },
+ {
+  "s": 0,
+  "q": "Магазин сообщил о протечке. Когда реагировать?",
+  "o": [
+   "Сразу",
+   "В течение 3 суток",
+   "На следующей проверке",
+   "В конце месяца"
+  ],
+  "r": 0
+ },
+ {
+  "s": 1,
+  "q": "Как часто вы проверяете каждую точку?",
+  "o": [
+   "Раз в день",
+   "Раз в неделю, без предупреждения",
+   "Раз в месяц, с предупреждением",
+   "Только по жалобе"
+  ],
+  "r": 1
+ },
+ {
+  "s": 1,
+  "q": "Как проверить магазин в Алматы или Караганде?",
+  "o": [
+   "Никак",
+   "Выезд или видеозвонок",
+   "Только по отчёту магазина",
+   "Попросить управляющего проверить себя"
+  ],
+  "r": 1
+ },
+ {
+  "s": 1,
+  "q": "Вы записали проверку с ошибкой. Можно её отменить?",
+  "o": [
+   "Да, кнопкой «Отменить»",
+   "Нет, записанную проверку отменить нельзя",
+   "Да, в течение часа",
+   "Только бухгалтер"
+  ],
+  "r": 1
+ },
+ {
+  "s": 1,
+  "q": "Сколько пунктов «Порядка» будет с 11 января 2027 года?",
+  "o": [
+   "10",
+   "12",
+   "13",
+   "15"
+  ],
+  "r": 2
+ },
+ {
+  "s": 2,
+  "q": "Когда полная ревизия в магазинах?",
+  "o": [
+   "Январь и июль",
+   "Октябрь и март",
+   "Каждый месяц",
+   "Ноябрь и апрель"
+  ],
+  "r": 1
+ },
+ {
+  "s": 2,
+  "q": "Когда полная ревизия на складе?",
+  "o": [
+   "Октябрь и март",
+   "Ноябрь и апрель",
+   "Раз в квартал",
+   "Раз в год в декабре"
+  ],
+  "r": 1
+ },
+ {
+  "s": 2,
+  "q": "Участвуете ли вы в выборочных ревизиях?",
+  "o": [
+   "Да, во всех",
+   "Нет, их делают сами точки и склад",
+   "Только на складе",
+   "Только в Алматы"
+  ],
+  "r": 1
+ },
+ {
+  "s": 2,
+  "q": "Когда ставится внеплановая ревизия?",
+  "o": [
+   "Каждую пятницу",
+   "Выборочная подтвердила недостачу больше 20 000 ₸; срок 3 дня",
+   "По желанию продавцов",
+   "Никогда"
+  ],
+  "r": 1
+ },
+ {
+  "s": 2,
+  "q": "Сколько времени у вас с бухгалтером на разбор причины недостачи после полной ревизии?",
+  "o": [
+   "1 день",
+   "3 рабочих дня",
+   "2 недели",
+   "До следующей ревизии"
+  ],
+  "r": 1
+ },
+ {
+  "s": 2,
+  "q": "Что приложить, закрывая задачу полной ревизии?",
+  "o": [
+   "Ничего",
+   "Ведомость и объяснительные, итог одной строкой",
+   "Только фото склада",
+   "Чеки продаж"
+  ],
+  "r": 1
+ },
+ {
+  "s": 3,
+  "q": "Кто входит в комиссию по списанию?",
+  "o": [
+   "Только вы",
+   "Вы - председатель, бухгалтер и управляющий точки (на складе - заведующий складом)",
+   "Продавцы смены",
+   "Директор и SMM"
+  ],
+  "r": 1
+ },
+ {
+  "s": 3,
+  "q": "Нужна ли ваша проверка для списания на маркетинг и нужды компании?",
+  "o": [
+   "Да, всегда",
+   "Нет, такие заявки идут без вас",
+   "Только для дорогих вещей",
+   "Только в Караганде"
+  ],
+  "r": 1
+ },
+ {
+  "s": 3,
+  "q": "Вы не согласны с видом списания в заявке. Что сделать?",
+  "o": [
+   "Ничего не делать",
+   "Вписать «Причину отказа» и закрыть задачу",
+   "Удалить задачу",
+   "Списать как брак"
+  ],
+  "r": 1
+ },
+ {
+  "s": 3,
+  "q": "Покупатель украл вещь. Когда недостача будет на компании, а не на бригаде?",
+  "o": [
+   "Всегда",
+   "Если магазин в тот же день сообщил вам и подал заявление в полицию",
+   "Если вещь дешёвая",
+   "Никогда"
+  ],
+  "r": 1
+ },
+ {
+  "s": 4,
+  "q": "Какой срок у обычной хоз. заявки?",
+  "o": [
+   "1 сутки",
+   "3 суток",
+   "7 суток",
+   "Без срока"
+  ],
+  "r": 1
+ },
+ {
+  "s": 4,
+  "q": "Какой срок у срочной хоз. заявки?",
+  "o": [
+   "1 сутки",
+   "3 суток",
+   "Неделя",
+   "1 час"
+  ],
+  "r": 0
+ },
+ {
+  "s": 4,
+  "q": "Вы не будете выполнять позицию заявки. Что обязательно?",
+  "o": [
+   "Ничего",
+   "Причина: магазин её увидит",
+   "Звонок директору",
+   "Фото"
+  ],
+  "r": 1
+ },
+ {
+  "s": 4,
+  "q": "В магазине не хватает нового оборудования. Как его купить?",
+  "o": [
+   "Купить сразу из своих",
+   "Только по решению владельца",
+   "Попросить магазин купить самим",
+   "Ждать ревизии"
+  ],
+  "r": 1
+ },
+ {
+  "s": 5,
+  "q": "Как передаётся товар от склада к магазину?",
+  "o": [
+   "Без подписи",
+   "Каждая передача - пересчёт и подпись: склад → экспедитор → магазин",
+   "По звонку",
+   "По фото"
+  ],
+  "r": 1
+ },
+ {
+  "s": 5,
+  "q": "Что из этого ваша зона по экспедитору?",
+  "o": [
+   "Продажи в зале",
+   "График развоза, техсостояние и ТО машины, топливо и пробег",
+   "Эфиры",
+   "Касса магазина"
+  ],
+  "r": 1
+ },
+ {
+  "s": 5,
+  "q": "Чья зона - инкассация выручки магазинов?",
+  "o": [
+   "Продавцов",
+   "Руководителя АХО",
+   "SMM",
+   "HR"
+  ],
+  "r": 1
+ },
+ {
+  "s": 5,
+  "q": "Где на складе должен лежать товар?",
+  "o": [
+   "На полу у стены",
+   "На поддонах или полках",
+   "В проходе",
+   "У батареи"
+  ],
+  "r": 1
+ },
+ {
+  "s": 6,
+  "q": "Кому вы можете вносить вычеты из ЗП?",
+  "o": [
+   "Любому сотруднику",
+   "Сотрудникам складов",
+   "Только себе",
+   "Никому"
+  ],
+  "r": 1
+ },
+ {
+  "s": 6,
+  "q": "Можете ли вы снять штрафной балл?",
+  "o": [
+   "Да",
+   "Нет, это делает руководство",
+   "Только сотрудникам склада",
+   "Только в первый день"
+  ],
+  "r": 1
+ },
+ {
+  "s": 6,
+  "q": "Что вы можете в графике склада?",
+  "o": [
+   "Только смотреть",
+   "Строить и менять, в том числе прошедшие дни, ставить факт выхода, подписывать табель",
+   "Только подписывать табель",
+   "Ничего"
+  ],
+  "r": 1
+ },
+ {
+  "s": 7,
+  "q": "Объяснительные по ревизии сдаются как?",
+  "o": [
+   "Через запрос в «Моей карточке»",
+   "Прежним порядком: прикрепляют к задаче ревизии",
+   "Устно",
+   "Не сдаются"
+  ],
+  "r": 1
+ },
+ {
+  "s": 7,
+  "q": "Где прочитать документы целиком?",
+  "o": [
+   "Нигде",
+   "В разделе «Инструкции» обучения",
+   "Только у бухгалтера",
+   "В Telegram"
+  ],
+  "r": 1
+ },
+ {
+  "s": 7,
+  "q": "В каком документе вы - председатель комиссии?",
+  "o": [
+   "В регламенте ревизий",
+   "В регламенте списания товара",
+   "В инструкции по кассе",
+   "В регламенте управляющего"
+  ],
+  "r": 1
+ }
+];
+
+  /* ─────────────────── состояние ─────────────────── */
+
+  var state = { step: 0, unlocked: 0, exam: null, answers: [], done: false, cert: null, name: "" };
+  var KEY = "fbsm-aho-v1";
+  var lastReported = "";   // чтобы не слать результат на каждый набранный символ в поле Ф. И. О.
+  var reportTimer = 0;
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* приватное окно - просто не сохраняем */ }
+  }
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) {
+        var o = JSON.parse(raw);
+        if (o && typeof o.step === "number") {
+          // Экзамен, собранный до правки курса, хранит уже удалённые вопросы - и человек
+          // видел бы их снова. Если хоть одного нет в нынешнем банке, собираем экзамен заново.
+          if (o.exam && !o.exam.every(function (x) { return BANK.some(function (b) { return b.q === x.q; }); })) {
+            o.exam = null; o.answers = []; o.done = false; o.cert = null;
+          }
+          state = o;
+        }
+      }
+    } catch (e) { /* ничего страшного: начнём сначала */ }
+  }
+
+  /* ─────────────────── код сертификата ─────────────────── */
+
+  function hash(str, seed) {
+    var h = seed >>> 0;
+    for (var i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    return h >>> 0;
+  }
+  function chunk(n) {
+    var s = n.toString(36).toUpperCase();
+    while (s.length < 5) s = "0" + s;
+    return s.slice(-5);
+  }
+  function normName(s) {
+    return String(s || "").toLowerCase().replace(/ё/g, "е").replace(/[^a-zа-я]+/gi, " ").trim();
+  }
+  function makeCode(name, date, score, version) {
+    var base = normName(name) + "|" + date + "|" + score + "|" + (version || VERSION);
+    return "FBSM-" + chunk(hash(base, 0x811c9dc5)) + "-" + chunk(hash(base, 0x2f1e3b77));
+  }
+  function today() {
+    var d = new Date();
+    var p = function (n) { return (n < 10 ? "0" : "") + n; };
+    return p(d.getDate()) + "." + p(d.getMonth() + 1) + "." + d.getFullYear();
+  }
+
+  /* ─────────────────── отрисовка ─────────────────── */
+
+  var railEl = document.getElementById("rail");
+  var stageEl = document.getElementById("stage");
+
+  function drawRail() {
+    railEl.textContent = "";
+    var labels = STEPS.map(function (s) { return s.rail; }).concat(["Экзамен"]);
+    labels.forEach(function (label, i) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = label;
+      if (i === state.step) b.className = "now";
+      else if (i < state.unlocked) b.className = "done can";
+      else b.className = "";
+      if (i <= state.unlocked && i !== state.step) {
+        b.classList.add("can");
+        b.addEventListener("click", function () { state.step = i; save(); draw(); });
+      }
+      railEl.appendChild(b);
+    });
+  }
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  function drawStep() {
+    var step = STEPS[state.step];
+    var card = el("div", "card");
+    card.appendChild(el("div", "eyebrow", "Шаг " + (state.step + 1) + " из " + STEPS.length));
+    card.appendChild(el("h2", null, step.title));
+    var body = document.createElement("div");
+    body.innerHTML = step.html;
+    card.appendChild(body);
+
+    var passed = state.unlocked > state.step;
+    var check = el("div", "check");
+    check.appendChild(el("p", "q", step.check.q));
+    var opts = el("div", "opts");
+    var answered = passed;
+    step.check.opts.forEach(function (text, i) {
+      var b = el("button", "opt");
+      b.type = "button";
+      var mark = el("span", "mark", String.fromCharCode(1040 + i));
+      b.appendChild(mark);
+      b.appendChild(el("span", null, text));
+      if (passed && i === step.check.right) b.classList.add("right");
+      b.addEventListener("click", function () {
+        if (answered) return;
+        if (i === step.check.right) {
+          answered = true;
+          b.classList.add("right");
+          verdict.className = "verdict ok";
+          verdict.textContent = "Верно. " + step.check.why;
+          if (state.unlocked === state.step) { state.unlocked = state.step + 1; save(); zaRaz++; }
+          drawRail();
+          next.disabled = !timeUp;
+        } else {
+          b.classList.add("wrong");
+          b.disabled = true;
+          verdict.className = "verdict no";
+          verdict.textContent = "Не то. Перечитайте шаг и попробуйте другой вариант.";
+        }
+      });
+      opts.appendChild(b);
+    });
+    check.appendChild(opts);
+    var verdict = el("p", "verdict");
+    if (passed) { verdict.className = "verdict ok"; verdict.textContent = "Верно. " + step.check.why; }
+    check.appendChild(verdict);
+    card.appendChild(check);
+
+    var foot = el("div", "foot");
+    var next = el("button", "btn");
+    next.type = "button";
+    next.textContent = state.step === STEPS.length - 1 ? "К экзамену" : "Дальше";
+    var hint = el("span", "hint");
+    var timeUp = passed;
+    next.disabled = !(passed && timeUp);
+    if (!passed) hint.textContent = "Ответьте на вопрос, чтобы идти дальше";
+    if (!timeUp) {
+      var left = Math.ceil(DWELL / 1000);
+      hint.textContent = "Читайте, кнопка откроется через " + left + " с";
+      var tick = setInterval(function () {
+        left--;
+        if (left > 0) {
+          hint.textContent = answered ? "Кнопка откроется через " + left + " с" : "Ответьте на вопрос, чтобы идти дальше";
+        } else {
+          clearInterval(tick);
+          timeUp = true;
+          hint.textContent = answered ? "" : "Ответьте на вопрос, чтобы идти дальше";
+          next.disabled = !answered;
+        }
+      }, 1000);
+    }
+    next.addEventListener("click", function () {
+      state.step = state.step + 1;
+      save();
+      if (zaRaz >= ZA_RAZ) { drawPauza(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+      draw();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    foot.appendChild(next);
+    foot.appendChild(hint);
+    card.appendChild(foot);
+
+    stageEl.textContent = "";
+    stageEl.appendChild(card);
+  }
+
+  /* Пауза после ZA_RAZ новых шагов подряд: совет, а не запрет - прогресс уже сохранён. */
+  var ZA_RAZ = 8, zaRaz = 0;
+  function drawPauza() {
+    var card = el("div", "card");
+    card.appendChild(el("div", "eyebrow", "Пауза"));
+    card.appendChild(el("h2", null, "Вы прошли " + zaRaz + " шагов подряд - хорошая порция"));
+    card.appendChild(el("p", null, "Чтобы запомнилось, лучше остановиться здесь и вернуться позже - например, завтра. " +
+      (state.step >= STEPS.length ? "Экзамен трудный: сдавайте его отдельным заходом, на свежую голову. " : "") +
+      "Прогресс сохранён: когда откроете курс снова из раздела «Обучение», он продолжится с этого места - даже на другом телефоне или компьютере."));
+    var foot = el("div", "foot");
+    var dalshe = el("button", "btn ghost");
+    dalshe.type = "button";
+    dalshe.textContent = state.step >= STEPS.length ? "Всё равно к экзамену" : "Всё равно продолжить";
+    dalshe.addEventListener("click", function () { zaRaz = 0; draw(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    foot.appendChild(dalshe);
+    card.appendChild(foot);
+    stageEl.textContent = "";
+    stageEl.appendChild(card);
+  }
+
+  function shuffle(a) {
+    var arr = a.slice();
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    return arr;
+  }
+
+  function buildExam() {
+    var gruppy = {};
+    shuffle(BANK).forEach(function (q) { (gruppy[q.s] = gruppy[q.s] || []).push(q); });
+    var kluchi = shuffle(Object.keys(gruppy));
+    var picked = [];
+    while (picked.length < EXAM_SIZE) {
+      var bylo = picked.length;
+      kluchi.forEach(function (k) { if (picked.length < EXAM_SIZE && gruppy[k].length) picked.push(gruppy[k].shift()); });
+      if (picked.length === bylo) break;
+    }
+    picked = shuffle(picked);
+    state.exam = picked.map(function (q) {
+      var order = shuffle(q.o.map(function (text, i) { return { text: text, right: i === q.r }; }));
+      return { s: q.s, q: q.q, o: order };
+    });
+    state.answers = new Array(EXAM_SIZE).fill(-1);
+    state.done = false;
+    state.cert = null;
+    save();
+  }
+
+  function drawExam() {
+    if (!state.exam) buildExam();
+    var card = el("div", "card");
+    card.appendChild(el("div", "eyebrow", "Экзамен"));
+    card.appendChild(el("h2", null, "Экзамен: 15 вопросов"));
+    var p = el("p", null, "Зачёт - " + PASS + " из " + EXAM_SIZE + ", то есть не больше " + (EXAM_SIZE - PASS) + " ошибок. Вопросы берутся из каждой темы курса, каждый раз новые и в новом порядке. Если не сдали - увидите, где ошиблись, но не правильные ответы: перечитайте эти шаги и пробуйте снова.");
+    card.appendChild(p);
+
+    state.exam.forEach(function (q, qi) {
+      var box = el("div", "qbox");
+      box.appendChild(el("div", "qnum", "Вопрос " + (qi + 1) + " / " + EXAM_SIZE));
+      box.appendChild(el("p", "q", q.q));
+      var opts = el("div", "opts");
+      q.o.forEach(function (o, oi) {
+        var b = el("button", "opt");
+        b.type = "button";
+        b.appendChild(el("span", "mark", String.fromCharCode(1040 + oi)));
+        b.appendChild(el("span", null, o.text));
+        if (state.done) {
+          var sdal = state.exam.filter(function (x, xi) { return x.o[state.answers[xi]] && x.o[state.answers[xi]].right; }).length >= PASS;
+          if (o.right && (sdal || state.answers[qi] === oi)) b.classList.add("right");
+          else if (state.answers[qi] === oi) b.classList.add("wrong");
+          b.disabled = true;
+        } else if (state.answers[qi] === oi) {
+          b.style.borderColor = "var(--stamp)";
+          b.style.background = "var(--stamp-soft)";
+        }
+        b.addEventListener("click", function () {
+          if (state.done) return;
+          state.answers[qi] = oi;
+          save();
+          drawExam();
+        });
+        opts.appendChild(b);
+      });
+      box.appendChild(opts);
+      card.appendChild(box);
+    });
+
+    if (!state.done) {
+      var foot = el("div", "foot");
+      var send = el("button", "btn");
+      send.type = "button";
+      send.textContent = "Проверить ответы";
+      var left = state.answers.filter(function (a) { return a < 0; }).length;
+      send.disabled = left > 0;
+      var hint = el("span", "hint", left > 0 ? "Осталось ответить: " + left : "");
+      send.addEventListener("click", function () {
+        state.done = true;
+        save();
+        draw();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+      foot.appendChild(send);
+      foot.appendChild(hint);
+      card.appendChild(foot);
+    } else {
+      var right = 0;
+      var wrongSteps = [];
+      state.exam.forEach(function (q, qi) {
+        if (q.o[state.answers[qi]] && q.o[state.answers[qi]].right) right++;
+        else if (wrongSteps.indexOf(q.s) < 0) wrongSteps.push(q.s);
+      });
+      var sc = el("div", "score");
+      var b = el("b", null, right + " / " + EXAM_SIZE);
+      sc.appendChild(b);
+      var word = el("div");
+      if (right >= PASS) {
+        word.appendChild(el("strong", null, "Зачёт."));
+        word.appendChild(document.createTextNode(" Сертификат ниже."));
+      } else {
+        word.appendChild(el("strong", null, "Не хватило."));
+        word.appendChild(document.createTextNode(" Нужно " + PASS + ". Перечитайте шаги: " +
+          wrongSteps.sort().map(function (i) { return STEPS[i].rail; }).join(", ") + " - и пройдите заново."));
+      }
+      sc.appendChild(word);
+      card.appendChild(sc);
+
+      var foot2 = el("div", "foot");
+      var again = el("button", "btn" + (right >= PASS ? " ghost" : ""));
+      again.type = "button";
+      again.textContent = "Пройти экзамен заново";
+      again.addEventListener("click", function () { buildExam(); draw(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+      foot2.appendChild(again);
+      card.appendChild(foot2);
+
+      if (right >= PASS) {
+        stageEl.textContent = "";
+        stageEl.appendChild(card);
+        stageEl.appendChild(drawCert(right));
+        return;
+      }
+    }
+
+    stageEl.textContent = "";
+    stageEl.appendChild(card);
+  }
+
+  function drawCert(right) {
+    var wrap = el("div", "cert");
+    wrap.style.marginTop = "18px";
+    wrap.appendChild(el("div", "eyebrow", "Подтверждение обучения"));
+    wrap.appendChild(el("h2", null, "Сертификат"));
+    wrap.appendChild(el("p", "hint", "Впишите фамилию и имя так, как вас знают в компании. Код считается из них - исправите потом, код не сойдётся."));
+
+    var lab = el("label", "f");
+    lab.appendChild(el("span", null, "Ф. И. О."));
+    var inp = document.createElement("input");
+    inp.type = "text";
+    inp.autocomplete = "name";
+    inp.value = state.name || "";
+    inp.placeholder = "Пак Марина";
+    lab.appendChild(inp);
+    wrap.appendChild(lab);
+
+    var out = document.createElement("div");
+    wrap.appendChild(out);
+
+    function render() {
+      out.textContent = "";
+      var name = inp.value.trim();
+      if (name.length < 4) {
+        out.appendChild(el("p", "hint", "Введите фамилию и имя, чтобы получить код."));
+        return;
+      }
+      state.name = name;
+      var date = today();
+      var score = right + "/" + EXAM_SIZE;
+      var code = makeCode(name, date, score);
+      state.cert = { name: name, date: date, score: score, code: code };
+      save();
+
+      // Когда страница открыта внутри Битрикса, оболочка подставляет сюда
+      // обработчик и записывает результат на портале. Вне Битрикса его нет,
+      // и курс работает как обычная страница с сертификатом.
+      // Ключа по имени тут мало: имя меняется с каждой набранной буквой, и на
+      // портал уходила запись на букву. Ждём, пока человек допишет.
+      if (typeof window.__onCourseDone === "function") {
+        clearTimeout(reportTimer);
+        reportTimer = setTimeout(function () {
+          if (lastReported === name + score) return;
+          lastReported = name + score;
+          try { window.__onCourseDone({ name: name, right: right, total: EXAM_SIZE, code: code, date: date }); }
+          catch (e) { /* оболочка сломалась - курс всё равно должен дорисоваться */ }
+        }, 1200);
+      }
+
+      out.appendChild(el("div", "who", name));
+      var grid = el("div", "grid");
+      [["Программа", CERT_PODPIS + ", " + VERSION.split(" · ")[0]],
+       ["Дата", date],
+       ["Результат", score]].forEach(function (pair) {
+        var d = document.createElement("div");
+        d.appendChild(el("span", null, pair[0]));
+        d.appendChild(el("b", null, pair[1]));
+        grid.appendChild(d);
+      });
+      out.appendChild(grid);
+
+      var cv = document.createElement("canvas");
+      cv.className = "certimg";
+      cv.width = CERT_W; cv.height = CERT_H;
+      cv.setAttribute("aria-label", "Свидетельство об обучении: " + name);
+      out.appendChild(cv);
+      certRisovat(cv, { name: name, podpis: CERT_PODPIS, kurs: KURS_NAZV,
+        date: date, score: score, code: code });
+
+      out.appendChild(el("div", "codebox", code));
+      out.appendChild(el("p", "hint", "Код проверяемый: он считается из фамилии, даты и результата."));
+
+      var text = "Обучение «Руководитель АХО» пройдено.\n" +
+        "Ф. И. О.: " + name + "\n" +
+        "Программа: инструкция руководителя АХО, " + VERSION + "\n" +
+        "Дата: " + date + "\n" +
+        "Результат: " + score + "\n" +
+        "Код: " + code;
+
+      // Одна кнопка «Отправить в WhatsApp» - и она шлёт КАРТИНКУ. Раньше первой
+      // стояла старая кнопка с текстом, и руководителю уходила строчка с кодом
+      // вместо свидетельства (Айсулу Досмагамбет, 1 октября 2026).
+      var foot = el("div", "foot");
+      // имена переменных нарочно длинные: короткое save затеняло функцию save()
+      // курса, и сертификат падал с «save is not a function»
+      var knopkaOtpravit = el("button", "wa");
+      knopkaOtpravit.type = "button";
+      knopkaOtpravit.style.cursor = "pointer";
+      knopkaOtpravit.textContent = "📲 Отправить в WhatsApp";
+      knopkaOtpravit.addEventListener("click", function () { certOtpravit(cv, name, text, PHONE); });
+      foot.appendChild(knopkaOtpravit);
+
+      var knopkaSkachat = el("button", "btn ghost");
+      knopkaSkachat.type = "button";
+      knopkaSkachat.textContent = "⬇️ Сохранить картинку";
+      knopkaSkachat.addEventListener("click", function () { certSkachat(cv, name); });
+      foot.appendChild(knopkaSkachat);
+      out.appendChild(foot);
+    }
+
+    inp.addEventListener("input", render);
+    render();
+    return wrap;
+  }
+
+  /* ─────────────────── сертификат картинкой ─────────────────── */
+  // Раньше в конце курса был только текст с кодом, а картинку рисовал лишь
+  // тренажёр программы: одни курсы давали «свидетельство», другие - строчку
+  // с кодом. Теперь картинка одинаковая у всех курсов (решение Андрея 24.09.2026).
+  var CERT_W = 1000, CERT_H = 660;
+
+  function certStroki(c, text, maxW) {
+    var slova = String(text).split(/\s+/), stroki = [], cur = "";
+    for (var i = 0; i < slova.length; i++) {
+      var proba = cur ? cur + " " + slova[i] : slova[i];
+      if (c.measureText(proba).width > maxW && cur) { stroki.push(cur); cur = slova[i]; }
+      else cur = proba;
+    }
+    if (cur) stroki.push(cur);
+    return stroki;
+  }
+
+  function certRisovat(cv, o) {
+    var c = cv.getContext("2d"), W = cv.width, H = cv.height, cx = W / 2;
+    c.fillStyle = "#0f2b4a"; c.fillRect(0, 0, W, H);
+    c.strokeStyle = "rgba(255,255,255,.18)"; c.lineWidth = 2; c.strokeRect(28, 28, W - 56, H - 56);
+    c.textAlign = "center";
+    c.fillStyle = "#7fb4e8"; c.font = "600 26px system-ui,sans-serif";
+    c.fillText("FBSM · ОБУЧЕНИЕ", cx, 96);
+    c.fillStyle = "#fff"; c.font = "700 54px system-ui,sans-serif";
+    c.fillText("Обучение пройдено", cx, 172);
+    c.fillStyle = "#9db9d6"; c.font = "400 24px system-ui,sans-serif";
+    c.fillText("подтверждаем, что программу освоил", cx, 228);
+    var r = 62; c.font = "700 " + r + "px system-ui,sans-serif";
+    while (c.measureText(o.name).width > W - 160 && r > 26) { r -= 3; c.font = "700 " + r + "px system-ui,sans-serif"; }
+    c.fillStyle = "#fff"; c.fillText(o.name, cx, 312);
+    c.strokeStyle = "#2f5f92"; c.lineWidth = 3;
+    c.beginPath(); c.moveTo(cx - 190, 340); c.lineTo(cx + 190, 340); c.stroke();
+    // Крупно - за что аттестован (как должность в тренажёре программы),
+    // мельче - полное название курса: длинное имя в крупном кегле ломалось
+    // на две строки и съедало середину картинки.
+    c.fillStyle = "#7fb4e8"; c.font = "600 34px system-ui,sans-serif";
+    var y = 392;
+    certStroki(c, o.podpis, W - 180).forEach(function (s) { c.fillText(s, cx, y); y += 42; });
+    c.fillStyle = "#9db9d6"; c.font = "400 21px system-ui,sans-serif";
+    certStroki(c, o.kurs, W - 200).forEach(function (s) { c.fillText(s, cx, y + 4); y += 30; });
+    c.fillStyle = "#9db9d6"; c.font = "400 22px system-ui,sans-serif";
+    c.fillText(o.date + (o.score ? "  ·  результат " + o.score : ""), cx, y + 22);
+    c.fillStyle = "#6f8dae"; c.font = "400 19px system-ui,sans-serif";
+    c.fillText("Экзамен сдан, все шаги курса пройдены", cx, H - 116);
+    c.fillText("Отправьте это изображение руководителю", cx, H - 88);
+    c.fillStyle = "#5d7ea3"; c.font = "600 21px ui-monospace,Consolas,monospace";
+    c.fillText(o.code, cx, H - 46);
+  }
+
+  // Картинку в WhatsApp отдаёт только системное «Поделиться»: ссылка wa.me
+  // умеет нести один текст. Где «Поделиться» нет (обычно на компьютере) -
+  // сохраняем файл и открываем переписку с готовой подписью.
+  function certOtpravit(cv, imya, podpis, phone) {
+    var fname = "FBSM-обучение-" + String(imya).replace(/\s+/g, "-") + ".png";
+    function zapasnoy() {
+      certSkachat(cv, imya);
+      window.open("https://wa.me/" + phone + "?text=" + encodeURIComponent(podpis), "_blank", "noopener");
+    }
+    if (!cv.toBlob || !navigator.share) { zapasnoy(); return; }
+    cv.toBlob(function (blob) {
+      if (!blob) { zapasnoy(); return; }
+      var file = new File([blob], fname, { type: "image/png" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], text: podpis }).catch(function () { /* передумал - это не ошибка */ });
+      } else zapasnoy();
+    }, "image/png");
+  }
+
+  function certSkachat(cv, imya) {
+    var a = document.createElement("a");
+    a.download = "FBSM-обучение-" + String(imya).replace(/\s+/g, "-") + ".png";
+    a.href = cv.toDataURL("image/png");
+    a.click();
+  }
+
+  function draw() {
+    drawRail();
+    if (state.step >= STEPS.length) drawExam();
+    else drawStep();
+  }
+
+  /* ─── панель сверки ─── */
+  document.getElementById("vBtn").addEventListener("click", function () {
+    var name = document.getElementById("vName").value.trim();
+    var date = document.getElementById("vDate").value.trim();
+    var score = document.getElementById("vScore").value.trim().replace(/\s+/g, "");
+    var code = document.getElementById("vCode").value.trim().toUpperCase();
+    var out = document.getElementById("vOut");
+    if (!name || !date || !score || !code) {
+      out.className = "verdict";
+      out.textContent = "Заполните все четыре поля.";
+      return;
+    }
+    if (makeCode(name, date, score) === code || VERSION_PREV.some(function (v) { return makeCode(name, date, score, v) === code; })) {
+      out.className = "verdict ok";
+      out.textContent = "Код сходится: обучение пройдено " + date + " с результатом " + score + ".";
+    } else {
+      out.className = "verdict no";
+      out.textContent = "Код не сходится. Проверьте, что фамилия, дата и результат переписаны из сертификата слово в слово.";
+    }
+  });
+
+  load();
+  if (state.step > STEPS.length) state.step = STEPS.length;
+  draw();
+})();
+</script>
+
+</body>
+</html>
