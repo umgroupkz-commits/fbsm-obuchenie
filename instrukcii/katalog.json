@@ -335,6 +335,23 @@
    "otstaet": true
   },
   {
+   "id": "otvet-klientam",
+   "gruppa": "Жалобы и сервис",
+   "nazv": "Ответ клиентам в WhatsApp и Instagram",
+   "nazv_kk": "WhatsApp пен Instagram-да клиенттерге жауап",
+   "dlya": "Продавцы, старшие продавцы, управляющие, эфиры и интернет-магазин",
+   "dlya_kk": "Сатушылар, аға сатушылар, меңгерушілер, эфирлер және интернет-дүкен",
+   "red": "ред. 2 от 10.12.2026",
+   "red_kk": "2-ред., 10.12.2026",
+   "iz": "docx",
+   "kursy": [
+    "instrukcii-seller",
+    "starshiy-prodavec",
+    "upravlyayushchiy"
+   ],
+   "fail": "Инструкция - Ответ клиентам в WhatsApp и Instagram (ред. 2"
+  },
+  {
    "id": "konflikt",
    "gruppa": "Жалобы и сервис",
    "nazv": "Конфликт с клиентом: что нельзя в зале и в переписке",
