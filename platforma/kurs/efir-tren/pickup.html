@@ -103,6 +103,9 @@
            padding:9px 16px; border-radius:8px; font-size:14px; z-index:30; display:none; max-width:90%; }
   .uzr { padding:6px 0; border-top:1px solid rgba(0,0,0,.08); margin-top:6px; }
   .uzr.bad > b:first-child { color:#c92a2a; }
+  .chats { padding:9px 12px; border:1px solid var(--line); border-radius:6px; margin:10px 0; background:#fff; }
+  .chats summary { cursor:pointer; }
+  .chr { padding:8px 0; border-top:1px solid var(--line); margin-top:8px; overflow-wrap:anywhere; }
   /* Обновления окна (22.10): полоса «есть изменения» и время данных у вкладок. */
   #upd { position:sticky; top:0; z-index:25; background:#fff3bf; border:1px solid #f0c36d; border-radius:6px;
          padding:8px 12px; margin:0 0 10px; font-size:14px; }
@@ -113,7 +116,7 @@
 </style>
 <link rel="stylesheet" href="tren.css">
 </head>
-<body data-at="11:32" data-poll="20000">
+<body data-at="16:59" data-poll="20000">
 <div class="wrap" id="top">
 <div id="upd" hidden><span id="updTxt">Есть изменения: новые заказы или ответы.</span>
   <button type="button" id="updNow">Обновить</button></div>
@@ -133,7 +136,7 @@
   <a class="" href="holds.html" id="tabHolds">📦 Отложки: 1</a>
   <a class="" href="tracks.html">📮 Трек-коды</a>
   <a class="on" href="pickup.html">🏬 Самовывоз</a>
-  <span class="hint" id="fresh">данные на 11:32</span>
+  <span class="hint" id="fresh">данные на 16:59</span>
 </div>
 
 
@@ -224,6 +227,37 @@ document.addEventListener('click', function (e) {
       toast(j.msg || 'Убрано.');
       var box = document.getElementById('uzOpen'); b.closest('.uzr').remove();
       if (box && !box.querySelector('.uzr')) box.remove();
+    })
+    .catch(function () { b.disabled = false; alert('Нет связи с окном - попробуйте ещё раз.'); });
+});
+// «Из чата, нет в 1С»: список догружается после открытия окна, чтобы не ждать 1С.
+(function () {
+  var box = document.getElementById('chatsBox');
+  if (!box || !window.fetch) return;
+  fetch(box.dataset.url, { credentials: 'same-origin' })
+    .then(function (r) { if (!r.ok) throw r.status; return r.text(); })
+    .then(function (t) { box.innerHTML = t; })
+    .catch(function () { box.innerHTML = '<div class="hint">Заказы из чата не загрузились - обновите страницу.</div>'; });
+})();
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('button[data-chat]');
+  if (!b) return;
+  var w = document.getElementById('who'), name = w ? w.value.trim() : '';
+  if (!name) { alert('Впишите в поле «Кто» своё имя.'); if (w) w.focus(); return; }
+  if (!confirm('Заказ разобран? Строка уйдёт из списка, клиенту ничего не отправится.')) return;
+  var fd = new FormData();
+  fd.append('csrf', document.querySelector('[name=csrf]').value);
+  fd.append('who', name); fd.append('act', 'chat_done');
+  fd.append('key', b.dataset.chat); fd.append('seen', b.dataset.seen);
+  b.disabled = true;
+  fetch(location.pathname + location.search, { method: 'POST', body: fd, credentials: 'same-origin' })
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      if (!j.ok) { b.disabled = false; alert(j.msg || 'Не получилось.'); return; }
+      toast(j.msg);
+      b.closest('.chr').remove();
+      var d = document.getElementById('chats'), n = d ? d.querySelectorAll('.chr').length : 0;
+      if (n) document.getElementById('chatsN').textContent = n; else if (d) d.remove();
     })
     .catch(function () { b.disabled = false; alert('Нет связи с окном - попробуйте ещё раз.'); });
 });

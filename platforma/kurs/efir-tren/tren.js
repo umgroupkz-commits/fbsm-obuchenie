@@ -25,6 +25,12 @@
     return Array.prototype.slice.call(document.querySelectorAll('.bar a.pill'))
       .filter(function (x) { return x.textContent.indexOf('Бектемирова') >= 0; })[0] || null;
   }
+  function chatRowEl(tail) {
+    return Array.prototype.slice.call(document.querySelectorAll('.chr'))
+      .filter(function (x) { return x.querySelector('b').textContent.indexOf(tail) >= 0; })[0] || null;
+  }
+  function chatRow(tail, sel) { var r = chatRowEl(tail); return r ? r.querySelector(sel) : null; }
+  function chatLink(e, tail) { var a = inside(e, '.chr a'); return !!a && a.closest('.chr') === chatRowEl(tail); }
   function pickedN() { return document.querySelectorAll('.pick:checked').length; }
   function on(page, el, nav) { return PAGE === page ? el() : nav(); }
   function has(e, t) { return (e.orders || []).join(',').indexOf(t) >= 0; }
@@ -178,6 +184,17 @@
       { zad: 'Нажмите «Отправить трек-коды отмеченным» — клиентам уйдут трек-коды, карточки станут «отправлено».',
         tyk: function () { return $('button[value="track_send"]'); },
         ok: function (e) { return e.t === 'send' && e.act === 'track_send'; } }
+    ],
+    '9': [
+      { zad: 'Блок «💬 Из чата, нет в 1С» - под фильтрами по статусу. Клиентка 4417 продиктовала заказ боту, в 1С его нет, ей никто не ответил. Откройте у неё «диалог».',
+        tyk: function () { return on('list', function () { return chatRow('4417', 'a'); }, function () { return tab('list.html'); }); },
+        ok: function (e) { return chatLink(e, '4417'); } },
+      { zad: 'У 3308 пометка «город не ясен»: такую строку видят все города. Откройте и её «диалог» - понять, чей это клиент.',
+        tyk: function () { return on('list', function () { return chatRow('3308', 'a'); }, function () { return tab('list.html'); }); },
+        ok: function (e) { return chatLink(e, '3308'); } },
+      { zad: 'Клиентка 6620 в переписке пишет: «Я передумала, не нужно». Больше делать нечего - нажмите у неё «Разобрано» и подтвердите.',
+        tyk: function () { return on('list', function () { return chatRow('6620', 'button'); }, function () { return tab('list.html'); }); },
+        ok: function (e) { return e.t === 'fetch' && e.act === 'chat_done' && e.tail === '6620'; } }
     ]
   };
   var list = TASKS[Z] || null;
@@ -312,6 +329,15 @@
     if (!(body instanceof FormData)) return realFetch ? realFetch.apply(this, arguments) : Promise.reject(new Error('нет'));
     var act = String(body.get('act') || ''), keys = [], orders = body.getAll('orders[]').map(String);
     body.forEach(function (v, k) { var m = /^sel\[(.*)\]$/.exec(k); if (m) keys.push(m[1]); });
+    // «Разобрано» в блоке «Из чата»: в задании рано убирать тех, кому ещё не ответили.
+    if (act === 'chat_done') {
+      var bt = $('button[data-chat="' + String(body.get('key') || '').replace(/"/g, '\\"') + '"]');
+      var tl = bt ? bt.closest('.chr').querySelector('b').textContent.trim() : '';
+      if (Z === '9' && tl !== '6620') return reply({ ok: false,
+        msg: 'Рано: заказа в 1С нет, и клиент ждёт ответа. Сначала заведите заказ в 1С или ответьте в чате - строка уйдёт сама.' });
+      setTimeout(function () { event({ t: 'fetch', act: act, tail: tl, keys: [], orders: [] }); }, 0);
+      return reply({ ok: true, msg: 'Убрано из списка.' });
+    }
     if (act === 'assign') {
       var ph = String(body.get('phone') || '');
       event({ t: 'fetch', act: act, phone: ph, keys: keys, orders: orders });

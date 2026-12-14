@@ -23,6 +23,8 @@ FILTERS = ['wait', 'kaspi', 'halyk', 'nobank', 'correct', 'attention', 'notmine'
 D = '2026-10-14'
 urls = {'list': f'?d={D}&s=*', 'open': '?d=open&s=*', 'holds': '?v=holds', 'tracks': '?v=tracks', 'pickup': '?v=pickup'}
 urls.update({'f-' + f: f'?d={D}&s=*&f={f}' for f in FILTERS})
+# «Из чата, нет в 1С» (14.12): окно догружает блок отдельным запросом - снимаем его и вставляем в страницы.
+urls['chats'] = f'?d={D}&s=*&chats=1'
 io.open(os.path.join(ZDES, 'urls.json'), 'w', encoding='utf-8').write(json.dumps(urls))
 
 def win(p):
@@ -62,7 +64,10 @@ else:
                        env=dict(os.environ, MSYS_NO_PATHCONV='1'))
     bad = [l for l in r.stdout.splitlines() if 'ОШИБКИ' in l]
     assert r.returncode == 0 and not bad, (r.stdout[-2000:], r.stderr[-2000:])
+del urls['chats']
 names = set(urls)
+CHATS = io.open(os.path.join(raw, 'chats.html'), encoding='utf-8').read()
+assert CHATS.count('class="chr"') == 4, 'блок «Из чата, нет в 1С» не снялся'
 
 
 def target(q):
@@ -83,6 +88,8 @@ def target(q):
 
 
 def fix(page, h):
+    # другое имя блока: иначе скрипт окна попробует догрузить его с сервера
+    h = re.sub(r'<div id="chatsBox"[^>]*></div>', lambda m: '<div id="chatsTren">' + CHATS + '</div>', h)
     def href(m):
         q = H.unescape(m.group(1))
         t = target(q)
