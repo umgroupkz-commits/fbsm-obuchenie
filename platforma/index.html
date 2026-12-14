@@ -15,9 +15,8 @@
     ?r=/app&s=<пропуск>     «Мои обучения» после входа из Битрикса
     ?r=/admin&s=<пропуск>   назначения (администратор)
     ?r=/novoe               «Что нового»
-    ?moi=<ключ>[&kto=<id>]  личный вход с телефона
+    ?moi=<ключ>             личный вход с телефона: всегда владелец ссылки
     без параметров          витрина курсов
-  Кто открыл личную ссылку, телефон помнит в localStorage (раньше — в куке вала).
 -->
 <style>
   :root { --paper:#EFF2F0; --ink:#5C6A64; }
@@ -32,22 +31,14 @@
 <script>
 (function () {
   var API = "https://qeehxcnnuzuwskznhdyg.supabase.co/functions/v1/obuchenie";
-  var KLYUCH_KTO = "fbsm-obuchenie-kto";
   var SLEZHKA = window.obOtkrytoSlezhka;   // kurs-start.js: отметка открытых страниц обучения в этом браузере
   var q = new URLSearchParams(location.search);
-  var mem = function (v) {
-    try {
-      if (v === undefined) return localStorage.getItem(KLYUCH_KTO) || "";
-      if (v) localStorage.setItem(KLYUCH_KTO, v); else localStorage.removeItem(KLYUCH_KTO);
-    } catch (e) {}
-    return "";
-  };
+  // Раньше телефон помнил, кто открыл чужую ссылку. С 14.12.2026 входит только владелец.
+  try { localStorage.removeItem("fbsm-obuchenie-kto"); } catch (e) {}
 
   var put, p = new URLSearchParams();
   if (q.has("moi")) {
     put = "/moi/" + encodeURIComponent(q.get("moi"));
-    if (q.has("kto")) p.set("kto", q.get("kto"));
-    else if (mem()) p.set("kto_mem", mem());
   } else {
     put = q.get("r") || "/";
     if (!/^\/[A-Za-z0-9_\/-]*$/.test(put)) put = "/";
@@ -66,9 +57,8 @@
     .then(function (o) {
       if (o.go) { location.replace(o.go); return; }
       if (typeof o.html !== "string") { oshibka(o.error || "Сервер ответил непонятно."); return; }
-      if (typeof o.kto === "string") mem(o.kto);
-      // Выбор «кто вы» сделан — убираем его из адреса, чтобы закладка не держала чужой выбор.
-      if (q.has("moi") && q.has("kto") && o.kto && history.replaceState) {
+      // Старая закладка с выбором человека: убираем его из адреса.
+      if (q.has("moi") && q.has("kto") && history.replaceState) {
         history.replaceState(null, "", location.pathname + "?moi=" + encodeURIComponent(q.get("moi")));
       }
       document.open();
