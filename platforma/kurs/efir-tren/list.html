@@ -34,6 +34,10 @@
   th { font-size:12px; color:var(--muted); background:#fafbfc; }
   tr:last-child td { border-bottom:none; }
   tr.dim td { color:var(--muted); }
+  tr.pf-hide { display:none; }
+  .pfb { padding:4px 10px; margin:2px 4px 2px 0; font-size:13px; }
+  .pfb.on { font-weight:700; border-color:var(--accent); box-shadow:0 0 0 1px var(--accent); }
+  td.post { max-width:280px; }
   tr.gone td { opacity:.45; }
   tr.idle td { background:#fff5f5; }
   /* Как в 1С (8.12, Света): оплачено - зелёным, ждём оплату - красным. */
@@ -116,7 +120,7 @@
 </style>
 <link rel="stylesheet" href="tren.css">
 </head>
-<body data-at="16:59" data-poll="20000">
+<body data-at="12:08" data-poll="20000">
 <div class="wrap" id="top">
 <div id="upd" hidden><span id="updTxt">Есть изменения: новые заказы или ответы.</span>
   <button type="button" id="updNow">Обновить</button></div>
@@ -136,7 +140,7 @@
   <a class="" href="holds.html" id="tabHolds">📦 Отложки: 1</a>
   <a class="" href="tracks.html">📮 Трек-коды</a>
   <a class="" href="pickup.html">🏬 Самовывоз</a>
-  <span class="hint" id="fresh">данные на 16:59</span>
+  <span class="hint" id="fresh">данные на 12:08</span>
 </div>
 
 
@@ -373,7 +377,7 @@
           <a href="#" class="dlv" data-v="dlv_post" title="Нажать ещё раз - снять">📮 доставка</a>
         </span>
                                                 <span class="chip hold" hidden>📦 отложка</span>
-                                        </div>
+                                                    </div>
           <select class="rowmk" data-key="t2742|бектемирова аида сырымбетовна" aria-label="Поставить статус">
         <option value="">поставить статус…</option>
         <option value="confirm_kaspi">подтвердили — Kaspi</option><option value="confirm_halyk">подтвердили — Halyk</option><option value="correct">корректировка</option><option value="manager">нужен менеджер</option><option value="cancel">отменили</option><option value="wait_pay">ожидание платежа</option><option value="paid">оплачено</option><option value="ship">готово к отправке</option><option value="sent_out">отправлено</option><option value="clear">↩ убрать оплату/отправку</option>      </select>
@@ -425,7 +429,7 @@
           <a href="#" class="dlv" data-v="dlv_post" title="Нажать ещё раз - снять">📮 доставка</a>
         </span>
                                                 <span class="chip hold" hidden>📦 отложка</span>
-                                        </div>
+                                                    </div>
           <select class="rowmk" data-key="t5101|бектемирова аида сырымбетовна" aria-label="Поставить статус">
         <option value="">поставить статус…</option>
         <option value="confirm_kaspi">подтвердили — Kaspi</option><option value="confirm_halyk">подтвердили — Halyk</option><option value="correct">корректировка</option><option value="manager">нужен менеджер</option><option value="cancel">отменили</option><option value="wait_pay">ожидание платежа</option><option value="paid">оплачено</option><option value="ship">готово к отправке</option><option value="sent_out">отправлено</option><option value="clear">↩ убрать оплату/отправку</option>      </select>
@@ -476,7 +480,7 @@
           <a href="#" class="dlv" data-v="dlv_post" title="Нажать ещё раз - снять">📮 доставка</a>
         </span>
                                                 <span class="chip hold" hidden>📦 отложка</span>
-                                        </div>
+                                                    </div>
           <select class="rowmk" data-key="t5102|бектемирова аида сырымбетовна" aria-label="Поставить статус">
         <option value="">поставить статус…</option>
         <option value="confirm_kaspi">подтвердили — Kaspi</option><option value="confirm_halyk">подтвердили — Halyk</option><option value="correct">корректировка</option><option value="manager">нужен менеджер</option><option value="cancel">отменили</option><option value="wait_pay">ожидание платежа</option><option value="paid">оплачено</option><option value="ship">готово к отправке</option><option value="sent_out">отправлено</option><option value="clear">↩ убрать оплату/отправку</option>      </select>
@@ -526,7 +530,7 @@
           <a href="#" class="dlv" data-v="dlv_post" title="Нажать ещё раз - снять">📮 доставка</a>
         </span>
                                                 <span class="chip hold" hidden>📦 отложка</span>
-                                        </div>
+                                                    </div>
           <select class="rowmk" data-key="t6203|бектемирова аида сырымбетовна" aria-label="Поставить статус">
         <option value="">поставить статус…</option>
         <option value="confirm_kaspi">подтвердили — Kaspi</option><option value="confirm_halyk">подтвердили — Halyk</option><option value="correct">корректировка</option><option value="manager">нужен менеджер</option><option value="cancel">отменили</option><option value="wait_pay">ожидание платежа</option><option value="paid">оплачено</option><option value="ship">готово к отправке</option><option value="sent_out">отправлено</option><option value="clear">↩ убрать оплату/отправку</option>      </select>
@@ -578,7 +582,7 @@
         </span>
                                   <a class="chip" href="https://bridge.umgroup.kz/dostavka.php?t=31.5649098d9ca7912f" target="_blank" rel="noopener" title="Открыть форму и вписать адрес за клиента: клиенту ничего не уйдёт">📝 указать адрес ↗</a>
                                     <span class="chip hold" hidden>📦 отложка</span>
-                                        </div>
+                                                    </div>
           <select class="rowmk" data-key="t7304|бектемирова аида сырымбетовна" aria-label="Поставить статус">
         <option value="">поставить статус…</option>
         <option value="confirm_kaspi">подтвердили — Kaspi</option><option value="confirm_halyk">подтвердили — Halyk</option><option value="correct">корректировка</option><option value="manager">нужен менеджер</option><option value="cancel">отменили</option><option value="wait_pay">ожидание платежа</option><option value="paid">оплачено</option><option value="ship">готово к отправке</option><option value="sent_out">отправлено</option><option value="clear">↩ убрать оплату/отправку</option>      </select>
@@ -636,7 +640,7 @@
                             <span class="chip" style="color:#d9480f" title="Бот разобрал адрес из переписки, но не всё. В файл для post-blank не войдёт">❓ не хватает: индекс</span>
                                     <a class="chip" href="https://bridge.umgroup.kz/dostavka.php?t=32.b06aa5e8895c9ea1" target="_blank" rel="noopener" title="Открыть форму и вписать адрес за клиента: клиенту ничего не уйдёт">📝 указать адрес ↗</a>
                                     <span class="chip hold" hidden>📦 отложка</span>
-            <span class="chip fu">💬 написал(а) после</span>                                          <span class="chip" style="color:#2f9e44">✓ номер, банк и адрес есть — можно выставлять счёт</span>
+            <span class="chip fu">💬 написал(а) после</span>                                                      <span class="chip" style="color:#2f9e44">✓ номер, банк и адрес есть — можно выставлять счёт</span>
                   </div>
           <select class="rowmk" data-key="t7405|бектемирова аида сырымбетовна" aria-label="Поставить статус">
         <option value="">поставить статус…</option>
@@ -698,7 +702,7 @@
                                     <span class="chip hold" hidden>📦 отложка</span>
               <a class="chip rc" href="chek.svg" target="_blank" title="Открыть чек без входа в диалог">📎 чек
           14.10 17:10 — открыть</a>
-                                        </div>
+                                                    </div>
           <select class="rowmk" data-key="t7506|бектемирова аида сырымбетовна" aria-label="Поставить статус">
         <option value="">поставить статус…</option>
         <option value="confirm_kaspi">подтвердили — Kaspi</option><option value="confirm_halyk">подтвердили — Halyk</option><option value="correct">корректировка</option><option value="manager">нужен менеджер</option><option value="cancel">отменили</option><option value="wait_pay">ожидание платежа</option><option value="paid">оплачено</option><option value="ship">готово к отправке</option><option value="sent_out">отправлено</option><option value="clear">↩ убрать оплату/отправку</option>      </select>
@@ -757,7 +761,7 @@
                             <span class="chip" style="color:#d9480f" title="Клиента нет в базе, в переписке адреса нет. В файл для post-blank не войдёт">⚠ адреса нет</span>
                                     <a class="chip" href="https://bridge.umgroup.kz/dostavka.php?t=34.164d55f2cf66f454" target="_blank" rel="noopener" title="Открыть форму и вписать адрес за клиента: клиенту ничего не уйдёт">📝 указать адрес ↗</a>
                                     <span class="chip hold" hidden>📦 отложка</span>
-                                        </div>
+                                                    </div>
           <select class="rowmk" data-key="t7607|бектемирова аида сырымбетовна" aria-label="Поставить статус">
         <option value="">поставить статус…</option>
         <option value="confirm_kaspi">подтвердили — Kaspi</option><option value="confirm_halyk">подтвердили — Halyk</option><option value="correct">корректировка</option><option value="manager">нужен менеджер</option><option value="cancel">отменили</option><option value="wait_pay">ожидание платежа</option><option value="paid">оплачено</option><option value="ship">готово к отправке</option><option value="sent_out">отправлено</option><option value="clear">↩ убрать оплату/отправку</option>      </select>
@@ -815,7 +819,7 @@
         </span>
                                   <a class="chip" href="https://bridge.umgroup.kz/dostavka.php?t=35.83c98a913ef864eb" target="_blank" rel="noopener" title="Открыть форму и вписать адрес за клиента: клиенту ничего не уйдёт">📝 указать адрес ↗</a>
                                     <span class="chip hold" hidden>📦 отложка</span>
-                                        </div>
+                                                    </div>
           <select class="rowmk" data-key="t8708|бектемирова аида сырымбетовна" aria-label="Поставить статус">
         <option value="">поставить статус…</option>
         <option value="confirm_kaspi">подтвердили — Kaspi</option><option value="confirm_halyk">подтвердили — Halyk</option><option value="correct">корректировка</option><option value="manager">нужен менеджер</option><option value="cancel">отменили</option><option value="wait_pay">ожидание платежа</option><option value="paid">оплачено</option><option value="ship">готово к отправке</option><option value="sent_out">отправлено</option><option value="clear">↩ убрать оплату/отправку</option>      </select>
@@ -882,7 +886,7 @@
                             <a class="chip" href="https://bridge.umgroup.kz/dostavka.php?t=36.7f95a505dd30bf0e" target="_blank" rel="noopener" title="Открыть форму с этим адресом и исправить (8.12, Аида): клиенту ничего не уйдёт">✎ исправить адрес ↗</a>
                                       <span class="chip" title="Строка доставки в 1С — не правка заказа">🚚 доставка 2 000 ₸</span>
             <span class="chip hold" hidden>📦 отложка</span>
-                                        </div>
+                                                    </div>
           <select class="rowmk" data-key="t8809|бектемирова аида сырымбетовна" aria-label="Поставить статус">
         <option value="">поставить статус…</option>
         <option value="confirm_kaspi">подтвердили — Kaspi</option><option value="confirm_halyk">подтвердили — Halyk</option><option value="correct">корректировка</option><option value="manager">нужен менеджер</option><option value="cancel">отменили</option><option value="wait_pay">ожидание платежа</option><option value="paid">оплачено</option><option value="ship">готово к отправке</option><option value="sent_out">отправлено</option><option value="clear">↩ убрать оплату/отправку</option>      </select>
@@ -941,7 +945,7 @@
                                   <a class="chip" href="https://bridge.umgroup.kz/dostavka.php?t=37.d3a731a3efe61433" target="_blank" rel="noopener" title="Открыть форму и вписать адрес за клиента: клиенту ничего не уйдёт">📝 указать адрес ↗</a>
                     <span class="chip" style="color:#2f6fed" title="Рассылка из окна уже ушла этому клиенту">✉ готов к выдаче — 14.10 19:30</span>
                               <span class="chip hold" hidden>📦 отложка</span>
-                                        </div>
+                                                    </div>
           <select class="rowmk" data-key="t8900|бектемирова аида сырымбетовна" aria-label="Поставить статус">
         <option value="">поставить статус…</option>
         <option value="confirm_kaspi">подтвердили — Kaspi</option><option value="confirm_halyk">подтвердили — Halyk</option><option value="correct">корректировка</option><option value="manager">нужен менеджер</option><option value="cancel">отменили</option><option value="wait_pay">ожидание платежа</option><option value="paid">оплачено</option><option value="ship">готово к отправке</option><option value="sent_out">отправлено</option><option value="clear">↩ убрать оплату/отправку</option>      </select>
@@ -1002,7 +1006,7 @@
                             <a class="chip" href="https://bridge.umgroup.kz/dostavka.php?t=38.0580dc2bae3160fe" target="_blank" rel="noopener" title="Открыть форму с этим адресом и исправить (8.12, Аида): клиенту ничего не уйдёт">✎ исправить адрес ↗</a>
                                       <span class="chip" title="Строка доставки в 1С — не правка заказа">🚚 доставка 2 000 ₸</span>
             <span class="chip hold" hidden>📦 отложка</span>
-                                        </div>
+                                                    </div>
           <select class="rowmk" data-key="t9011|бектемирова аида сырымбетовна" aria-label="Поставить статус">
         <option value="">поставить статус…</option>
         <option value="confirm_kaspi">подтвердили — Kaspi</option><option value="confirm_halyk">подтвердили — Halyk</option><option value="correct">корректировка</option><option value="manager">нужен менеджер</option><option value="cancel">отменили</option><option value="wait_pay">ожидание платежа</option><option value="paid">оплачено</option><option value="ship">готово к отправке</option><option value="sent_out">отправлено</option><option value="clear">↩ убрать оплату/отправку</option>      </select>
@@ -1061,7 +1065,7 @@
                             <span class="chip" style="color:#868e96" title="Адрес из базы, клиент его не подтверждал. В файл для post-blank войдёт">📝 из базы, клиент не подтверждал: Казпочта, г. Павлодар, ул. Образцовая 5, индекс 140000 · Камила Нурова</span>
                             <a class="chip" href="https://bridge.umgroup.kz/dostavka.php?t=39.3efe9ba42a27e045" target="_blank" rel="noopener" title="Открыть форму с этим адресом и исправить (8.12, Аида): клиенту ничего не уйдёт">✎ исправить адрес ↗</a>
                                     <span class="chip hold" >📦 отложка с 09.10</span>
-                                        </div>
+                                                    </div>
           <select class="rowmk" data-key="t9122|бектемирова аида сырымбетовна" aria-label="Поставить статус">
         <option value="">поставить статус…</option>
         <option value="confirm_kaspi">подтвердили — Kaspi</option><option value="confirm_halyk">подтвердили — Halyk</option><option value="correct">корректировка</option><option value="manager">нужен менеджер</option><option value="cancel">отменили</option><option value="wait_pay">ожидание платежа</option><option value="paid">оплачено</option><option value="ship">готово к отправке</option><option value="sent_out">отправлено</option><option value="clear">↩ убрать оплату/отправку</option>      </select>
@@ -1119,7 +1123,7 @@
         </span>
                                   <a class="chip" href="https://bridge.umgroup.kz/dostavka.php?t=40.faebd9ea9e0092e3" target="_blank" rel="noopener" title="Открыть форму и вписать адрес за клиента: клиенту ничего не уйдёт">📝 указать адрес ↗</a>
                                     <span class="chip hold" hidden>📦 отложка</span>
-                                        </div>
+                                                    </div>
           <select class="rowmk" data-key="t9233|бектемирова аида сырымбетовна" aria-label="Поставить статус">
         <option value="">поставить статус…</option>
         <option value="confirm_kaspi">подтвердили — Kaspi</option><option value="confirm_halyk">подтвердили — Halyk</option><option value="correct">корректировка</option><option value="manager">нужен менеджер</option><option value="cancel">отменили</option><option value="wait_pay">ожидание платежа</option><option value="paid">оплачено</option><option value="ship">готово к отправке</option><option value="sent_out">отправлено</option><option value="clear">↩ убрать оплату/отправку</option>      </select>
@@ -1176,7 +1180,7 @@
                                                     <span class="chip" style="color:#d9480f">⚠ с клиентом          уже работает Динара (магазин), 14.10 15:20 — проверьте переписку</span>
                 <label class="hint"><input type="checkbox" name="force[t9344|бектемирова аида сырымбетовна]" value="1"> отправить всё равно</label>
                   <span class="chip hold" hidden>📦 отложка</span>
-                                        </div>
+                                                    </div>
           <select class="rowmk" data-key="t9344|бектемирова аида сырымбетовна" aria-label="Поставить статус">
         <option value="">поставить статус…</option>
         <option value="confirm_kaspi">подтвердили — Kaspi</option><option value="confirm_halyk">подтвердили — Halyk</option><option value="correct">корректировка</option><option value="manager">нужен менеджер</option><option value="cancel">отменили</option><option value="wait_pay">ожидание платежа</option><option value="paid">оплачено</option><option value="ship">готово к отправке</option><option value="sent_out">отправлено</option><option value="clear">↩ убрать оплату/отправку</option>      </select>
@@ -1229,7 +1233,7 @@
         </span>
                                   <a class="chip" href="https://bridge.umgroup.kz/dostavka.php?t=41.86e3d199b7aeb94b" target="_blank" rel="noopener" title="Открыть форму и вписать адрес за клиента: клиенту ничего не уйдёт">📝 указать адрес ↗</a>
                                     <span class="chip hold" hidden>📦 отложка</span>
-                                        </div>
+                                                    </div>
           <select class="rowmk" data-key="t9455|бектемирова аида сырымбетовна" aria-label="Поставить статус">
         <option value="">поставить статус…</option>
         <option value="confirm_kaspi">подтвердили — Kaspi</option><option value="confirm_halyk">подтвердили — Halyk</option><option value="correct">корректировка</option><option value="manager">нужен менеджер</option><option value="cancel">отменили</option><option value="wait_pay">ожидание платежа</option><option value="paid">оплачено</option><option value="ship">готово к отправке</option><option value="sent_out">отправлено</option><option value="clear">↩ убрать оплату/отправку</option>      </select>
@@ -1292,7 +1296,7 @@
                             <span class="chip" style="color:#0c8599" title="Бот разобрал адрес из переписки - проверьте">📝 Казпочта, г. Караганда, ул. Примерная 2, индекс 100000 · Нурила Оспанова · из переписки</span>
                             <a class="chip" href="https://bridge.umgroup.kz/dostavka.php?t=42.4d50c88fab853e8e" target="_blank" rel="noopener" title="Открыть форму с этим адресом и исправить (8.12, Аида): клиенту ничего не уйдёт">✎ исправить адрес ↗</a>
                                     <span class="chip hold" hidden>📦 отложка</span>
-                                        </div>
+                                                    </div>
           <select class="rowmk" data-key="t8809|кузьмина алина" aria-label="Поставить статус">
         <option value="">поставить статус…</option>
         <option value="confirm_kaspi">подтвердили — Kaspi</option><option value="confirm_halyk">подтвердили — Halyk</option><option value="correct">корректировка</option><option value="manager">нужен менеджер</option><option value="cancel">отменили</option><option value="wait_pay">ожидание платежа</option><option value="paid">оплачено</option><option value="ship">готово к отправке</option><option value="sent_out">отправлено</option><option value="clear">↩ убрать оплату/отправку</option>      </select>
@@ -1353,7 +1357,7 @@
                             <a class="chip" href="https://bridge.umgroup.kz/dostavka.php?t=43.e23a7d140afac78f" target="_blank" rel="noopener" title="Открыть форму с этим адресом и исправить (8.12, Аида): клиенту ничего не уйдёт">✎ исправить адрес ↗</a>
                                       <span class="chip" title="Строка доставки в 1С — не правка заказа">🚚 доставка 2 000 ₸</span>
             <span class="chip hold" hidden>📦 отложка</span>
-                                                      <span class="chip" style="color:#d9480f">не хватает: номер для счёта, адрес доставки (ФИО, город, улица, индекс)</span>
+                                                                  <span class="chip" style="color:#d9480f">не хватает: номер для счёта, адрес доставки (ФИО, город, улица, индекс)</span>
                   </div>
           <select class="rowmk" data-key="t9566|бектемирова аида сырымбетовна" aria-label="Поставить статус">
         <option value="">поставить статус…</option>
@@ -1414,7 +1418,7 @@
                                     <a class="chip" href="https://bridge.umgroup.kz/dostavka.php?t=44.42ca0fde5a78fb15" target="_blank" rel="noopener" title="Открыть форму и вписать адрес за клиента: клиенту ничего не уйдёт">📝 указать адрес ↗</a>
                                       <span class="chip" title="Строка доставки в 1С — не правка заказа">🚚 доставка 4 000 ₸</span>
             <span class="chip hold" hidden>📦 отложка</span>
-                          <span class="chip" style="color:#9c36b5" title="Клиент написал, что хочет копить заказы: если так - «📦 в отложку»">📦 просит копить</span>                                    <span class="chip" style="color:#d9480f">не хватает: номер для счёта, банк (Kaspi или Halyk), адрес доставки (ФИО, город, улица, индекс)</span>
+                          <span class="chip" style="color:#9c36b5" title="Клиент написал, что хочет копить заказы: если так - «📦 в отложку»">📦 просит копить</span>                                                <span class="chip" style="color:#d9480f">не хватает: номер для счёта, банк (Kaspi или Halyk), адрес доставки (ФИО, город, улица, индекс)</span>
                   </div>
           <select class="rowmk" data-key="t9677|бектемирова аида сырымбетовна" aria-label="Поставить статус">
         <option value="">поставить статус…</option>
@@ -1440,7 +1444,8 @@
 function picks() { return Array.prototype.slice.call(document.querySelectorAll('.pick')); }
 function picked() { return document.querySelectorAll('.pick:checked').length; }
 function upd() { var n = document.getElementById('n'); if (n) n.textContent = 'Выбрано: ' + picked(); }
-function visible(c) { return c.closest('tr').style.display !== 'none'; }
+// Видна ли строка: прячут поиск (style) и фильтр «Где посылка» (класс pf-hide, 15.12).
+function visible(c) { var tr = c.closest('tr'); return tr.style.display !== 'none' && !tr.classList.contains('pf-hide'); }
 function toast(t) {
   var el = document.getElementById('toast');
   el.textContent = t; el.style.display = 'block';
@@ -1649,6 +1654,16 @@ document.querySelectorAll('button.trdel').forEach(function (b) {
     });
     document.body.appendChild(f);
     f.submit();
+  });
+});
+// «Трек-коды»: фильтр «Где посылка» (Наталья 15.12); прячет классом, поэтому не мешает поиску.
+document.querySelectorAll('#pf .pfb').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var kinds = b.dataset.kinds.split(' ');
+    document.querySelectorAll('#pf .pfb').forEach(function (x) { x.classList.toggle('on', x === b); });
+    document.querySelectorAll('tr[data-post]').forEach(function (tr) {
+      tr.classList.toggle('pf-hide', kinds.indexOf('*') < 0 && kinds.indexOf(tr.dataset.post) < 0);
+    });
   });
 });
 // «Трек-коды»: отметить все уверенные совпадения; перед отправкой — подтверждение.

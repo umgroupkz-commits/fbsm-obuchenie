@@ -34,6 +34,10 @@
   th { font-size:12px; color:var(--muted); background:#fafbfc; }
   tr:last-child td { border-bottom:none; }
   tr.dim td { color:var(--muted); }
+  tr.pf-hide { display:none; }
+  .pfb { padding:4px 10px; margin:2px 4px 2px 0; font-size:13px; }
+  .pfb.on { font-weight:700; border-color:var(--accent); box-shadow:0 0 0 1px var(--accent); }
+  td.post { max-width:280px; }
   tr.gone td { opacity:.45; }
   tr.idle td { background:#fff5f5; }
   /* Как в 1С (8.12, Света): оплачено - зелёным, ждём оплату - красным. */
@@ -116,7 +120,7 @@
 </style>
 <link rel="stylesheet" href="tren.css">
 </head>
-<body data-at="16:59" data-poll="20000">
+<body data-at="12:08" data-poll="20000">
 <div class="wrap" id="top">
 <div id="upd" hidden><span id="updTxt">Есть изменения: новые заказы или ответы.</span>
   <button type="button" id="updNow">Обновить</button></div>
@@ -136,7 +140,7 @@
   <a class="" href="holds.html" id="tabHolds">📦 Отложки: 1</a>
   <a class="" href="tracks.html">📮 Трек-коды</a>
   <a class="" href="pickup.html">🏬 Самовывоз</a>
-  <span class="hint" id="fresh">данные на 16:59</span>
+  <span class="hint" id="fresh">данные на 12:08</span>
 </div>
 
 
@@ -357,7 +361,7 @@
                             <span class="chip" style="color:#d9480f" title="Клиента нет в базе, в переписке адреса нет. В файл для post-blank не войдёт">⚠ адреса нет</span>
                                     <a class="chip" href="https://bridge.umgroup.kz/dostavka.php?t=34.164d55f2cf66f454" target="_blank" rel="noopener" title="Открыть форму и вписать адрес за клиента: клиенту ничего не уйдёт">📝 указать адрес ↗</a>
                                     <span class="chip hold" hidden>📦 отложка</span>
-                                        </div>
+                                                    </div>
           <select class="rowmk" data-key="t7607|бектемирова аида сырымбетовна" aria-label="Поставить статус">
         <option value="">поставить статус…</option>
         <option value="confirm_kaspi">подтвердили — Kaspi</option><option value="confirm_halyk">подтвердили — Halyk</option><option value="correct">корректировка</option><option value="manager">нужен менеджер</option><option value="cancel">отменили</option><option value="wait_pay">ожидание платежа</option><option value="paid">оплачено</option><option value="ship">готово к отправке</option><option value="sent_out">отправлено</option><option value="clear">↩ убрать оплату/отправку</option>      </select>
@@ -416,7 +420,7 @@
                             <span class="chip" style="color:#868e96" title="Адрес из базы, клиент его не подтверждал. В файл для post-blank войдёт">📝 из базы, клиент не подтверждал: Казпочта, г. Павлодар, ул. Образцовая 5, индекс 140000 · Камила Нурова</span>
                             <a class="chip" href="https://bridge.umgroup.kz/dostavka.php?t=39.3efe9ba42a27e045" target="_blank" rel="noopener" title="Открыть форму с этим адресом и исправить (8.12, Аида): клиенту ничего не уйдёт">✎ исправить адрес ↗</a>
                                     <span class="chip hold" >📦 отложка с 09.10</span>
-                                        </div>
+                                                    </div>
           <select class="rowmk" data-key="t9122|бектемирова аида сырымбетовна" aria-label="Поставить статус">
         <option value="">поставить статус…</option>
         <option value="confirm_kaspi">подтвердили — Kaspi</option><option value="confirm_halyk">подтвердили — Halyk</option><option value="correct">корректировка</option><option value="manager">нужен менеджер</option><option value="cancel">отменили</option><option value="wait_pay">ожидание платежа</option><option value="paid">оплачено</option><option value="ship">готово к отправке</option><option value="sent_out">отправлено</option><option value="clear">↩ убрать оплату/отправку</option>      </select>
@@ -443,7 +447,8 @@
 function picks() { return Array.prototype.slice.call(document.querySelectorAll('.pick')); }
 function picked() { return document.querySelectorAll('.pick:checked').length; }
 function upd() { var n = document.getElementById('n'); if (n) n.textContent = 'Выбрано: ' + picked(); }
-function visible(c) { return c.closest('tr').style.display !== 'none'; }
+// Видна ли строка: прячут поиск (style) и фильтр «Где посылка» (класс pf-hide, 15.12).
+function visible(c) { var tr = c.closest('tr'); return tr.style.display !== 'none' && !tr.classList.contains('pf-hide'); }
 function toast(t) {
   var el = document.getElementById('toast');
   el.textContent = t; el.style.display = 'block';
@@ -652,6 +657,16 @@ document.querySelectorAll('button.trdel').forEach(function (b) {
     });
     document.body.appendChild(f);
     f.submit();
+  });
+});
+// «Трек-коды»: фильтр «Где посылка» (Наталья 15.12); прячет классом, поэтому не мешает поиску.
+document.querySelectorAll('#pf .pfb').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var kinds = b.dataset.kinds.split(' ');
+    document.querySelectorAll('#pf .pfb').forEach(function (x) { x.classList.toggle('on', x === b); });
+    document.querySelectorAll('tr[data-post]').forEach(function (tr) {
+      tr.classList.toggle('pf-hide', kinds.indexOf('*') < 0 && kinds.indexOf(tr.dataset.post) < 0);
+    });
   });
 });
 // «Трек-коды»: отметить все уверенные совпадения; перед отправкой — подтверждение.

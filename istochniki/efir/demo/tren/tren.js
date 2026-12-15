@@ -32,6 +32,7 @@
   function chatRow(tail, sel) { var r = chatRowEl(tail); return r ? r.querySelector(sel) : null; }
   function chatLink(e, tail) { var a = inside(e, '.chr a'); return !!a && a.closest('.chr') === chatRowEl(tail); }
   function pickedN() { return document.querySelectorAll('.pick:checked').length; }
+  function pfBtn(lbl) { return Array.prototype.slice.call(document.querySelectorAll('#pf .pfb')).filter(function (x) { return x.textContent.indexOf(lbl) === 0; })[0] || null; }
   function on(page, el, nav) { return PAGE === page ? el() : nav(); }
   function has(e, t) { return (e.orders || []).join(',').indexOf(t) >= 0; }
   function keyHas(e, tail) { return (e.keys || []).join(',').indexOf('t' + tail) >= 0; }
@@ -183,7 +184,16 @@
         } },
       { zad: 'Нажмите «Отправить трек-коды отмеченным» — клиентам уйдут трек-коды, карточки станут «отправлено».',
         tyk: function () { return $('button[value="track_send"]'); },
-        ok: function (e) { return e.t === 'send' && e.act === 'track_send'; } }
+        ok: function (e) { return e.t === 'send' && e.act === 'track_send'; } },
+      { zad: 'Колонка «Где посылка» - что о посылке знает Казпочта. Нажмите сверху «⚠ почта не принимала»: накладная есть, а посылку почта так и не приняла. Выясните, отправлена ли она.',
+        tyk: function () { return on('tracks', function () { return pfBtn('⚠ почта не принимала'); }, function () { return tab('tracks.html'); }); },
+        ok: function (e) { var b = inside(e, '#pf .pfb'); return !!b && b.textContent.indexOf('⚠ почта не принимала') === 0; } },
+      { zad: 'Нажмите «⏳ кончается хранение»: посылка ждёт в отделении, срок хранения скоро кончится. Напомните клиенту забрать её.',
+        tyk: function () { return on('tracks', function () { return pfBtn('⏳ кончается хранение'); }, function () { return tab('tracks.html'); }); },
+        ok: function (e) { var b = inside(e, '#pf .pfb'); return !!b && b.textContent.indexOf('⏳ кончается хранение') === 0; } },
+      { zad: 'Эти два отбора открывайте раз в день. Нажмите «все», чтобы снова видеть все посылки.',
+        tyk: function () { return on('tracks', function () { return pfBtn('все'); }, function () { return tab('tracks.html'); }); },
+        ok: function (e) { var b = inside(e, '#pf .pfb'); return !!b && b.textContent.indexOf('все') === 0; } }
     ],
     '9': [
       { zad: 'Блок «💬 Из чата, нет в 1С» - под фильтрами по статусу. Клиентка 4417 продиктовала заказ боту, в 1С его нет, ей никто не ответил. Откройте у неё «диалог».',

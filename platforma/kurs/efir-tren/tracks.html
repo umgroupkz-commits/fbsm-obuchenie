@@ -34,6 +34,10 @@
   th { font-size:12px; color:var(--muted); background:#fafbfc; }
   tr:last-child td { border-bottom:none; }
   tr.dim td { color:var(--muted); }
+  tr.pf-hide { display:none; }
+  .pfb { padding:4px 10px; margin:2px 4px 2px 0; font-size:13px; }
+  .pfb.on { font-weight:700; border-color:var(--accent); box-shadow:0 0 0 1px var(--accent); }
+  td.post { max-width:280px; }
   tr.gone td { opacity:.45; }
   tr.idle td { background:#fff5f5; }
   /* Как в 1С (8.12, Света): оплачено - зелёным, ждём оплату - красным. */
@@ -116,7 +120,7 @@
 </style>
 <link rel="stylesheet" href="tren.css">
 </head>
-<body data-at="16:59" data-poll="20000">
+<body data-at="12:08" data-poll="20000">
 <div class="wrap" id="top">
 <div id="upd" hidden><span id="updTxt">Есть изменения: новые заказы или ответы.</span>
   <button type="button" id="updNow">Обновить</button></div>
@@ -136,7 +140,7 @@
   <a class="" href="holds.html" id="tabHolds">📦 Отложки: 1</a>
   <a class="on" href="tracks.html">📮 Трек-коды</a>
   <a class="" href="pickup.html">🏬 Самовывоз</a>
-  <span class="hint" id="fresh">данные на 16:59</span>
+  <span class="hint" id="fresh">данные на 12:08</span>
 </div>
 
 
@@ -177,13 +181,24 @@
   <input type="search" id="q" placeholder="Поиск: трек-код, 4 цифры или номер" autocomplete="off">
   <span class="hint" id="qn"></span>
 </div>
+<!-- Где посылка по Казпочте (Наталья 15.12): фильтр работает вместе с поиском. -->
+<div class="bar" id="pf">
+  <span class="hint">Где посылка (Казпочта):</span>
+      <button type="button" class="pfb on" data-kinds="*">все (3)</button>
+      <button type="button" class="pfb" data-kinds="none_old">⚠ почта не принимала (1)</button>
+      <button type="button" class="pfb" data-kinds="expiring">⏳ кончается хранение (1)</button>
+      <button type="button" class="pfb" data-kinds="waiting expiring">📬 ждут в отделении (1)</button>
+      <button type="button" class="pfb" data-kinds="accepted transit">🚚 в пути (1)</button>
+  </div>
 <table>
-<tr><th></th><th>Посылка</th><th>Получатель</th><th>Чья посылка</th></tr>
-<tr class="" data-label="AP000008809KZ" data-find="AP000008809KZ 8809 77080008809">
+<tr><th></th><th>Посылка</th><th>Где посылка</th><th>Получатель</th><th>Чья посылка</th></tr>
+<tr class="" data-label="AP000008809KZ" data-find="AP000008809KZ 8809 77080008809" data-post="expiring">
   <td><input type="checkbox" name="sel[AP000008809KZ]" value="1" class="pick"
       data-ok="0"></td>
   <td><b>AP000008809KZ</b><div class="hint">загружено 14.10 18:00</div>
     <button type="button" class="trdel hint" data-track="AP000008809KZ">🗑 убрать трек</button></td>
+  <td class="post"><span class="st" style="color:#c92a2a">📬 ждёт клиента: Шымкент, отделение 160011, с 03.12, хранение до 18.12 - осталось 3 дн., напомните клиенту</span>
+    <div class="hint"><a href="https://post.kz/services/postal/AP000008809KZ" target="_blank" rel="noopener">на post.kz</a> · проверено 15.12 11:38</div></td>
   <td>Мадина Ахметова<div class="hint">8809 · +7 708 000 88 09</div>
     <div class="hint">Казахстан, г. Шымкент, ул. Тауке хана, 5</div></td>
   <td>
@@ -196,11 +211,13 @@
           на номер из накладной +7 708 000 88 09 — без карточки</label>
                   </td>
 </tr>
-<tr class="" data-label="AP000008800KZ" data-find="AP000008800KZ 8809 ">
+<tr class="" data-label="AP000008800KZ" data-find="AP000008800KZ 8809 " data-post="none_old">
   <td><input type="checkbox" name="sel[AP000008800KZ]" value="1" class="pick"
       data-ok="0"></td>
   <td><b>AP000008800KZ</b><div class="hint">загружено 14.10 18:00</div>
     <button type="button" class="trdel hint" data-track="AP000008800KZ">🗑 убрать трек</button></td>
+  <td class="post"><span class="st" style="color:#c92a2a">⚠ почта не принимала: накладная от 14.10, 61 дн.</span>
+    <div class="hint"><a href="https://post.kz/services/postal/AP000008800KZ" target="_blank" rel="noopener">на post.kz</a> · проверено 15.12 11:38</div></td>
   <td>Нурила Оспанова<div class="hint">8809 · </div>
     <div class="hint">Казахстан, г. Караганда, ул. Ерубаева, 8</div></td>
   <td>
@@ -211,11 +228,13 @@
           > эфир 14.10 · 8809 · +7 775 000 88 09 · готово к отправке · 6 500 ₸</label>
                         </td>
 </tr>
-<tr class="" data-label="AP000006666KZ" data-find="AP000006666KZ 6666 77770006666">
+<tr class="" data-label="AP000006666KZ" data-find="AP000006666KZ 6666 77770006666" data-post="transit">
   <td><input type="checkbox" name="sel[AP000006666KZ]" value="1" class="pick"
       data-ok="0"></td>
   <td><b>AP000006666KZ</b><div class="hint">загружено 14.10 18:00</div>
     <button type="button" class="trdel hint" data-track="AP000006666KZ">🗑 убрать трек</button></td>
+  <td class="post"><span class="st" style="color:#495057">🚚 в пути: Павлодар, сортировочный центр, 14.12 12:08</span>
+    <div class="hint"><a href="https://post.kz/services/postal/AP000006666KZ" target="_blank" rel="noopener">на post.kz</a> · проверено 15.12 11:38</div></td>
   <td>Ольга Ким<div class="hint">6666 · +7 777 000 66 66</div>
     <div class="hint">Казахстан, г. Павлодар, ул. Ленина, 1</div></td>
   <td>
@@ -235,7 +254,8 @@
 function picks() { return Array.prototype.slice.call(document.querySelectorAll('.pick')); }
 function picked() { return document.querySelectorAll('.pick:checked').length; }
 function upd() { var n = document.getElementById('n'); if (n) n.textContent = 'Выбрано: ' + picked(); }
-function visible(c) { return c.closest('tr').style.display !== 'none'; }
+// Видна ли строка: прячут поиск (style) и фильтр «Где посылка» (класс pf-hide, 15.12).
+function visible(c) { var tr = c.closest('tr'); return tr.style.display !== 'none' && !tr.classList.contains('pf-hide'); }
 function toast(t) {
   var el = document.getElementById('toast');
   el.textContent = t; el.style.display = 'block';
@@ -444,6 +464,16 @@ document.querySelectorAll('button.trdel').forEach(function (b) {
     });
     document.body.appendChild(f);
     f.submit();
+  });
+});
+// «Трек-коды»: фильтр «Где посылка» (Наталья 15.12); прячет классом, поэтому не мешает поиску.
+document.querySelectorAll('#pf .pfb').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var kinds = b.dataset.kinds.split(' ');
+    document.querySelectorAll('#pf .pfb').forEach(function (x) { x.classList.toggle('on', x === b); });
+    document.querySelectorAll('tr[data-post]').forEach(function (tr) {
+      tr.classList.toggle('pf-hide', kinds.indexOf('*') < 0 && kinds.indexOf(tr.dataset.post) < 0);
+    });
   });
 });
 // «Трек-коды»: отметить все уверенные совпадения; перед отправкой — подтверждение.
