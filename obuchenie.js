@@ -813,7 +813,7 @@ const ZT_RAZDELY = [
 // Добавочная часть (с 1.12.2026, Андрей «Да, от 8 шт»): модели, по которым магазину нужно меньше 8 шт и продаж меньше чем на 20 000 ₸.
 // «Добавить» кладёт модель целиком (все цвета и размеры) в раздел «Из добавочной части»; там - / + / удалить / вернуть, предел - свободное на складе (sv).
 const ZT_DOBCH = [
-  {t:'d1', m:'Кардиган крупной вязки', lot:'2611', art:'KRD-0915', site:1, cena:12900, e:1, s:[{c:'молочный', z:'S', k:1, sv:2, shk:'2900000002012'}, {c:'молочный', z:'M', k:2, sv:2, shk:'2900000002029'}, {c:'серый', z:'M', k:1, sv:3, shk:'2900000002036'}]},
+  {t:'d1', m:'Кардиган крупной вязки', lot:'2611', art:'KRD-0915', site:2, cena:12900, e:1, s:[{c:'молочный', z:'S', k:1, sv:2, shk:'2900000002012'}, {c:'молочный', z:'M', k:2, sv:2, shk:'2900000002029'}, {c:'серый', z:'M', k:1, sv:3, shk:'2900000002036'}]},
   {t:'d2', m:'Ремень кожаный', lot:'2598', art:'RMN-0311', cena:4900, e:1/3, s:[{c:'чёрный', z:'-', k:2, sv:4, shk:'2900000003019'}]},
 ];
 const ztTg = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
@@ -824,9 +824,53 @@ const _ztShk = [];
 function ztKnopki(spisok, site){
   const i = _ztShk.push(spisok) - 1;
   return `<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:2px">
+    ${site?`<button class="btn" style="min-height:44px;border:0;background:none;color:var(--blue,#2563eb);padding:0 6px" onclick="ztFoto(${i},${site})" onmouseenter="ztFotoMysh(this,${i})" onmouseleave="ztFotoMyshUshla()">Фото</button>`:''}
     <button class="btn" style="min-height:44px;border:0;background:none;color:var(--blue,#2563eb);padding:0 6px" onclick="ztShtrihkod(${i})">▥ ${spisok.length>1?'Штрихкоды':'Штрихкод'}</button>
     ${site?`<button class="btn" style="min-height:44px;border:0;background:none;color:var(--blue,#2563eb);padding:0 6px" onclick="alert('В программе откроется карточка этой вещи на сайте korea.kz в новой вкладке: с фото и сразу на нужном цвете. В тренажёре вещи выдуманные, поэтому ссылка никуда не ведёт.')">На сайте korea.kz</button>`:''}</div>`;
 }
+// «Фото» у вещи (с 15.12.2026, zayavki-sklad README «Фото вещи», Андрей: «в заявке продавцам тоже надо фотку»).
+// В боевой: окно с фото с сайта korea.kz, название и цвет, «Открыть на сайте korea.kz», «Закрыть», Esc; мышью - маленькое фото при наведении.
+// Кнопка есть, только если вещь есть на сайте. site:2 - на сайте нет снимка этого цвета, показан снимок модели.
+// Здесь вещи выдуманные: вместо фото рисунок-заглушка.
+function ztFotoKartinka(w){
+  return `<svg viewBox="0 0 120 120" width="${w}" height="${w}" role="img" aria-label="Фото вещи (в тренажёре - рисунок)" style="display:block;max-width:100%;height:auto;margin:0 auto;background:#f2f4f7;border-radius:8px"><path d="M42 18 L24 30 L14 52 L28 58 L32 48 L32 102 L88 102 L88 48 L92 58 L106 52 L96 30 L78 18 Q60 32 42 18 Z" fill="#cbd5e1" stroke="#94a3b8" stroke-width="2"/></svg>`;
+}
+window.ztFoto = function(i, site){
+  const spisok = _ztShk[i]; if(!spisok) return;
+  ztFotoMyshUshla();
+  tr.sobytie('act:zayavka_foto');
+  const v = spisok[0][0];
+  const fon = document.createElement('div');
+  fon.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:1000';
+  fon.innerHTML = `<div role="dialog" aria-modal="true" aria-labelledby="uch-zt-foto-zag" style="background:var(--card,#fff);color:inherit;border-radius:12px;padding:16px;width:min(100%,440px);max-height:calc(100vh - 32px);overflow:auto">
+    <h2 id="uch-zt-foto-zag" style="margin-top:0">${v[0]}, ${v[1]}</h2>${ztFotoKartinka(320)}`
+    + (site===2?`<p style="font-size:13px;color:var(--muted,#667085)">Фото модели с сайта, цвет может отличаться.</p>`:'')
+    + `<div class="rnote" style="font-size:12.5px;margin-top:8px">В тренажёре вещь выдуманная: вместо фото рисунок.</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px">
+    <button class="btn" style="min-height:44px;border:0;background:none;color:var(--blue,#2563eb);padding:0 6px" onclick="alert('В программе откроется карточка этой вещи на сайте korea.kz в новой вкладке. В тренажёре вещи выдуманные, поэтому ссылка никуда не ведёт.')">Открыть на сайте korea.kz</button>
+    <button class="btn bp" id="uch-zt-foto-zakryt" style="min-height:44px">Закрыть</button></div></div>`;
+  document.body.appendChild(fon);
+  const zakryt = ()=>{ fon.remove(); document.removeEventListener('keydown', klav); };
+  const klav = e=>{ if(e.key==='Escape') zakryt(); };
+  document.addEventListener('keydown', klav);
+  fon.addEventListener('click', e=>{ if(e.target===fon || e.target.id==='uch-zt-foto-zakryt') zakryt(); });
+  fon.querySelector('#uch-zt-foto-zakryt').focus();
+};
+// Наведение мышью - только где есть мышь, как в боевой: через 150 мс рядом маленькое фото, уходит вместе с мышью.
+const ZT_MYSH = !!(window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches);
+let _ztFotoPod = null, _ztFotoT = 0;
+window.ztFotoMyshUshla = function(){ clearTimeout(_ztFotoT); if(_ztFotoPod){ _ztFotoPod.remove(); _ztFotoPod = null; } };
+window.ztFotoMysh = function(btn, i){
+  if(!ZT_MYSH) return;
+  ztFotoMyshUshla();
+  _ztFotoT = setTimeout(()=>{
+    const r = btn.getBoundingClientRect();
+    _ztFotoPod = document.createElement('div');
+    _ztFotoPod.style.cssText = `position:fixed;left:${Math.min(r.left, innerWidth-150)}px;top:${r.bottom+4}px;background:var(--card,#fff);border:1px solid var(--border,#e5e7eb);border-radius:8px;padding:6px;box-shadow:0 4px 16px rgba(0,0,0,.15);z-index:999;pointer-events:none`;
+    _ztFotoPod.innerHTML = ztFotoKartinka(128);
+    document.body.appendChild(_ztFotoPod);
+  }, 150);
+};
 function ztEan13(kod){
   const L = ['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011'];
   const G = ['0100111','0110011','0011011','0100001','0011101','0111001','0000101','0010001','0001001','0010111'];
