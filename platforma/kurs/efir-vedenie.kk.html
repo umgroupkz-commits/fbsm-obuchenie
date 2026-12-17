@@ -1,0 +1,1229 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta name="kk-istochnik" content="e325be8f6235">
+<script src="../kurs-start.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex, nofollow">
+<title>Эфирді қалай жүргізу</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=PT+Serif:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+  :root {
+    --paper: #EFF2F0;
+    --panel: #FFFFFF;
+    --panel-2: #F7F9F8;
+    --ink: #15201B;
+    --muted: #5C6A64;
+    --line: #D2DAD5;
+    --line-soft: #E4EAE7;
+    --stamp: #22307E;
+    --stamp-soft: #E8EBF7;
+    --ok: #2C6640;
+    --ok-soft: #E4F0E7;
+    --bad: #9E2B25;
+    --bad-soft: #F7E7E5;
+    --warn: #8C5A0C;
+    --warn-soft: #F6EEDF;
+    --shadow: 0 1px 2px rgba(21, 32, 27, .06), 0 8px 24px -18px rgba(21, 32, 27, .5);
+    --serif: "PT Serif", Georgia, "Times New Roman", serif;
+    --sans: "Golos Text", "Segoe UI", system-ui, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", monospace;
+  }
+  :root:not([data-theme="light"]) {
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #10161A;
+      --panel: #171F24;
+      --panel-2: #1C252B;
+      --ink: #E7EEEA;
+      --muted: #99A8A2;
+      --line: #2B363D;
+      --line-soft: #222C32;
+      --stamp: #9DAEF5;
+      --stamp-soft: #1B2440;
+      --ok: #7FC08F;
+      --ok-soft: #172C1D;
+      --bad: #E8938C;
+      --bad-soft: #331917;
+      --warn: #D9A952;
+      --warn-soft: #2C2214;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 30px -20px rgba(0, 0, 0, .9);
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #10161A;
+    --panel: #171F24;
+    --panel-2: #1C252B;
+    --ink: #E7EEEA;
+    --muted: #99A8A2;
+    --line: #2B363D;
+    --line-soft: #222C32;
+    --stamp: #9DAEF5;
+    --stamp-soft: #1B2440;
+    --ok: #7FC08F;
+    --ok-soft: #172C1D;
+    --bad: #E8938C;
+    --bad-soft: #331917;
+    --warn: #D9A952;
+    --warn-soft: #2C2214;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 30px -20px rgba(0, 0, 0, .9);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 28px 20px 80px; }
+
+  /* ─── шапка ─── */
+  .masthead { display: flex; flex-direction: column; gap: 6px; margin-bottom: 22px; }
+  .eyebrow {
+    font-size: 11px; letter-spacing: .13em; text-transform: uppercase;
+    color: var(--muted); font-weight: 600;
+  }
+  h1 {
+    font-family: var(--serif); font-weight: 700; font-size: clamp(28px, 5vw, 40px);
+    line-height: 1.12; margin: 0; text-wrap: balance;
+  }
+  .lede { color: var(--muted); max-width: 60ch; margin: 2px 0 0; }
+
+  /* ─── рельс стадий: повторяет полосу стадий в карточке Битрикса ─── */
+  .rail { display: flex; gap: 3px; margin: 20px 0 26px; overflow-x: auto; padding-bottom: 4px; }
+  .rail button {
+    flex: 1 1 0; min-width: 84px; border: 0; cursor: default;
+    background: var(--line-soft); color: var(--muted);
+    font: 600 11px/1.25 var(--sans); letter-spacing: .02em;
+    padding: 9px 8px; text-align: left;
+    clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 0 100%);
+  }
+  .rail button:first-child { border-radius: 4px 0 0 4px; }
+  .rail button.done { background: var(--stamp-soft); color: var(--stamp); }
+  .rail button.now { background: var(--stamp); color: #fff; }
+  .rail button.can { cursor: pointer; }
+  .rail button.can:hover { filter: brightness(.97); }
+  .rail button:focus-visible { outline: 2px solid var(--stamp); outline-offset: 2px; }
+
+  /* ─── шаг ─── */
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+    box-shadow: var(--shadow); padding: 26px 28px 24px;
+  }
+  .card h2 {
+    font-family: var(--serif); font-size: 25px; line-height: 1.2; margin: 4px 0 14px;
+    text-wrap: balance;
+  }
+  .card h3 {
+    font-size: 12px; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--muted); margin: 22px 0 8px; font-weight: 600;
+  }
+  .card p { margin: 0 0 12px; max-width: 64ch; }
+  .card ul { margin: 0 0 12px; padding-left: 20px; }
+  .card li { margin-bottom: 6px; max-width: 62ch; }
+  .card strong { font-weight: 600; }
+  code {
+    font-family: var(--mono); font-size: .88em; background: var(--panel-2);
+    border: 1px solid var(--line-soft); border-radius: 4px; padding: 1px 5px;
+  }
+
+  .robot, .pitfall {
+    border-left: 3px solid var(--stamp); background: var(--panel-2);
+    padding: 12px 16px; margin: 14px 0; border-radius: 0 6px 6px 0;
+  }
+  .robot p, .pitfall p { margin: 0; max-width: 60ch; }
+  .robot .tag, .pitfall .tag {
+    display: block; font-size: 11px; letter-spacing: .1em; text-transform: uppercase;
+    font-weight: 600; color: var(--stamp); margin-bottom: 4px;
+  }
+  .pitfall { border-left-color: var(--warn); }
+  .pitfall .tag { color: var(--warn); }
+
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+  .scroller { overflow-x: auto; margin: 6px 0 14px; }
+  th, td { text-align: left; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+  th { font-size: 11px; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+
+  /* ─── проверка внутри шага ─── */
+  .check { margin-top: 24px; border-top: 1px dashed var(--line); padding-top: 18px; }
+  .check .q { font-weight: 600; margin: 0 0 10px; max-width: 62ch; }
+  .opts { display: flex; flex-direction: column; gap: 7px; }
+  .opt {
+    display: flex; gap: 10px; align-items: flex-start; width: 100%; text-align: left;
+    background: var(--panel-2); border: 1px solid var(--line); border-radius: 7px;
+    padding: 10px 13px; font: 400 15px/1.45 var(--sans); color: var(--ink); cursor: pointer;
+  }
+  .opt:hover:not([disabled]) { border-color: var(--stamp); }
+  .opt:focus-visible { outline: 2px solid var(--stamp); outline-offset: 2px; }
+  .opt .mark { font-family: var(--mono); font-size: 12px; color: var(--muted); padding-top: 2px; }
+  .opt.right { background: var(--ok-soft); border-color: var(--ok); }
+  .opt.right .mark { color: var(--ok); }
+  .opt.wrong { background: var(--bad-soft); border-color: var(--bad); }
+  .opt.wrong .mark { color: var(--bad); }
+  .verdict { margin: 12px 0 0; font-size: 14.5px; max-width: 62ch; }
+  .verdict.ok { color: var(--ok); }
+  .verdict.no { color: var(--bad); }
+
+  /* ─── подвал шага ─── */
+  .foot { display: flex; align-items: center; gap: 14px; margin-top: 22px; flex-wrap: wrap; }
+  .btn {
+    font: 600 15px/1 var(--sans); border-radius: 8px; padding: 12px 20px;
+    border: 1px solid var(--stamp); background: var(--stamp); color: #fff; cursor: pointer;
+  }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+  .btn.ghost { background: transparent; color: var(--stamp); }
+  .btn:focus-visible { outline: 2px solid var(--stamp); outline-offset: 2px; }
+  .hint { color: var(--muted); font-size: 13.5px; }
+
+  /* ─── экзамен ─── */
+  .qbox { border: 1px solid var(--line); border-radius: 9px; padding: 18px 20px; margin-bottom: 12px; background: var(--panel-2); }
+  .qnum { font: 600 11px/1 var(--mono); color: var(--muted); letter-spacing: .06em; }
+  .qbox .q { margin: 8px 0 12px; font-weight: 600; }
+  .score {
+    display: flex; gap: 26px; align-items: baseline; flex-wrap: wrap;
+    border-top: 1px solid var(--line); padding-top: 18px; margin-top: 18px;
+  }
+  .score b { font-family: var(--serif); font-size: 34px; font-variant-numeric: tabular-nums; }
+
+  /* ─── сертификат ─── */
+  .cert {
+    border: 1px solid var(--stamp); border-radius: 10px; background: var(--panel);
+    padding: 26px 28px; position: relative; overflow: hidden;
+  }
+  .cert::after {
+    content: ""; position: absolute; right: -34px; bottom: -34px;
+    width: 168px; height: 168px; border: 8px double var(--stamp);
+    border-radius: 50%; opacity: .10; pointer-events: none;
+  }
+  .cert h2 { font-family: var(--serif); margin: 0 0 4px; font-size: 24px; }
+  .cert .who { font-family: var(--serif); font-size: 22px; margin: 14px 0 2px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px 22px; margin: 18px 0 6px; }
+  .grid div span {
+    display: block; font-size: 11px; letter-spacing: .09em; text-transform: uppercase;
+    color: var(--muted); font-weight: 600; margin-bottom: 2px;
+  }
+  .grid div b { font-weight: 600; font-variant-numeric: tabular-nums; }
+  canvas.certimg {
+    display: block; width: 100%; max-width: 560px; height: auto;
+    border-radius: 10px; margin: 18px 0 6px; box-shadow: 0 2px 10px rgba(0,0,0,.14);
+  }
+  .codebox {
+    font-family: var(--mono); font-size: 19px; font-weight: 600; letter-spacing: .04em;
+    color: var(--stamp); background: var(--stamp-soft); border: 1px dashed var(--stamp);
+    border-radius: 8px; padding: 12px 16px; margin: 16px 0 6px; word-break: break-all;
+  }
+  .wa {
+    display: inline-flex; align-items: center; gap: 9px; text-decoration: none;
+    background: #1E8E5A; color: #fff; border: 0; border-radius: 8px;
+    padding: 13px 20px; font: 600 15px/1 var(--sans);
+  }
+  .wa:focus-visible { outline: 2px solid var(--stamp); outline-offset: 2px; }
+
+  input[type="text"] {
+    font: 400 15px/1.3 var(--sans); color: var(--ink); background: var(--panel-2);
+    border: 1px solid var(--line); border-radius: 7px; padding: 11px 13px; width: 100%;
+  }
+  input[type="text"]:focus-visible { outline: 2px solid var(--stamp); outline-offset: 1px; }
+  label.f { display: block; margin-bottom: 14px; max-width: 420px; }
+  label.f span {
+    display: block; font-size: 11px; letter-spacing: .09em; text-transform: uppercase;
+    color: var(--muted); font-weight: 600; margin-bottom: 5px;
+  }
+
+  details.verify { margin-top: 34px; border-top: 1px solid var(--line); padding-top: 18px; }
+  details.verify summary {
+    cursor: pointer; font-size: 13px; color: var(--muted); font-weight: 600;
+    letter-spacing: .04em;
+  }
+  details.verify > div { margin-top: 16px; }
+
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  @media (prefers-reduced-motion: no-preference) {
+    .card, .cert { transition: box-shadow .2s ease; }
+  }
+  @media (max-width: 560px) {
+    .card { padding: 20px 18px; }
+    .rail button { min-width: 64px; font-size: 10px; }
+  }
+  .video-glavy { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 18px; }
+  .video-glavy .btn { padding: 8px 12px; font-size: 13px; }
+  .primer, .keis { margin: 14px 0; padding: 12px 14px; border-radius: 8px; border-left: 3px solid var(--ok); background: var(--ok-soft); }
+  .keis { border-left-color: var(--stamp); background: var(--stamp-soft); }
+  .primer .tag, .keis .tag { display: block; font-size: 11px; letter-spacing: .09em; text-transform: uppercase; font-weight: 600; margin-bottom: 6px; color: var(--ok); }
+  .keis .tag { color: var(--stamp); }
+  .primer p, .keis p { margin: 0 0 6px; max-width: 62ch; }
+  .keis details, details.razbor { margin-top: 6px; }
+  .keis summary, details.razbor summary { cursor: pointer; font-weight: 600; color: var(--stamp); }
+  details.razbor { padding: 10px 14px; border: 1px dashed var(--line); border-radius: 8px; margin: 12px 0; }
+  .hangyl { font-size: 1.08em; }
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead">
+    <div class="eyebrow">FBSM · эфирлер · тікелей эфирдегі сату техникасы</div>
+    <h1>Эфирді қалай жүргізу</h1>
+    <p class="lede">Тікелей эфирде сатудың 5 қадамы: сіз көрсетіп қана қоймай, сатасыз, дайындық, қыздыру және қайталаулар, киімді қалай көрсету керек (өлшемдері, матасы, тігістері, фурнитурасы), адал сату және кадр сыртындағы жұмыс, ажиотаж және чатпен жұмыс. Әр қадамда - желінің негізін қалаушының видеосы және сұрақ. «Тапсырыстар» терезесінде тапсырыстарды рәсімдеу жолы «Эфирден түскен тапсырыстарды растау терезесі» атты бөлек курста түсіндіріледі. Соңында емтихан: 10 сұрақ, 8 дұрыс жауаптан бастап сынақтан өтіп, сертификат аласыз.</p>
+  </header>
+
+  <nav class="rail" id="rail" aria-label="Оқу барысы"></nav>
+  <main id="stage"></main>
+
+  <details class="verify">
+    <summary>Сертификатты тексеру - басшыға арналған</summary>
+    <div>
+      <p class="hint" style="max-width:60ch">Адам жіберген деректерді енгізіп, кодты салыстырыңыз. Код тегінен, күннен және нәтижеден есептеледі - бірдеңе өзгертілсе, ол сәйкес келмейді.</p>
+      <label class="f"><span>Сертификаттағы аты-жөні</span><input type="text" id="vName" autocomplete="off"></label>
+      <label class="f"><span>Күні (КК.АА.ЖЖЖЖ)</span><input type="text" id="vDate" inputmode="numeric" autocomplete="off"></label>
+      <label class="f"><span>Нәтиже (мысалы, 9/10)</span><input type="text" id="vScore" autocomplete="off"></label>
+      <label class="f"><span>Код</span><input type="text" id="vCode" autocomplete="off" spellcheck="false"></label>
+      <button class="btn ghost" id="vBtn" type="button">Салыстыру</button>
+      <p class="verdict" id="vOut" role="status"></p>
+    </div>
+  </details>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var VERSION = "ред.1 · 17.12.2026";
+  var VERSION_PREV = [];   // сертификаты прежней редакции продолжают сверяться
+  var CERT_PODPIS = "Эфирді қалай жүргізу";
+  var KURS_NAZV = "Дауыспен сату, дайындық пен қыздыру, киімді көрсету, адал сату, ажиотаж және чат";
+  var PHONE = "77771865433";
+  var DWELL = 20000;          // столько миллисекунд шаг должен побыть открытым
+  var EXAM_SIZE = 10;
+  var PASS = 8;
+
+  /* ─────────────────── содержание ─────────────────── */
+
+  var STEPS = [
+ {
+  "rail": "Эфир жүргізушісі",
+  "title": "Эфирді қалай жүргізу керек: сіз көрсетіп қана қоймай, сатасыз",
+  "html": "<p>Бұл курс - <strong>эфирді қалай жүргізу</strong> туралы: тікелей эфирде дауыспен, киімді көрсету және адалдық арқылы қалай сату керек. Тапсырыстарды «Тапсырыстар» терезесінде рәсімдеу жолы «Эфирден түскен тапсырыстарды растау терезесі» атты бөлек курста түсіндіріледі.</p><p>Видеода желінің негізін қалаушы тікелей эфирде қалай сату керектігін айтады.</p><div class=\"video-blok\"><video data-vid=\"efir-vedushchiy.mp4\" controls playsinline preload=\"metadata\" style=\"width:100%;border-radius:8px;background:#000\"></video><p class=\"hint video-net\" hidden>Курс «Оқыту» бөлімінен (Битрикс немесе жеке сілтеме арқылы) іске қосылғанда, видео ашылады.</p><div class=\"video-glavy\"><button type=\"button\" class=\"btn ghost\" data-t=\"0\">0:00 Көрермен көзімен</button><button type=\"button\" class=\"btn ghost\" data-t=\"90\">1:30 Дауыспен сату</button><button type=\"button\" class=\"btn ghost\" data-t=\"187\">3:07 Көңіл күй</button><button type=\"button\" class=\"btn ghost\" data-t=\"264\">4:24 Instagram және TikTok</button></div></div><ul><li><strong>Экранның арғы жағындағы көрермен үшін ойлаңыз</strong>. Ол киімді ұстап көре алмайды, сондықтан сіз бәрін айтып беруіңіз керек: өлшемін, ұзындығын, көлемін, матасын, созылатын-созылмайтынын, ерлер мен әйелдерге қалай жарасатынын.</li><li><strong>Жүргізуші - модель емес, сатушы.</strong> Киімді киіп көрсету жеткіліксіз - ол туралы айтып, құндылығын түсіндіру керек.</li><li><strong>Сатылым көңіл күйге байланысты</strong>, ал көңіл күй камера арқылы беріледі. Адамдар әлеуметтік желілерге демалу үшін келеді: белсенді, мейірімді жүргізуші олардың назарын ұстап тұрады.</li><li><strong>TikTok</strong> жаңа аудиторияны тартады, онда арзанырақ киімдерді ықыласпен сатып алады. <strong>Instagram</strong> - жазылушылар, олар қымбатырақ киімдерді де сатып алады.</li></ul><div class=\"pitfall\"><span class=\"tag\">Бұлай істеуге болмайды</span><p>Киімді киіп алып, камера алдында үндемей тұру: «міне, лонгслив, бағасы осынша». Көрермен не сатып алып жатқанын түсінбейді.</p></div>",
+  "check": {
+   "q": "Эфир жүргізушісінің модельден айырмашылығы неде?",
+   "opts": [
+    "Еш айырмашылығы жоқ, бастысы - затты әдемі кию",
+    "Ол сатады: зат туралы айтып, оның құндылығын жеткізеді",
+    "Ол тек чатта жауап береді",
+    "Ол заттарды кимейді"
+   ],
+   "right": 1,
+   "why": "Эфир жүргізушісі - сатушы: көрермен затты ұстап көре алмайды, сондықтан ол туралы бәрін сіздің сөзіңізден біледі."
+  }
+ },
+ {
+  "rail": "Қыздыру",
+  "title": "Дайындық, қыздыру және қайталау",
+  "html": "<div class=\"video-blok\"><video data-vid=\"efir-podgotovka.mp4\" controls playsinline preload=\"metadata\" style=\"width:100%;border-radius:8px;background:#000\"></video><p class=\"hint video-net\" hidden>Видео курс «Оқыту» бөлімінен (Битриксте немесе жеке сілтеме арқылы) іске қосылғанда ашылады.</p><div class=\"video-glavy\"><button type=\"button\" class=\"btn ghost\" data-t=\"0\">0:00 Эфир жоспары</button><button type=\"button\" class=\"btn ghost\" data-t=\"46\">0:46 Қыздыру</button><button type=\"button\" class=\"btn ghost\" data-t=\"104\">1:44 Тағы бір рет көрсетіңіз</button><button type=\"button\" class=\"btn ghost\" data-t=\"180\">3:00 Ең маңыздысын қайталаңыз</button><button type=\"button\" class=\"btn ghost\" data-t=\"279\">4:39 Анонстар</button></div></div><h3>Эфир жоспары</h3><p>Алдыңызға жоспар қойыңыз: жеңілдіктегі заттарды ғана емес, <strong>жеңілдіксіз тауарды</strong> және қоймада ұзақ жатқан <strong>«тереңдікті»</strong> де сату. Жеңілдіктегі заттар эфирдің басында қыздыру үшін жақсы өтеді.</p><h3>Қыздыру</h3><p><strong>Алғашқы 30-60 минут - қыздыру</strong>: көрермендер жиналып, тауарларға назар аударады, сатылым аз болады. Бұл қалыпты жағдай. Құндылығын жеткізіңіз, заттарды көрсетіңіз, мойымаңыз.</p><h3>Қайталаңыз</h3><p>Аудитория үнемі ауысып отырады: TikTok-та бір эфирге мыңдаған адам кіреді, ал бір мезгілде он адам көреді. Сондықтан бұрын көрсеткен заттарға қайта оралып, ең маңызды ақпаратты жүйелі түрде қайталаңыз: WhatsApp арқылы қалай тапсырыс беруге болады, жеткізу қалай жүзеге асырылады. Тотықұс сияқты қайталамай, әртүрлі сөздермен айтыңыз.</p><h3>Анонс</h3><p>Эфир алдында Telegram және WhatsApp топтарында үлгі бойынша Instagram және TikTok-қа сілтемелері бар анонс жариялаңыз. Telegram-дағы анонсты эфирден кейін өшіреміз. Анонста немесе эфирдің басында көрермендерден сантиметр алып, өздерін (белін, кеудесін) немесе сүйікті шалбарын өлшеуді сұраңыз - осылайша оларға өлшем таңдау оңайырақ болады.</p><div class=\"keis\"><span class=\"tag\">Кейс</span><p>Эфир басталғанына 40 минут болды, екі зат сатылды. Эфир жүргізушісі камераға: «Бүгін ешкім ештеңе алмай жатыр» - дейді де, бұрынғы заттарға оралмай, жаңа заттарды жылдам көрсете бастайды.</p><details><summary>Талдау</summary><p>Екі қателік бар. Бірінші сағат - қыздыру, бұл қалыпты жағдай. Камера алдында шағымдануға болмайды: көңіл күй көрермендерге беріледі. Сондай-ақ заттарды қайта көрсету керек: қазір көріп отырғандардың жартысы алдыңғы көрсетілімді көрген жоқ.</p></details></div>",
+  "check": {
+   "q": "Эфирде неліктен ең маңызды ақпаратты қайталап, заттарға қайта оралу керек?",
+   "opts": [
+    "Көрермендер үнемі ауысып отырады: жаңадан қосылғандар бұрын не көрсетілгенін көрген жоқ",
+    "Эфир ұзағырақ болуы үшін",
+    "TikTok осыны талап етеді",
+    "Қажеті жоқ, бәрі бәрін естіді"
+   ],
+   "right": 0,
+   "why": "TikTok-та эфирге мыңдаған адам кіріп шығады, бірақ бір уақытта аз ғана адам көреді."
+  }
+ },
+ {
+  "rail": "Затты көрсету",
+  "title": "Затты көрсету: өлшемдер, мата, тігістер, фурнитура",
+  "html": "<div class=\"video-blok\"><video data-vid=\"efir-pokaz-veshchi.mp4\" controls playsinline preload=\"metadata\" style=\"width:100%;border-radius:8px;background:#000\"></video><p class=\"hint video-net\" hidden>Видео курс «Оқыту» бөлімінен (Битриксте немесе жеке сілтеме арқылы) іске қосылғанда ашылады.</p><div class=\"video-glavy\"><button type=\"button\" class=\"btn ghost\" data-t=\"0\">0:00 Өлшемдер мен мата</button><button type=\"button\" class=\"btn ghost\" data-t=\"220\">3:40 Фурнитура және құрамы</button><button type=\"button\" class=\"btn ghost\" data-t=\"300\">5:00 Худи: капюшон, флис, тігістер</button><button type=\"button\" class=\"btn ghost\" data-t=\"461\">7:41 Made in Korea, мақта, баспа</button></div></div><h3>Өлшемдер - әр эфирде</h3><ul><li>Шалбар: созылмаған кездегі және <strong>орташа</strong> созылған кездегі бел айналымының жартысы (сәл ғана емес және барынша емес). Мысалы, 43 см, орташа созылғанда 45-46 см - «Бел айналымы 90 см» деп айтыңыз. Көп адам өз белінің айналымын біледі.</li><li>Бұйымның ұзындығы: «Толық ұзындығы 90 см». Шалбардың балағын қысқартып тігуге немесе ұзартуға болатынын айтыңыз.</li><li>Худи: созылмаған кездегі кеуде айналымының жартысы, мысалы 64 см. Өзіңіз киіп көріңіз: «Үстімде M, L өлшеміне де еркін келеді».</li></ul><h3>Нені көрсету керек</h3><ul><li>Матаны жақыннан, ішкі бетін (флис, түкті ішкі беті), заттаңбадағы құрамын көрсетіңіз - «Материалдар мен киім» курсын қараңыз.</li><li><strong>Тігістерді - жақсы болса көрсетіңіз.</strong> Бюджеттік заттың тігістеріне көп тоқталмаңыз - бағасы туралы айтыңыз.</li><li>Фурнитураны, бекітпелерді, тігістердің өңделуін, логотипі бар заттаңбалар мен сырғытпаларды көрсетіңіз: бренд бөлшектерді мұқият ойластырса, зат қымбатырақ көрінеді.</li><li>«Made in Korea» және заттаңбадағы күтім жасау ережелері - бұлар да артықшылық.</li></ul><div class=\"robot\"><span class=\"tag\">Ең бастысы</span><p>Әр бөлшектің пайдасын түсіндіріңіз: қос қабатты капюшон - көлемді, әдемі тұрады әрі жылытады, бас киімсіз жүруге болады; бауын тартсаңыз - жел өткізбейді; жабық тігіс - денеге батпайды; сурет матаға сіңірілген - ажырап түспейді; резеңкелі манжеттер - бүрмелеп киюге болады.</p></div>",
+  "check": {
+   "q": "Шалбардың орташа созылған кездегі жартылай айналымы - 45 см. Көрермендерге белдің қандай айналымын айту керек?",
+   "opts": [
+    "45 см",
+    "135 см",
+    "Айтпау керек, киіп көрсін",
+    "Шамамен 90 см"
+   ],
+   "right": 3,
+   "why": "Жартылай айналымды екіге көбейтеміз: 45 × 2 = 90 см."
+  }
+ },
+ {
+  "rail": "Адалдық",
+  "title": "Адал сату және кадр сыртындағы жұмыс",
+  "html": "<div class=\"video-blok\"><video data-vid=\"efir-chestno.mp4\" controls playsinline preload=\"metadata\" style=\"width:100%;border-radius:8px;background:#000\"></video><p class=\"hint video-net\" hidden>Видео курс «Оқыту» бөлімінен (Битриксте немесе жеке сілтеме арқылы) іске қосылғанда ашылады.</p><div class=\"video-glavy\"><button type=\"button\" class=\"btn ghost\" data-t=\"0\">0:00 Өлшемдер мен құрамы</button><button type=\"button\" class=\"btn ghost\" data-t=\"93\">1:33 Адал сату</button><button type=\"button\" class=\"btn ghost\" data-t=\"206\">3:26 Кадр сыртындағы жұмыс</button></div></div><ul><li><strong>Заттаңбаны жақыннан көрсетіңіз</strong> - бұл адалдық әрі біздің ерекшелігіміз. Өтірік айтсаңыз, сатып алушы затты алғаннан кейін заттаңбаны оқып, тауарды қайтарады және жағымсыз пікір қалдырады. Қайтарымдар мен жағымсыз пікірлер адал әңгімеге қарағанда көбірек күш пен уақытты алады.</li><li>Эфирдің мақсаты - тауарды <strong>сатып алып, қайтармауы</strong>. «Тықпалау» емес, лайықтысын таңдап беру.</li><li>Құрамы заттың жеңілдіксіз бағасын түсіндіреді: «Мұнда жүн мен нейлон бар - жылы, ал нейлон тікенектілігін азайтады». Бағасы төмен заттың да құндылығын көрсетіңіз: масс-маркетте мұндай құрам 3-4 есе қымбат тұрады.</li><li>Клиенттеріңізді біліңіз: өлшемдерін, никтерін, телефон нөмірінің соңғы 4 цифрын. «Сізге бұл модель келмейді, ал мынау келеді - алыңыз» - сенім осылай артады.</li></ul><h3>Стримердің жолы</h3><p>Алдымен - <strong>кадр сыртындағы жұмыс</strong>: эфирден кейін клиенттермен хат алмасу, олардың өтініші бойынша өлшемдер алу, тауарды қаптау. Сіз клиенттерді және олардың өлшемдерін танисыз, олар сізді таниды. Содан кейін кадрға «өз» көрермендеріңіз үшін шығасыз. Уақыт өте келе тәжірибелі эфир жүргізушісіне оның эфирлерін өңдейтін менеджер беріледі.</p>",
+  "check": {
+   "q": "Құрамы аса ұтымды болмаса да, заттаңбаны неге жақыннан көрсету керек?",
+   "opts": [
+    "Қажеті жоқ",
+    "Заң солай талап етеді",
+    "Адалдық үшін: әйтпесе сатып алушы заттаңбаны үйде оқып, тауарды қайтарады және жағымсыз пікір қалдырады",
+    "Үзілісті толтыру үшін"
+   ],
+   "right": 2,
+   "why": "Бізге тауарды сатып алып, қайтармағаны керек. Құрамды адал көрсету - біздің ерекшелігіміздің бір бөлігі."
+  }
+ },
+ {
+  "rail": "Ажиотаж және чат",
+  "title": "Ажиотаж және чатпен жұмыс",
+  "html": "<div class=\"video-blok\"><video data-vid=\"efir-azhiotazh-chat.mp4\" controls playsinline preload=\"metadata\" style=\"width:100%;border-radius:8px;background:#000\"></video><p class=\"hint video-net\" hidden>Видео курс «Оқыту» бөлімінен (Битриксте немесе жеке сілтеме арқылы) іске қосылғанда ашылады.</p><div class=\"video-glavy\"><button type=\"button\" class=\"btn ghost\" data-t=\"0\">0:00 Ажиотаж</button><button type=\"button\" class=\"btn ghost\" data-t=\"89\">1:29 «Басқа әлеуметтік желіде алып жатыр» тәсілі</button><button type=\"button\" class=\"btn ghost\" data-t=\"208\">3:28 Үндемей қалмау</button></div></div><h3>Ажиотаж</h3><p>Сатып алу басталғанда, адамдар қызып алып сатып алады - осы сәтте жеңілдіксіз тауарды да, жаңа түскен тауарды да көрсетіңіз. Жеңілдіктегі және жаңа тауарларды кезектестіріп, ажиотажды сақтаңыз. Оны жеңілдіксіз де тудыруды үйреніңіз - бұл дағды.</p><p>Видеода желінің негізін қалаушы «жасанды ажиотаж» тәсілі туралы айтып, бірден ескертеді: өзі бұл тәсілді қолданбайды және алдауға қарсы. Егер мұндай тәсіл сатып алушының наразылығын бір рет болса да тудырса - оны қолданбаңыз.</p><h3>Үндемей қалмаңыз</h3><ul><li>Хабарламаларды үнсіз күтпеңіз. Эфир жүргізушісі радио мен теледидардағыдай үнемі сөйлеп тұрады.</li><li>Камерадан алыстасаңыз - оны өзіңізге бұрып, не істеп жатқаныңызды айтып отырыңыз: «Сіз үшін іздеп жатырмын… О, жаңа зат!»</li><li>Аудитория жиналғанша, бүгін болған бір оқиғаны айтып беріңіз, кімнің қай қаладан екенін сұраңыз, жаңадан келгендерге қалай тапсырыс беру керектігін түсіндіріңіз.</li><li>Бірақ эфир - киім туралы: көрермендер «көрсетіңіз!» деп күтеді. Әңгіме мен көрсетілімнің тепе-теңдігін сақтаңыз.</li></ul>",
+  "check": {
+   "q": "Сіз көрерменге арналған затты іздеу үшін камерадан алыстап кеттіңіз. Қалай істеген дұрыс?",
+   "opts": [
+    "Тапқанша үндемей іздеу",
+    "Камераны өзіңізге бұрып, не істеп жатқаныңызды түсіндіру",
+    "Эфирді паузаға қою",
+    "Музыка қосу"
+   ],
+   "right": 1,
+   "why": "Эфир жүргізушісі үнемі сөйлеп тұрады, көрермендер не болып жатқанын көреді."
+  }
+ }
+];
+
+  var BANK = [
+ {
+  "s": 0,
+  "q": "Эфир көрермені зат туралы тек эфир жүргізушісінің сөзінен нені біледі?",
+  "o": [
+   "Ештеңе, ол бәрін өзі көреді",
+   "Өлшемін, ұзындығын, көлемін, матасын, созыла ма, үстінде қалай тұратынын",
+   "Тек бағасын",
+   "Тек брендін"
+  ],
+  "r": 1
+ },
+ {
+  "s": 0,
+  "q": "Эфир жүргізушісінің көңіл-күйі эфирге қалай әсер етеді?",
+  "o": [
+   "Ешқалай",
+   "Камера арқылы көрермендерге беріліп, сатылым көлемін анықтайды",
+   "Тек TikTok-қа әсер етеді",
+   "Тек Instagram-да маңызды"
+  ],
+  "r": 1
+ },
+ {
+  "s": 0,
+  "q": "TikTok аудиториясы Instagram аудиториясынан несімен ерекшеленеді?",
+  "o": [
+   "Ешнәрсемен",
+   "TikTok - жаңа аудитория, арзанырақ тауарларды ықыласпен сатып алады; Instagram - жазылушылар, қымбатырақ тауарларды да алады",
+   "TikTok-та тек қымбат тауарлар сатып алынады",
+   "Instagram-да ешкім ештеңе сатып алмайды"
+  ],
+  "r": 1
+ },
+ {
+  "s": 0,
+  "q": "Эфирде затты қалай көрсетуге БОЛМАЙДЫ?",
+  "o": [
+   "Матасы мен үстінде қалай тұратыны туралы айтып беру",
+   "Үндемей киіп, бағасын атау",
+   "Ішкі жағын көрсету",
+   "Өлшемдерін алу"
+  ],
+  "r": 1
+ },
+ {
+  "s": 0,
+  "q": "Эфир жүргізушісі - бұл...",
+  "o": [
+   "Заттарды киіп көрсететін модель",
+   "Зат туралы айтып, оның құндылығын жеткізетін сатушы",
+   "Камера операторы",
+   "Чат әкімшісі"
+  ],
+  "r": 1
+ },
+ {
+  "s": 1,
+  "q": "Эфирдің қыздыру (екпін алу) кезеңі әдетте қанша уақытқа созылады?",
+  "o": [
+   "5 минут",
+   "30-60 минут",
+   "Бүкіл эфир бойы",
+   "Қыздыру (екпін алу) кезеңі болмайды"
+  ],
+  "r": 1
+ },
+ {
+  "s": 1,
+  "q": "Стримерге эфир кезінде жеңілдіктегі тауардан басқа нені сату маңызды?",
+  "o": [
+   "Тек жеңілдіктегі тауарды",
+   "Жеңілдігі жоқ тауарды және қоймада жатқан «тереңдіктегі» тауарды",
+   "Тек жаңа түскен тауарларды",
+   "Ештеңе, бастысы - аудиторияны қамту"
+  ],
+  "r": 1
+ },
+ {
+  "s": 1,
+  "q": "Эфир анонсы қайда жарияланады?",
+  "o": [
+   "Тек стористе",
+   "Instagram және TikTok сілтемелері бар шаблон бойынша Telegram және WhatsApp топтарында",
+   "Ешқайда",
+   "Битриксте"
+  ],
+  "r": 1
+ },
+ {
+  "s": 1,
+  "q": "Эфирден кейін Telegram-дағы анонсты не істеу керек?",
+  "o": [
+   "Мәңгіге қалдыру",
+   "Жою",
+   "Клиенттерге жіберу",
+   "Бекітіп қою"
+  ],
+  "r": 1
+ },
+ {
+  "s": 1,
+  "q": "Эфир алдында көрермендерден не істеуді сұрау керек?",
+  "o": [
+   "Лайк басу",
+   "Өлшеуіш таспаны алып, өз дене өлшемдерін немесе сүйікті шалбарының өлшемдерін алу",
+   "Қосымшаны жүктеп алу",
+   "Ештеңе"
+  ],
+  "r": 1
+ },
+ {
+  "s": 1,
+  "q": "Сіз затты 20 минут бұрын көрсеттіңіз. Оны қайта көрсету керек пе?",
+  "o": [
+   "Жоқ, бәрі көрді",
+   "Иә: көрермендер ауысып тұрады, жаңадан қосылғандар оны көрген жоқ",
+   "Тек сұраса ғана",
+   "Тек Instagram-да"
+  ],
+  "r": 1
+ },
+ {
+  "s": 2,
+  "q": "Резеңкелі шалбардың бел тұсының жартылай айналымын қалай өлшеу керек?",
+  "o": [
+   "Барынша созу",
+   "Созбай және орташа созып өлшеу",
+   "Тек созбай өлшеу",
+   "Өлшемеу"
+  ],
+  "r": 1
+ },
+ {
+  "s": 2,
+  "q": "Созылмаған кезде худидің кеуде тұсының жартылай айналымы 64 см. Киімнің толық айналымы қанша?",
+  "o": [
+   "64 см",
+   "128 см",
+   "32 см",
+   "96 см"
+  ],
+  "r": 1
+ },
+ {
+  "s": 2,
+  "q": "Заттың бағасы қолжетімді, тігістері қарапайым. Қалай істеген дұрыс?",
+  "o": [
+   "Тігістерін жақыннан көрсету",
+   "Тігістерге көп тоқталмай, бағасы туралы айту",
+   "Тігістері керемет деп айту",
+   "Затты көрсетпеу"
+  ],
+  "r": 1
+ },
+ {
+  "s": 2,
+  "q": "Қос қабатты капюшон туралы не айту керек?",
+  "o": [
+   "Ештеңе",
+   "Көлемді, әдемі тұрады әрі жылытады - бас киім кимей-ақ жүруге болады",
+   "Ауыр екенін",
+   "Сәнді екенін"
+  ],
+  "r": 1
+ },
+ {
+  "s": 2,
+  "q": "Заттаңбалар мен логотипі бар сыдырма жүгірткілерін не үшін көрсету керек?",
+  "o": [
+   "Қажеті жоқ",
+   "Брендтің ойластырылған бөлшектері сатып алушыға затты қымбатырақ етіп көрсетеді",
+   "Өлшемін тексеру үшін",
+   "1С солай талап етеді"
+  ],
+  "r": 1
+ },
+ {
+  "s": 3,
+  "q": "Эфирдің мақсаты қандай?",
+  "o": [
+   "Қандай жолмен болсын сату",
+   "Сатып алуы және қайтармауы үшін",
+   "Көрермен жинау",
+   "Уақыт өткізу"
+  ],
+  "r": 1
+ },
+ {
+  "s": 3,
+  "q": "Эфирде құрамын жақсырақ етіп көрсетіп айтса, не болады?",
+  "o": [
+   "Ештеңе",
+   "Сатып алушы үйде заттаңбаны оқиды - тауарды қайтарып, нашар пікір қалдырады",
+   "Ұзақ уақыт бойы сатылым көп болады",
+   "Брендтен жеңілдік"
+  ],
+  "r": 1
+ },
+ {
+  "s": 3,
+  "q": "Стример болу жолын неден бастаған дұрыс?",
+  "o": [
+   "Бірден кадрға шығудан",
+   "Кадр сыртындағы жұмыстан: хат алмасудан, өлшем алудан, буып-түюден",
+   "Роликтерді монтаждаудан",
+   "Кассадағы жұмыстан"
+  ],
+  "r": 1
+ },
+ {
+  "s": 3,
+  "q": "Жеңілдігі жоқ заттың бағасын қалай түсіндіруге болады?",
+  "o": [
+   "«Офис солай шешті»",
+   "Құрамы мен сапасы арқылы: мысалы, жүн мен нейлоннан тұратын мата - жылы әрі қышытпайды",
+   "«Бұл жаңа тауар, сондықтан қымбат»",
+   "Ешнәрсемен"
+  ],
+  "r": 1
+ },
+ {
+  "s": 4,
+  "q": "Ажиотаж басталып, адамдар сатып алып жатыр. Нені көрсету керек?",
+  "o": [
+   "Тек жеңілдіктегі тауарды",
+   "Жеңілдіктегі тауарды жаңа түсімдегі және жеңілдігі жоқ тауармен кезектестіру",
+   "Эфирді аяқтау",
+   "Тек қымбат заттарды"
+  ],
+  "r": 1
+ },
+ {
+  "s": 4,
+  "q": "Көрермендер жиналып жатқанда, не туралы сөйлесу керек?",
+  "o": [
+   "Үнсіз қалу",
+   "Күн ішінде болған оқиға туралы айту, кімнің қайдан екенін сұрау, жаңадан қосылғандарға қалай тапсырыс беру керектігін түсіндіру",
+   "Жеке мәселелер туралы",
+   "Бәсекелестер туралы"
+  ],
+  "r": 1
+ },
+ {
+  "s": 4,
+  "q": "Көрермендер «көрсетіңізші!» деп жазады, ал эфир жүргізушісі ұзақ сөйлеп кетеді. Не дұрыс емес?",
+  "o": [
+   "Бәрі дұрыс",
+   "Эфир киім туралы болғандықтан, әңгіме мен көрсетілім арасында тепе-теңдік болуы керек",
+   "Чатты өшіру керек",
+   "Одан да көп сөйлеу керек"
+  ],
+  "r": 1
+ },
+ {
+  "s": 4,
+  "q": "«Жасанды ажиотаж» әдісі бір рет болса да сатып алушының наразылығын тудырды. Не істеу керек?",
+  "o": [
+   "Нәтиже беретіндіктен, жиірек қолдану",
+   "Енді оны қолданбау: сатып алушыны алдауға болмайды",
+   "Тек TikTok-та қолдану",
+   "Чаттағы көрермендерден сұрау"
+  ],
+  "r": 1
+ },
+ {
+  "s": 4,
+  "q": "Қазір жеңілдіктер болмаса, ажиотажды қалай сақтауға болады?",
+  "o": [
+   "Жеңілдік болмаса, ажиотаж да болмайды",
+   "Жаңа киімдерді көрсетіп, әңгімелесу арқылы ажиотаж тудыру - жүргізушінің шеберлігі",
+   "Шын мәнінде жоқ жеңілдікті ойлап табу",
+   "Эфирді ертерек аяқтау"
+  ],
+  "r": 1
+ }
+];
+
+  /* ─────────────────── состояние ─────────────────── */
+
+  var state = { step: 0, unlocked: 0, exam: null, answers: [], done: false, cert: null, name: "" };
+  var KEY = "fbsm-efir-vedenie-v1";
+  var lastReported = "";   // чтобы не слать результат на каждый набранный символ в поле Ф. И. О.
+  var reportTimer = 0;
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* приватное окно - просто не сохраняем */ }
+  }
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) {
+        var o = JSON.parse(raw);
+        if (o && typeof o.step === "number") {
+          // Экзамен, собранный до правки курса, хранит уже удалённые вопросы - и человек
+          // видел бы их снова. Если хоть одного нет в нынешнем банке, собираем экзамен заново.
+          if (o.exam && !o.exam.every(function (x) { return BANK.some(function (b) { return b.q === x.q; }); })) {
+            o.exam = null; o.answers = []; o.done = false; o.cert = null;
+          }
+          state = o;
+        }
+      }
+    } catch (e) { /* ничего страшного: начнём сначала */ }
+  }
+
+  /* ─────────────────── код сертификата ─────────────────── */
+
+  function hash(str, seed) {
+    var h = seed >>> 0;
+    for (var i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    return h >>> 0;
+  }
+  function chunk(n) {
+    var s = n.toString(36).toUpperCase();
+    while (s.length < 5) s = "0" + s;
+    return s.slice(-5);
+  }
+  function normName(s) {
+    return String(s || "").toLowerCase().replace(/ё/g, "е").replace(/[^a-zа-я]+/gi, " ").trim();
+  }
+  function makeCode(name, date, score, version) {
+    var base = normName(name) + "|" + date + "|" + score + "|" + (version || VERSION);
+    return "FBSM-" + chunk(hash(base, 0x811c9dc5)) + "-" + chunk(hash(base, 0x2f1e3b77));
+  }
+  function today() {
+    var d = new Date();
+    var p = function (n) { return (n < 10 ? "0" : "") + n; };
+    return p(d.getDate()) + "." + p(d.getMonth() + 1) + "." + d.getFullYear();
+  }
+
+  /* ─────────────────── отрисовка ─────────────────── */
+
+  var railEl = document.getElementById("rail");
+  var stageEl = document.getElementById("stage");
+
+  function drawRail() {
+    railEl.textContent = "";
+    var labels = STEPS.map(function (s) { return s.rail; }).concat(["Емтихан"]);
+    labels.forEach(function (label, i) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = label;
+      if (i === state.step) b.className = "now";
+      else if (i < state.unlocked) b.className = "done can";
+      else b.className = "";
+      if (i <= state.unlocked && i !== state.step) {
+        b.classList.add("can");
+        b.addEventListener("click", function () { state.step = i; save(); draw(); });
+      }
+      railEl.appendChild(b);
+    });
+  }
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  function drawStep() {
+    var step = STEPS[state.step];
+    var card = el("div", "card");
+    card.appendChild(el("div", "eyebrow", "Қадам " + (state.step + 1) + " / " + STEPS.length));
+    card.appendChild(el("h2", null, step.title));
+    var body = document.createElement("div");
+    body.innerHTML = step.html;
+    videoPodklyuchit(body);
+    card.appendChild(body);
+
+    var passed = state.unlocked > state.step;
+    var check = el("div", "check");
+    check.appendChild(el("p", "q", step.check.q));
+    var opts = el("div", "opts");
+    var answered = passed;
+    step.check.opts.forEach(function (text, i) {
+      var b = el("button", "opt");
+      b.type = "button";
+      var mark = el("span", "mark", String.fromCharCode(1040 + i));
+      b.appendChild(mark);
+      b.appendChild(el("span", null, text));
+      if (passed && i === step.check.right) b.classList.add("right");
+      b.addEventListener("click", function () {
+        if (answered) return;
+        if (i === step.check.right) {
+          answered = true;
+          b.classList.add("right");
+          verdict.className = "verdict ok";
+          verdict.textContent = "Дұрыс. " + step.check.why;
+          if (state.unlocked === state.step) { state.unlocked = state.step + 1; save(); zaRaz++; }
+          drawRail();
+          next.disabled = !timeUp;
+        } else {
+          b.classList.add("wrong");
+          b.disabled = true;
+          verdict.className = "verdict no";
+          verdict.textContent = "Дұрыс емес. Қадамды қайта оқып, басқа нұсқаны таңдап көріңіз.";
+        }
+      });
+      opts.appendChild(b);
+    });
+    check.appendChild(opts);
+    var verdict = el("p", "verdict");
+    if (passed) { verdict.className = "verdict ok"; verdict.textContent = "Дұрыс. " + step.check.why; }
+    check.appendChild(verdict);
+    card.appendChild(check);
+
+    var foot = el("div", "foot");
+    var next = el("button", "btn");
+    next.type = "button";
+    next.textContent = state.step === STEPS.length - 1 ? "Емтиханға" : "Әрі қарай";
+    var hint = el("span", "hint");
+    var timeUp = passed;
+    next.disabled = !(passed && timeUp);
+    if (!passed) hint.textContent = "Әрі қарай өту үшін сұраққа жауап беріңіз";
+    if (!timeUp) {
+      var left = Math.ceil(DWELL / 1000);
+      hint.textContent = "Оқыңыз, батырма " + left + " секундтан кейін ашылады";
+      var tick = setInterval(function () {
+        left--;
+        if (left > 0) {
+          hint.textContent = answered ? "Батырма " + left + " секундтан кейін ашылады" : "Әрі қарай өту үшін сұраққа жауап беріңіз";
+        } else {
+          clearInterval(tick);
+          timeUp = true;
+          hint.textContent = answered ? "" : "Әрі қарай өту үшін сұраққа жауап беріңіз";
+          next.disabled = !answered;
+        }
+      }, 1000);
+    }
+    next.addEventListener("click", function () {
+      state.step = state.step + 1;
+      save();
+      if (zaRaz >= ZA_RAZ) { drawPauza(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+      draw();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    foot.appendChild(next);
+    foot.appendChild(hint);
+    card.appendChild(foot);
+
+    stageEl.textContent = "";
+    stageEl.appendChild(card);
+  }
+
+  /* ─── видео курса: лежит закрыто, отдаётся функцией обучения по пропуску ─── */
+  function videoPodklyuchit(koren) {
+    var s = "";
+    try { s = new URLSearchParams(location.search).get("s") || ""; } catch (e) {}
+    var est = /^[0-9a-f-]{36}$/i.test(s);
+    koren.querySelectorAll("video[data-vid]").forEach(function (v) {
+      if (!est) {
+        v.hidden = true;
+        var n = v.parentNode.querySelector(".video-net"); if (n) n.hidden = false;
+        return;
+      }
+      v.src = "https://qeehxcnnuzuwskznhdyg.supabase.co/functions/v1/obuchenie/api/video?f=" +
+        encodeURIComponent(v.getAttribute("data-vid")) + "&s=" + encodeURIComponent(s) + "&forceFunctionRegion=ap-northeast-2";
+    });
+    koren.querySelectorAll(".video-glavy [data-t]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var v = koren.querySelector("video[data-vid]");
+        if (!v || v.hidden) return;
+        v.currentTime = +b.getAttribute("data-t"); v.play();
+      });
+    });
+  }
+
+  /* Пауза после ZA_RAZ новых шагов подряд: совет, а не запрет - прогресс уже сохранён. */
+  var ZA_RAZ = 5, zaRaz = 0;
+  function drawPauza() {
+    var card = el("div", "card");
+    card.appendChild(el("div", "eyebrow", "Үзіліс"));
+    card.appendChild(el("h2", null, "Сіз қатарынан " + zaRaz + " қадамнан өттіңіз - жақсы үлес"));
+    card.appendChild(el("p", null, "Есте жақсы сақталуы үшін осы жерде тоқтап, кейінірек - мысалы, ертең оралған дұрыс. " +
+      (state.step >= STEPS.length ? "Емтихан қиын: оны бөлек, сергек баспен тапсырыңыз. " : "") +
+      "Үлгеріміңіз сақталды: курсты «Оқыту» («Обучение») бөлімінен қайта ашқанда, ол осы жерден жалғасады - тіпті басқа телефонда немесе компьютерде де."));
+    var foot = el("div", "foot");
+    var dalshe = el("button", "btn ghost");
+    dalshe.type = "button";
+    dalshe.textContent = state.step >= STEPS.length ? "Бәрібір емтиханға өту" : "Бәрібір жалғастыру";
+    dalshe.addEventListener("click", function () { zaRaz = 0; draw(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    foot.appendChild(dalshe);
+    card.appendChild(foot);
+    stageEl.textContent = "";
+    stageEl.appendChild(card);
+  }
+
+  function shuffle(a) {
+    var arr = a.slice();
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    return arr;
+  }
+
+  function buildExam() {
+    var gruppy = {};
+    shuffle(BANK).forEach(function (q) { (gruppy[q.s] = gruppy[q.s] || []).push(q); });
+    var kluchi = shuffle(Object.keys(gruppy));
+    var picked = [];
+    while (picked.length < EXAM_SIZE) {
+      var bylo = picked.length;
+      kluchi.forEach(function (k) { if (picked.length < EXAM_SIZE && gruppy[k].length) picked.push(gruppy[k].shift()); });
+      if (picked.length === bylo) break;
+    }
+    picked = shuffle(picked);
+    state.exam = picked.map(function (q) {
+      var order = shuffle(q.o.map(function (text, i) { return { text: text, right: i === q.r }; }));
+      return { s: q.s, q: q.q, o: order };
+    });
+    state.answers = new Array(EXAM_SIZE).fill(-1);
+    state.done = false;
+    state.cert = null;
+    save();
+  }
+
+  function drawExam() {
+    if (!state.exam) buildExam();
+    var card = el("div", "card");
+    card.appendChild(el("div", "eyebrow", "Емтихан"));
+    card.appendChild(el("h2", null, "Емтихан: 10 сұрақ"));
+    var p = el("p", null, "Өту шегі - " + PASS + " / " + EXAM_SIZE + ", яғни ең көбі " + (EXAM_SIZE - PASS) + " қате жіберуге болады. Сұрақтар курстың әр тақырыбынан алынады, әр жолы жаңа және жаңа ретпен беріледі. Тапсыра алмасаңыз - қай жерде қателескеніңізді көресіз, бірақ дұрыс жауаптарды көрмейсіз: сол қадамдарды қайта оқып, қайта тапсырып көріңіз.");
+    card.appendChild(p);
+
+    state.exam.forEach(function (q, qi) {
+      var box = el("div", "qbox");
+      box.appendChild(el("div", "qnum", "Сұрақ " + (qi + 1) + " / " + EXAM_SIZE));
+      box.appendChild(el("p", "q", q.q));
+      var opts = el("div", "opts");
+      q.o.forEach(function (o, oi) {
+        var b = el("button", "opt");
+        b.type = "button";
+        b.appendChild(el("span", "mark", String.fromCharCode(1040 + oi)));
+        b.appendChild(el("span", null, o.text));
+        if (state.done) {
+          var sdal = state.exam.filter(function (x, xi) { return x.o[state.answers[xi]] && x.o[state.answers[xi]].right; }).length >= PASS;
+          if (o.right && (sdal || state.answers[qi] === oi)) b.classList.add("right");
+          else if (state.answers[qi] === oi) b.classList.add("wrong");
+          b.disabled = true;
+        } else if (state.answers[qi] === oi) {
+          b.style.borderColor = "var(--stamp)";
+          b.style.background = "var(--stamp-soft)";
+        }
+        b.addEventListener("click", function () {
+          if (state.done) return;
+          state.answers[qi] = oi;
+          save();
+          drawExam();
+        });
+        opts.appendChild(b);
+      });
+      box.appendChild(opts);
+      card.appendChild(box);
+    });
+
+    if (!state.done) {
+      var foot = el("div", "foot");
+      var send = el("button", "btn");
+      send.type = "button";
+      send.textContent = "Жауаптарды тексеру";
+      var left = state.answers.filter(function (a) { return a < 0; }).length;
+      send.disabled = left > 0;
+      var hint = el("span", "hint", left > 0 ? "Жауап берілмеген сұрақтар: " + left : "");
+      send.addEventListener("click", function () {
+        state.done = true;
+        save();
+        draw();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+      foot.appendChild(send);
+      foot.appendChild(hint);
+      card.appendChild(foot);
+    } else {
+      var right = 0;
+      var wrongSteps = [];
+      state.exam.forEach(function (q, qi) {
+        if (q.o[state.answers[qi]] && q.o[state.answers[qi]].right) right++;
+        else if (wrongSteps.indexOf(q.s) < 0) wrongSteps.push(q.s);
+      });
+      var sc = el("div", "score");
+      var b = el("b", null, right + " / " + EXAM_SIZE);
+      sc.appendChild(b);
+      var word = el("div");
+      if (right >= PASS) {
+        word.appendChild(el("strong", null, "Сынақтан өтті."));
+        word.appendChild(document.createTextNode(" Сертификат төменде."));
+      } else {
+        word.appendChild(el("strong", null, "Жетпеді."));
+        word.appendChild(document.createTextNode(" Керегі - " + PASS + ". Мына қадамдарды қайта оқыңыз: " +
+          wrongSteps.sort().map(function (i) { return STEPS[i].rail; }).join(", ") + " - және қайта тапсырыңыз."));
+      }
+      sc.appendChild(word);
+      card.appendChild(sc);
+
+      var foot2 = el("div", "foot");
+      var again = el("button", "btn" + (right >= PASS ? " ghost" : ""));
+      again.type = "button";
+      again.textContent = "Емтиханды қайта тапсыру";
+      again.addEventListener("click", function () { buildExam(); draw(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+      foot2.appendChild(again);
+      card.appendChild(foot2);
+
+      if (right >= PASS) {
+        stageEl.textContent = "";
+        stageEl.appendChild(card);
+        stageEl.appendChild(drawCert(right));
+        return;
+      }
+    }
+
+    stageEl.textContent = "";
+    stageEl.appendChild(card);
+  }
+
+  function drawCert(right) {
+    var wrap = el("div", "cert");
+    wrap.style.marginTop = "18px";
+    wrap.appendChild(el("div", "eyebrow", "Оқуды растау"));
+    wrap.appendChild(el("h2", null, "Сертификат"));
+    wrap.appendChild(el("p", "hint", "Тегіңіз бен атыңызды компанияда сізді қалай білсе, солай жазыңыз. Код солардан есептеледі - кейін түзетсеңіз, код сәйкес келмейді."));
+
+    var lab = el("label", "f");
+    lab.appendChild(el("span", null, "Аты-жөні"));
+    var inp = document.createElement("input");
+    inp.type = "text";
+    inp.autocomplete = "name";
+    inp.value = state.name || "";
+    inp.placeholder = "Ахметова Айгерім";
+    lab.appendChild(inp);
+    wrap.appendChild(lab);
+
+    var out = document.createElement("div");
+    wrap.appendChild(out);
+
+    function render() {
+      out.textContent = "";
+      var name = inp.value.trim();
+      if (name.length < 4) {
+        out.appendChild(el("p", "hint", "Код алу үшін тегіңіз бен атыңызды енгізіңіз."));
+        return;
+      }
+      state.name = name;
+      var date = today();
+      var score = right + "/" + EXAM_SIZE;
+      var code = makeCode(name, date, score);
+      state.cert = { name: name, date: date, score: score, code: code };
+      save();
+
+      // Когда страница открыта внутри Битрикса, оболочка подставляет сюда
+      // обработчик и записывает результат на портале. Вне Битрикса его нет,
+      // и курс работает как обычная страница с сертификатом.
+      // Ключа по имени тут мало: имя меняется с каждой набранной буквой, и на
+      // портал уходила запись на букву. Ждём, пока человек допишет.
+      if (typeof window.__onCourseDone === "function") {
+        clearTimeout(reportTimer);
+        reportTimer = setTimeout(function () {
+          if (lastReported === name + score) return;
+          lastReported = name + score;
+          try { window.__onCourseDone({ name: name, right: right, total: EXAM_SIZE, code: code, date: date }); }
+          catch (e) { /* оболочка сломалась - курс всё равно должен дорисоваться */ }
+        }, 1200);
+      }
+
+      out.appendChild(el("div", "who", name));
+      var grid = el("div", "grid");
+      [["Бағдарлама", CERT_PODPIS + ", " + VERSION.split(" · ")[0]],
+       ["Күні", date],
+       ["Нәтиже", score]].forEach(function (pair) {
+        var d = document.createElement("div");
+        d.appendChild(el("span", null, pair[0]));
+        d.appendChild(el("b", null, pair[1]));
+        grid.appendChild(d);
+      });
+      out.appendChild(grid);
+
+      var cv = document.createElement("canvas");
+      cv.className = "certimg";
+      cv.width = CERT_W; cv.height = CERT_H;
+      cv.setAttribute("aria-label", "Оқу туралы куәлік: " + name);
+      out.appendChild(cv);
+      certRisovat(cv, { name: name, podpis: CERT_PODPIS, kurs: KURS_NAZV,
+        date: date, score: score, code: code });
+
+      out.appendChild(el("div", "codebox", code));
+      out.appendChild(el("p", "hint", "Кодты тексеруге болады: ол тегінен, күннен және нәтижеден есептеледі."));
+
+      var text = "«Эфирді қалай жүргізу» оқу курсы аяқталды.\n" +
+        "Аты-жөні: " + name + "\n" +
+        "Бағдарлама: эфирді қалай жүргізу, " + VERSION + "\n" +
+        "Күні: " + date + "\n" +
+        "Нәтиже: " + score + "\n" +
+        "Код: " + code;
+
+      // Одна кнопка «Отправить в WhatsApp» - и она шлёт КАРТИНКУ. Раньше первой
+      // стояла старая кнопка с текстом, и руководителю уходила строчка с кодом
+      // вместо свидетельства (Айсулу Досмагамбет, 1 октября 2026).
+      var foot = el("div", "foot");
+      // имена переменных нарочно длинные: короткое save затеняло функцию save()
+      // курса, и сертификат падал с «save is not a function»
+      var knopkaOtpravit = el("button", "wa");
+      knopkaOtpravit.type = "button";
+      knopkaOtpravit.style.cursor = "pointer";
+      knopkaOtpravit.textContent = "📲 WhatsApp-қа жіберу";
+      knopkaOtpravit.addEventListener("click", function () { certOtpravit(cv, name, text, PHONE); });
+      foot.appendChild(knopkaOtpravit);
+
+      var knopkaSkachat = el("button", "btn ghost");
+      knopkaSkachat.type = "button";
+      knopkaSkachat.textContent = "⬇️ Суретті сақтау";
+      knopkaSkachat.addEventListener("click", function () { certSkachat(cv, name); });
+      foot.appendChild(knopkaSkachat);
+      out.appendChild(foot);
+    }
+
+    inp.addEventListener("input", render);
+    render();
+    return wrap;
+  }
+
+  /* ─────────────────── сертификат картинкой ─────────────────── */
+  // Раньше в конце курса был только текст с кодом, а картинку рисовал лишь
+  // тренажёр программы: одни курсы давали «свидетельство», другие - строчку
+  // с кодом. Теперь картинка одинаковая у всех курсов (решение Андрея 24.09.2026).
+  var CERT_W = 1000, CERT_H = 660;
+
+  function certStroki(c, text, maxW) {
+    var slova = String(text).split(/\s+/), stroki = [], cur = "";
+    for (var i = 0; i < slova.length; i++) {
+      var proba = cur ? cur + " " + slova[i] : slova[i];
+      if (c.measureText(proba).width > maxW && cur) { stroki.push(cur); cur = slova[i]; }
+      else cur = proba;
+    }
+    if (cur) stroki.push(cur);
+    return stroki;
+  }
+
+  function certRisovat(cv, o) {
+    var c = cv.getContext("2d"), W = cv.width, H = cv.height, cx = W / 2;
+    c.fillStyle = "#0f2b4a"; c.fillRect(0, 0, W, H);
+    c.strokeStyle = "rgba(255,255,255,.18)"; c.lineWidth = 2; c.strokeRect(28, 28, W - 56, H - 56);
+    c.textAlign = "center";
+    c.fillStyle = "#7fb4e8"; c.font = "600 26px system-ui,sans-serif";
+    c.fillText("FBSM · ОҚЫТУ", cx, 96);
+    c.fillStyle = "#fff"; c.font = "700 54px system-ui,sans-serif";
+    c.fillText("Оқу аяқталды", cx, 172);
+    c.fillStyle = "#9db9d6"; c.font = "400 24px system-ui,sans-serif";
+    c.fillText("бағдарламаны меңгергенін растаймыз", cx, 228);
+    var r = 62; c.font = "700 " + r + "px system-ui,sans-serif";
+    while (c.measureText(o.name).width > W - 160 && r > 26) { r -= 3; c.font = "700 " + r + "px system-ui,sans-serif"; }
+    c.fillStyle = "#fff"; c.fillText(o.name, cx, 312);
+    c.strokeStyle = "#2f5f92"; c.lineWidth = 3;
+    c.beginPath(); c.moveTo(cx - 190, 340); c.lineTo(cx + 190, 340); c.stroke();
+    // Крупно - за что аттестован (как должность в тренажёре программы),
+    // мельче - полное название курса: длинное имя в крупном кегле ломалось
+    // на две строки и съедало середину картинки.
+    c.fillStyle = "#7fb4e8"; c.font = "600 34px system-ui,sans-serif";
+    var y = 392;
+    certStroki(c, o.podpis, W - 180).forEach(function (s) { c.fillText(s, cx, y); y += 42; });
+    c.fillStyle = "#9db9d6"; c.font = "400 21px system-ui,sans-serif";
+    certStroki(c, o.kurs, W - 200).forEach(function (s) { c.fillText(s, cx, y + 4); y += 30; });
+    c.fillStyle = "#9db9d6"; c.font = "400 22px system-ui,sans-serif";
+    c.fillText(o.date + (o.score ? "  ·  нәтиже " + o.score : ""), cx, y + 22);
+    c.fillStyle = "#6f8dae"; c.font = "400 19px system-ui,sans-serif";
+    c.fillText("Емтихан тапсырылды, курстың барлық қадамы өтілді", cx, H - 116);
+    c.fillText("Бұл суретті басшыңызға жіберіңіз", cx, H - 88);
+    c.fillStyle = "#5d7ea3"; c.font = "600 21px ui-monospace,Consolas,monospace";
+    c.fillText(o.code, cx, H - 46);
+  }
+
+  // Картинку в WhatsApp отдаёт только системное «Поделиться»: ссылка wa.me
+  // умеет нести один текст. Где «Поделиться» нет (обычно на компьютере) -
+  // сохраняем файл и открываем переписку с готовой подписью.
+  function certOtpravit(cv, imya, podpis, phone) {
+    var fname = "FBSM-oqytu-" + String(imya).replace(/\s+/g, "-") + ".png";
+    function zapasnoy() {
+      certSkachat(cv, imya);
+      window.open("https://wa.me/" + phone + "?text=" + encodeURIComponent(podpis), "_blank", "noopener");
+    }
+    if (!cv.toBlob || !navigator.share) { zapasnoy(); return; }
+    cv.toBlob(function (blob) {
+      if (!blob) { zapasnoy(); return; }
+      var file = new File([blob], fname, { type: "image/png" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], text: podpis }).catch(function () { /* передумал - это не ошибка */ });
+      } else zapasnoy();
+    }, "image/png");
+  }
+
+  function certSkachat(cv, imya) {
+    var a = document.createElement("a");
+    a.download = "FBSM-oqytu-" + String(imya).replace(/\s+/g, "-") + ".png";
+    a.href = cv.toDataURL("image/png");
+    a.click();
+  }
+
+  function draw() {
+    drawRail();
+    if (state.step >= STEPS.length) drawExam();
+    else drawStep();
+  }
+
+  /* ─── панель сверки ─── */
+  document.getElementById("vBtn").addEventListener("click", function () {
+    var name = document.getElementById("vName").value.trim();
+    var date = document.getElementById("vDate").value.trim();
+    var score = document.getElementById("vScore").value.trim().replace(/\s+/g, "");
+    var code = document.getElementById("vCode").value.trim().toUpperCase();
+    var out = document.getElementById("vOut");
+    if (!name || !date || !score || !code) {
+      out.className = "verdict";
+      out.textContent = "Төрт өрістің бәрін толтырыңыз.";
+      return;
+    }
+    if (makeCode(name, date, score) === code || VERSION_PREV.some(function (v) { return makeCode(name, date, score, v) === code; })) {
+      out.className = "verdict ok";
+      out.textContent = "Код сәйкес: оқу өтілді - " + date + ", нәтиже: " + score + ".";
+    } else {
+      out.className = "verdict no";
+      out.textContent = "Код сәйкес келмейді. Тегі, күні және нәтижесі сертификаттан сөзбе-сөз көшірілгенін тексеріңіз.";
+    }
+  });
+
+  load();
+  if (state.step > STEPS.length) state.step = STEPS.length;
+  draw();
+})();
+</script>
+
+</body>
+</html>
