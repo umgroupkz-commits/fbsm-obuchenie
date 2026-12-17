@@ -422,6 +422,10 @@ window.pgRating = function(){
 // ── график с настоящей кистью ──
 const G_DNEY = 14;
 let _grafik = {}, _kist = null;
+// С 17.12.2026 вид дня «Удалённая работа» - синий «Уд» (как в боевой: SCH_TYPES code 'remote'); кистью ставит руководитель, сам сотрудник - в «Отчёте за день».
+let _kistVid = 'full';
+const UD_SINIY = '#2563EB';
+const udZnachok = () => '<span aria-hidden="true" style="display:inline-block;min-width:26px;height:22px;padding:0 4px;border-radius:4px;color:#fff;font-size:11px;font-weight:600;line-height:22px;text-align:center;margin-right:8px;vertical-align:middle;background:'+UD_SINIY+'">Уд</span>';
 let _gost = false, _podpis = false;   // гость в графике и подпись графика — у руководителя АХО
 window.pgSchedule = function(){
   nav('pgSchedule'); setTitle('График смен'); setBadge('');
@@ -462,8 +466,9 @@ window.pgSchedule = function(){
       h += '<div class="fl">Точка</div><div class="sch-opts">'
         + '<button class="sch-opt sel"><span class="sch-dot" style="background:#A32D2D"></span>АТ — AtakentMALL</button>'
         + '</div><div class="fl">Тип смены</div><div class="sch-opts">'
-        + '<button class="sch-opt sel">Полная смена</button>'
+        + '<button class="sch-opt'+(_kistVid==='full'?' sel':'')+'" onclick="uchKistVid(\'full\')">Полная смена</button>'
         + '<button class="sch-opt">Полсмены</button>'
+        + '<button class="sch-opt'+(_kistVid==='remote'?' sel':'')+'" id="uch-kist-ud" onclick="uchKistVid(\'remote\')"><span class="sch-dot" style="background:'+UD_SINIY+'"></span>Удалённая работа</button>'
         + '<button class="sch-opt">🧽 Стереть день</button></div>';
     }
   }
@@ -477,14 +482,14 @@ window.pgSchedule = function(){
   lyudi.forEach(u=>{
     let pl=0, row='';
     for(let d=1; d<=G_DNEY; d++){
-      const k=u.id+'|'+d, chasy=u.id==='run1'?RUN_CHASY[d]:null, est=!!_grafik[k]||!!chasy;
+      const k=u.id+'|'+d, chasy=u.id==='run1'?RUN_CHASY[d]:null, est=!!_grafik[k]||!!chasy, ud=_grafik[k]==='remote';
       if(est) pl++;
       row += '<td class="sch-day"><div class="sch-cell'+(est?'':' noplan')+'" '
           + (mozhet?('onclick="uchKletka(\''+u.id+'\','+d+')"'):'')
-          + '><div class="sch-p" style="'+(est?'background:#A32D2D;color:#fff':'color:var(--muted)')
+          + '><div class="sch-p" style="'+(est?'background:'+(ud?UD_SINIY:'#A32D2D')+';color:#fff':'color:var(--muted)')
           + (chasy?';font-size:11px'+(chasy.t[0]==='⏳'?';box-shadow:inset 0 0 0 2px #F5B700':''):'')+'">'
           // У смены по кнопке в клетке только часы, без кода точки: точку видно по цвету.
-          + (chasy?chasy.t:(est?'АТ':''))+'</div><div class="sch-f"></div></div></td>';
+          + (chasy?chasy.t:(est?(ud?'Уд':'АТ'):''))+'</div><div class="sch-f"></div></div></td>';
     }
     h += '<tr><td class="sch-name"><b>'+esc(u.name)+'</b>'
        + '<div style="font-size:11px;color:var(--muted)">'+ROLE_LABELS[u.role]+'</div></td>'
@@ -497,12 +502,17 @@ window.pgSchedule = function(){
         +'<br>У тех, кто отмечается кнопкой «Пришёл/Ушёл», вместо кода точки — часы смены: «8:15»; '
         +'«⏳8:15» — ждёт решения; «✎9:00» — время указал руководитель. Точку видно по цвету клетки. '
         +'Нажмите на такой день — увидите, как смена прошла по кнопке.'
-      : 'График ставит управляющий. Если вас нет в графике на день, вы не сможете '
+        +'<br>Синий «Уд» - удалённая работа: человек работает не в магазине и не в офисе. Ставится кистью «Удалённая работа», '
+        +'сотрудник может поставить и сам. Подтверждается как обычный день его должности, в зарплате - полная смена, '
+        +'точку магазина такой день не получает.'
+      : 'Синий «Уд» - удалённый день: его можно поставить себе самим в «Отчёте за день», на экране «Смена» или в «Моей карточке». '
+        +'График ставит управляющий. Если вас нет в графике на день, вы не сможете '
         +'подтвердить за него продажи — это защита от того, чтобы чужие продажи '
         +'записались на вас.')+'</div></div>';
   setContent(h);
 };
 window.uchKist = function(){ _kist = !_kist; tr.sobytie('act:kist'); pgSchedule(); };
+window.uchKistVid = function(v){ _kistVid = v; pgSchedule(); };
 window.uchTochka = function(){ tr.sobytie('act:tochka'); };
 window.uchGost = function(){ _gost = true; tr.sobytie('act:gost'); pgSchedule(); };
 window.uchPodpis = function(){ _podpis = true; tr.sobytie('act:podpis'); pgSchedule(); };
@@ -533,7 +543,8 @@ window.uchKletka = function(uid,d){
         + 'с комментарием, подменой и ручным зачётом выхода.');
     return;
   }
-  _grafik[uid+'|'+d] = true;
+  _grafik[uid+'|'+d] = _kistVid==='remote' ? 'remote' : true;
+  if(_kistVid==='remote') tr.sobytie('act:udalenka_kist');
   tr.sobytie('act:smena:'+Object.keys(_grafik).length);
   pgSchedule();
 };
@@ -708,9 +719,39 @@ window.pgOtchet = function(){
   <div class="card" style="max-width:620px"><div class="fl">Сдать отчёт за другой день</div>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input type="date" class="fc" style="max-width:200px" min="2026-08-03" max="2026-09-12" value="2026-09-11">
       <button class="btn bsm" onclick="zhToast('В обучении за другой день не сдаём')">Открыть</button></div>
-    <div class="rnote">За прошедший день отчёт уходит руководителю на проверку - засчитать день или нет.</div></div>`);
+    <div class="rnote">За прошедший день отчёт уходит руководителю на проверку - засчитать день или нет.</div></div>
+  ${udalenkaBlokUch()}`);
 };
 window.uchOtc = function(){ _otcU = true; tr.sobytie('act:otchet_ofisa'); pgOtchet(); };
+// Удалённая работа (с 17.12.2026, «Система учёта и зарплата»): блок как udalenkaBlok боевой - в «Отчёте за день», на экране «Смена» и в «Моей карточке».
+// Себе - сегодня и до двух месяцев вперёд; отменить можно только свой и пока нет отметки выхода; поставленный руководителем отменяет руководитель.
+let _udal = {seg:false, dni:['2026-09-15']};   // 15.09 - поставил руководитель, отменить нельзя
+const UD_DNI = {'2026-09-12':'12 сентября, пятница', '2026-09-15':'15 сентября, вторник'};
+const udDen = d => UD_DNI[d] || (+d.slice(8))+' '+['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'][+d.slice(5,7)-1];
+function udalenkaBlokUch(){
+  const kn = (on, t, id) => `<button class="btn bsm" ${id?'id="'+id+'"':''} style="min-height:44px" onclick="${on}">${t}</button>`;
+  let h = `<div class="card" style="max-width:620px" id="uch-udal"><div class="ct">${udZnachok()}Удалённая работа</div>
+    <div style="font-size:13px;color:var(--muted)">Работаете не в магазине и не в офисе - отметьте день. Он засчитывается как обычный рабочий: сдайте отчёт за день, как всегда. Когда день подтверждён, руководству приходит сообщение.</div>`;
+  h += _udal.seg
+    ? `<div class="zpr" style="margin-top:.5rem"><span>Сегодня вы работаете удалённо${_otcU?' <span style="color:var(--muted)">- засчитан</span>':''}</span>${_otcU?'':kn("uchUdal(false)",'Отменить','uch-udal-otm')}</div>`
+    : `<div style="margin-top:.75rem">${kn("uchUdal(true)",'Сегодня работаю удалённо','uch-udal-seg')}</div>`;
+  h += `<div class="fl" style="margin-top:.75rem">Удалённые дни впереди</div>`
+    + _udal.dni.map(d=>`<div class="zpr"><span>${udDen(d)}${d==='2026-09-15'?' <span style="color:var(--muted)">- поставил руководитель</span>':''}</span>${d==='2026-09-15'?'':kn("uchUdalSnyat('"+d+"')",'Отменить')}</div>`).join('');
+  h += `<div class="fl" style="margin-top:.75rem"><label for="uch-udal-den">Другой день</label></div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input type="date" class="fc" id="uch-udal-den" style="max-width:200px" min="2026-09-12" max="2026-11-13">
+    ${kn("uchUdalDen()",'Поставить')}</div><div id="uch-udal-msg" role="status" style="margin-top:8px"></div></div>`;
+  return h;
+}
+window.uchUdal = function(da){ _udal.seg = da; tr.sobytie(da?'act:udalenka':'act:udalenka_otmena'); zhToast(da?'Удалённая работа: 12 сентября, пятница - в графике':'Удалённый день 12 сентября, пятница отменён'); pgOtchet(); };
+window.uchUdalSnyat = function(d){ _udal.dni = _udal.dni.filter(x=>x!==d); tr.sobytie('act:udalenka_otmena'); zhToast('Удалённый день '+udDen(d)+' отменён'); pgOtchet(); };
+window.uchUdalDen = function(){
+  const v = (document.getElementById('uch-udal-den')||{}).value;
+  const m = document.getElementById('uch-udal-msg');
+  if(!v){ if(m) m.innerHTML = '<div class="alert ae">Выберите день.</div>'; return; }
+  if(v === '2026-09-12'){ uchUdal(true); return; }
+  if(_udal.dni.indexOf(v) < 0) _udal.dni.push(v), _udal.dni.sort();
+  tr.sobytie('act:udalenka'); zhToast('Удалённая работа: '+udDen(v)+' - в графике'); pgOtchet();
+};
 
 // Список под формой заявки — как в боевой (08.10.2026): каждая строка — позиция.
 function uchHozSpisok(tekst, otdel){
@@ -1132,27 +1173,39 @@ window.ztDob = function(z, d){
 // Как в боевой: поиск по штрихкоду, артикулу или названию (от 2 знаков); штрихкод - сразу карточка,
 // текст - список «модель, цвет · всего N шт». Карточка: цена 1С (у размеров разная - «от X до Y»),
 // скидка 1С зачёркнутой ценой, цвета кнопками, таблица «Где × размеры + Всего», своя точка первой.
+// С 17.12.2026: фото цвета, «Штрихкоды», «На сайте korea.kz», цена в Корее, продано за 30 дней, последний приход, описание с сайта.
 // В тренажёре камера не включается: «Сканировать штрихкод» подставляет код бирки ZT_SKAN.
 const NV_MESTA = ['Склад','Алматы','Асфендиярова','Караганда','Манаса','Республика','Outlet'];
 const NV_TOVARY = [
+  // С 17.12.2026 (zayavki-sklad 7bad89e, миграция 039): у цвета site (1 - фото цвета с korea.kz, 2 - только фото модели, 0 - на сайте нет),
+  // prod - продано за 30 дней по вчерашний день (по местам), prih - последний приход; у модели koreya (цена с сайта) и opis (описание с сайта).
   {m:'Свитшот с начёсом', lot:'L245', art:'SW-1180', skidka:{z:20, n:'Распродажа', po:'30 ноября'},
+   koreya:{von:52000, tg:18150, data:'16 декабря'},
+   opis:'Состав: хлопок 80%, полиэстер 20%, внутри мягкий начёс. Крой свободный, плечо спущено, манжеты и низ на резинке. Длина 68 см (размер M).',
    cveta:[
-    {c:'серый', r:[
-      {z:'S', cena:18990, o:[4,0,1,2,0,1,0]},
+    {c:'серый', site:1, prod:[['у вас',3],['интернет-магазин',1],['Асфендиярова',2],['Манаса',1]],
+     prih:{sklad:'4 декабря, 9 шт', vam:'19 ноября, 2 шт'}, r:[
+      {z:'S', cena:18990, kod:'2000000123440', o:[4,0,1,2,0,1,0]},
       {z:'M', cena:18990, kod:'2000000123457', o:[3,1,0,0,2,0,0]},
-      {z:'L', cena:18990, o:[0,2,1,0,0,0,1]},
-      {z:'XL', cena:19990, o:[1,0,0,0,0,0,0]}]},
-    {c:'чёрный', r:[
-      {z:'S', cena:18990, o:[0,0,0,1,0,0,0]},
-      {z:'M', cena:18990, o:[2,0,0,0,1,1,0]},
-      {z:'L', cena:18990, o:[0,0,0,0,0,0,0]},
-      {z:'XL', cena:19990, o:[0,0,0,0,0,0,0]}]}]},
+      {z:'L', cena:18990, kod:'2000000123464', o:[0,2,1,0,0,0,1]},
+      {z:'XL', cena:19990, kod:'2000000123471', o:[1,0,0,0,0,0,0]}]},
+    {c:'чёрный', site:2, prod:[], prih:{sklad:'20 октября, 4 шт'}, r:[
+      {z:'S', cena:18990, kod:'2000000123488', o:[0,0,0,1,0,0,0]},
+      {z:'M', cena:18990, kod:'2000000123495', o:[2,0,0,0,1,1,0]},
+      {z:'L', cena:18990, kod:'2000000123501', o:[0,0,0,0,0,0,0]},
+      {z:'XL', cena:19990, kod:'2000000123518', o:[0,0,0,0,0,0,0]}]}]},
   {m:'Джинсы прямые', lot:'L198', art:'DJ-3302', skidka:null,
    cveta:[
-    {c:'синий', r:[
-      {z:'28', cena:15990, o:[2,1,0,1,0,0,0]},
-      {z:'30', cena:15990, o:[5,0,2,0,1,1,0]},
-      {z:'32', cena:16990, o:[1,0,0,0,0,2,0]}]}]},
+    {c:'синий', site:0, prod:[['у вас',1],['Караганда',2]], prih:{sklad:'2 декабря, 6 шт', vam:'5 декабря, 1 шт'}, r:[
+      {z:'28', cena:15990, kod:'2000000124409', o:[2,1,0,1,0,0,0]},
+      {z:'30', cena:15990, kod:'2000000124416', o:[5,0,2,0,1,1,0]},
+      {z:'32', cena:16990, kod:'2000000124423', o:[1,0,0,0,0,2,0]}]}]},
+  {m:'Крем для рук с маслом ши', lot:'L260', art:'HC-0050', skidka:null, bezCveta:true,
+   koreya:{von:9000, tg:3140, data:'16 декабря'},
+   opis:'Объём 50 мл. Масло ши и экстракт алоэ, быстро впитывается, без липкой плёнки.',
+   cveta:[
+    {c:'без цвета', site:1, prod:[['у вас',4],['интернет-магазин',2]], prih:{sklad:'10 декабря, 24 шт', vam:'12 декабря, 6 шт'}, r:[
+      {z:'-', cena:2990, kod:'2000000125406', o:[12,5,3,2,4,0,0]}]}]},
 ];
 let _nv = {q:'', kart:null, cvet:'', tekZ:'', skan:false};
 function nvTenge(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' ₸'; }
@@ -1200,33 +1253,54 @@ function nvKartochka(){
   const ceny = cv.r.map(r=>r.cena), mn = Math.min(...ceny), mx = Math.max(...ceny);
   const cenaT = f => mn===mx ? nvTenge(f(mn)) : 'от '+nvTenge(f(mn))+' до '+nvTenge(f(mx));
   const z = t.skidka ? t.skidka.z : 0;
-  let h = `<div style="font-size:18px;font-weight:600">${t.m}</div><div style="font-size:12.5px;color:var(--muted,#667085)">${t.lot} · ${t.art}</div>`;
+  const ser = 'font-size:12.5px;color:var(--muted,#667085)';
+  const ssylka = 'min-height:44px;border:0;background:none;color:var(--blue,#2563eb);padding:0 6px';
+  // штрихкоды всех размеров цвета, отсканированный - первым; окно то же, что в заявке на склад
+  const razm = cv.r.slice().sort((a,b)=>(b.z===_nv.tekZ)-(a.z===_nv.tekZ));
+  const iShk = _ztShk.push(razm.map(r=>[[t.m, cv.c, r.z, t.art], [r.kod]])) - 1;
+  // с 17.12.2026: слева от названия - фото цвета с korea.kz (нажатие - крупно); на сайте нет - фото нет
+  const foto = cv.site ? `<div style="flex:0 0 96px"><button class="btn" id="uch-nv-foto" style="padding:0;border:1px solid var(--border,#e5e7eb);border-radius:8px;background:none;min-height:44px" onclick="ztFoto(${iShk},${cv.site})" aria-label="Фото крупно">${ztFotoKartinka(96)}</button>`
+    + (cv.site===2 && !t.bezCveta ? `<div style="${ser};margin-top:2px">цвет может отличаться</div>` : '') + `</div>` : '';
+  let h = `<div style="display:flex;gap:12px;align-items:flex-start">${foto}<div style="flex:1;min-width:0">`;
+  h += `<div style="font-size:18px;font-weight:600">${t.m}</div><div style="${ser}">${t.lot} · ${t.art}</div>`;
   h += z
     ? `<div style="font-size:20px;font-weight:600;margin:8px 0 2px"><s style="font-weight:400;font-size:15px;color:var(--muted,#667085);margin-right:8px">${cenaT(c=>c)}</s>${cenaT(c=>Math.round(c*(1-z/100)))} <span class="tag">-${z}%</span></div>
-       <div style="font-size:12.5px;color:var(--muted,#667085)">Скидка 1С «${t.skidka.n}», до ${t.skidka.po}.</div>`
-    : `<div style="font-size:20px;font-weight:600;margin:8px 0 2px">${cenaT(c=>c)}</div><div style="font-size:12.5px;color:var(--muted,#667085)">Скидки 1С на эту вещь сейчас нет.</div>`;
+       <div style="${ser}">Скидка 1С «${t.skidka.n}», до ${t.skidka.po}.</div>`
+    : `<div style="font-size:20px;font-weight:600;margin:8px 0 2px">${cenaT(c=>c)}</div><div style="${ser}">Скидки 1С на эту вещь сейчас нет.</div>`;
+  // строки разбиты на куски в <span>, чтобы казахский слой переводил их по словарю (числа и места - отдельно)
+  if(t.koreya) h += `<div style="${ser}" id="uch-nv-koreya"><span>Цена в Корее:</span> ${ztTg(t.koreya.von)} <span>вон</span>, <span>около</span> ${nvTenge(t.koreya.tg)} <span>по курсу на ${t.koreya.data}.</span></div>`;
+  h += `</div></div>`;
   const cveta = t.cveta.slice().sort((a,b)=>nvSum(b)-nvSum(a));
   h += cveta.length > 1
     ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px">${cveta.map(c=>`<button class="btn ${c.c===cv.c?'bp':''}" id="uch-nv-cvet-${c.c}" onclick="nvCvet('${c.c}')">${c.c} · ${nvSum(c)} шт</button>`).join('')}</div>`
-    : `<div style="margin-top:12px">Цвет: ${cv.c}</div>`;
+    : (t.bezCveta ? '' : `<div style="margin-top:12px">Цвет: ${cv.c}</div>`);
+  h += `<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px">
+    <button class="btn" id="uch-nv-shk" style="${ssylka}" onclick="ztShtrihkod(${iShk})">▥ ${cv.r.length>1?'Штрихкоды':'Штрихкод'}</button>`
+    + (cv.site ? `<button class="btn" id="uch-nv-sayt" style="${ssylka}" onclick="tr.sobytie('act:veshch_sayt');alert('В программе откроется карточка этой вещи на сайте korea.kz в новой вкладке, сразу на выбранном цвете. В тренажёре вещи выдуманные, поэтому ссылка никуда не ведёт.')">На сайте korea.kz</button>` : '') + `</div>`;
   // своя точка первой: в тренажёре магазин - ${MAG}
   const por = [NV_MESTA.indexOf(MAG)].concat(NV_MESTA.map((m,i)=>i).filter(i=>NV_MESTA[i]!==MAG));
   const svoy = CU && CU.shop === MAG;
   const yach = (n, tek) => `<td style="padding:7px 5px;text-align:center;${tek?'background:#E8F0FE;':''}${n?'':'color:#98A2B3'}">${n||'–'}</td>`;
   let vsego = 0;
   h += `<div style="overflow-x:auto;margin:12px 0 6px"><table style="border-collapse:collapse;font-variant-numeric:tabular-nums">
-    <thead><tr><th style="text-align:left;padding:7px 10px 7px 0">Где</th>${cv.r.map(r=>`<th style="padding:7px 5px;min-width:34px;${r.z===_nv.tekZ?'background:#E8F0FE':''}">${r.z}</th>`).join('')}<th style="padding:7px 5px">Всего</th></tr></thead><tbody>`
+    <thead><tr><th style="text-align:left;padding:7px 10px 7px 0">Где</th>${cv.r.map(r=>`<th style="padding:7px 5px;min-width:34px;${r.z===_nv.tekZ?'background:#E8F0FE':''}">${r.z==='-'?'Шт':r.z}</th>`).join('')}${cv.r.length>1?'<th style="padding:7px 5px">Всего</th>':''}</tr></thead><tbody>`
     + (svoy ? por : NV_MESTA.map((m,i)=>i)).map(i=>{
       const s = cv.r.reduce((a,r)=>a+r.o[i],0); vsego += s;
       const moy = svoy && NV_MESTA[i]===MAG;
-      return `<tr style="border-top:1px solid var(--border,#e5e7eb);${moy?'font-weight:600':''}"><th style="text-align:left;padding:7px 10px 7px 0;${moy?'':'font-weight:400'}">${moy?'У вас, ':''}${NV_MESTA[i]}</th>${cv.r.map(r=>yach(r.o[i], r.z===_nv.tekZ)).join('')}${yach(s,false)}</tr>`;
+      return `<tr style="border-top:1px solid var(--border,#e5e7eb);${moy?'font-weight:600':''}"><th style="text-align:left;padding:7px 10px 7px 0;${moy?'':'font-weight:400'}">${moy?'У вас, ':''}${NV_MESTA[i]}</th>${cv.r.map(r=>yach(r.o[i], r.z===_nv.tekZ)).join('')}${cv.r.length>1?yach(s,false):''}</tr>`;
     }).join('') + `</tbody></table></div>`;
   if(!vsego) h += `<div class="rnote">Этого цвета сейчас нет ни на складе, ни в магазинах.</div>`;
   // как в боевой с f5d2cf9 (26.11): под таблицей - цена отсканированного размера со скидкой 1С
   const r0 = _nv.tekZ ? cv.r.find(r=>r.z===_nv.tekZ) : null;
-  if(r0) h += `<div style="font-size:13px;margin:4px 0">Отсканирован размер ${r0.z}, его столбец выделен. Цена: ${nvTenge(z ? Math.round(r0.cena*(1-z/100)) : r0.cena)}${z ? ' (скидка '+z+'%)' : ''}.</div>`;
-  h += `<div style="font-size:12.5px;color:var(--muted,#667085);margin-top:4px">Остатки, цены и скидки 1С на 14:30. Обновляются каждый час: что продали или привезли позже, здесь ещё не видно.</div>`;
-  if(_nv.skan) h += `<div style="font-size:12.5px;color:var(--muted,#667085);margin-top:6px">В тренажёре камера не включается: кнопка показывает, что программа ответит на бирку.</div>`;
+  if(r0 && r0.z!=='-') h += `<div style="font-size:13px;margin:4px 0">Отсканирован размер ${r0.z}, его столбец выделен. Цена: ${nvTenge(z ? Math.round(r0.cena*(1-z/100)) : r0.cena)}${z ? ' (скидка '+z+'%)' : ''}.</div>`;
+  // с 17.12.2026: продажи этого цвета за 30 дней и последний приход - по вчерашний день
+  const prodano = (cv.prod||[]).reduce((a,p)=>a+p[1],0);
+  const dsht = x => { const m = x.split(', '); return `<span>${m[0]}</span>, <span>${m[1]}</span>`; };   // «4 декабря, 9 шт»
+  h += `<div style="font-size:14px;margin-top:8px" id="uch-nv-prod">${prodano ? `<span>Продано за 30 дней: ${prodano} шт</span> - `+cv.prod.map(p=>`<span>${p[0]}</span> ${p[1]}`).join(', ')+'.' : 'За 30 дней этот цвет не продавали.'}</div>`;
+  if(cv.prih && (cv.prih.sklad || cv.prih.vam)) h += `<div style="font-size:14px;margin-top:4px" id="uch-nv-prih"><span>Последний приход:</span> ${[cv.prih.sklad?'<span>на склад</span> '+dsht(cv.prih.sklad):'', cv.prih.vam?'<span>к вам</span> '+dsht(cv.prih.vam):''].filter(Boolean).join('; ')}.</div>`;
+  if(t.opis && cv.site) h += `<details style="margin-top:8px" id="uch-nv-opis" ontoggle="if(this.open)tr.sobytie('act:veshch_opis')"><summary style="cursor:pointer;color:var(--blue,#2563eb);min-height:32px">Описание с сайта korea.kz</summary><div style="font-size:14px;margin-top:4px">${t.opis}</div></details>`;
+  h += `<div style="${ser};margin-top:8px">Остатки, цены и скидки 1С на 14:30. Обновляются каждый час: что продали или привезли позже, здесь ещё не видно. Продажи и приходы - по вчерашний день, обновляются ночью.</div>`;
+  if(_nv.skan) h += `<div style="${ser};margin-top:6px">В тренажёре камера не включается: кнопка показывает, что программа ответит на бирку.</div>`;
   return h;
 }
 
