@@ -1,0 +1,1268 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta name="kk-istochnik" content="c79f31ba20fa">
+<script src="../kurs-start.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex, nofollow">
+<title>Кіріс: жеткізілімді қабылдау</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=PT+Serif:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+  :root {
+    --paper: #EFF2F0;
+    --panel: #FFFFFF;
+    --panel-2: #F7F9F8;
+    --ink: #15201B;
+    --muted: #5C6A64;
+    --line: #D2DAD5;
+    --line-soft: #E4EAE7;
+    --stamp: #22307E;
+    --stamp-soft: #E8EBF7;
+    --ok: #2C6640;
+    --ok-soft: #E4F0E7;
+    --bad: #9E2B25;
+    --bad-soft: #F7E7E5;
+    --warn: #8C5A0C;
+    --warn-soft: #F6EEDF;
+    --shadow: 0 1px 2px rgba(21, 32, 27, .06), 0 8px 24px -18px rgba(21, 32, 27, .5);
+    --serif: "PT Serif", Georgia, "Times New Roman", serif;
+    --sans: "Golos Text", "Segoe UI", system-ui, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", monospace;
+  }
+  :root:not([data-theme="light"]) {
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #10161A;
+      --panel: #171F24;
+      --panel-2: #1C252B;
+      --ink: #E7EEEA;
+      --muted: #99A8A2;
+      --line: #2B363D;
+      --line-soft: #222C32;
+      --stamp: #9DAEF5;
+      --stamp-soft: #1B2440;
+      --ok: #7FC08F;
+      --ok-soft: #172C1D;
+      --bad: #E8938C;
+      --bad-soft: #331917;
+      --warn: #D9A952;
+      --warn-soft: #2C2214;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 30px -20px rgba(0, 0, 0, .9);
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #10161A;
+    --panel: #171F24;
+    --panel-2: #1C252B;
+    --ink: #E7EEEA;
+    --muted: #99A8A2;
+    --line: #2B363D;
+    --line-soft: #222C32;
+    --stamp: #9DAEF5;
+    --stamp-soft: #1B2440;
+    --ok: #7FC08F;
+    --ok-soft: #172C1D;
+    --bad: #E8938C;
+    --bad-soft: #331917;
+    --warn: #D9A952;
+    --warn-soft: #2C2214;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 30px -20px rgba(0, 0, 0, .9);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 28px 20px 80px; }
+
+  /* ─── шапка ─── */
+  .masthead { display: flex; flex-direction: column; gap: 6px; margin-bottom: 22px; }
+  .eyebrow {
+    font-size: 11px; letter-spacing: .13em; text-transform: uppercase;
+    color: var(--muted); font-weight: 600;
+  }
+  h1 {
+    font-family: var(--serif); font-weight: 700; font-size: clamp(28px, 5vw, 40px);
+    line-height: 1.12; margin: 0; text-wrap: balance;
+  }
+  .lede { color: var(--muted); max-width: 60ch; margin: 2px 0 0; }
+
+  /* ─── рельс стадий: повторяет полосу стадий в карточке Битрикса ─── */
+  .rail { display: flex; gap: 3px; margin: 20px 0 26px; overflow-x: auto; padding-bottom: 4px; }
+  .rail button {
+    flex: 1 1 0; min-width: 84px; border: 0; cursor: default;
+    background: var(--line-soft); color: var(--muted);
+    font: 600 11px/1.25 var(--sans); letter-spacing: .02em;
+    padding: 9px 8px; text-align: left;
+    clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 0 100%);
+  }
+  .rail button:first-child { border-radius: 4px 0 0 4px; }
+  .rail button.done { background: var(--stamp-soft); color: var(--stamp); }
+  .rail button.now { background: var(--stamp); color: #fff; }
+  .rail button.can { cursor: pointer; }
+  .rail button.can:hover { filter: brightness(.97); }
+  .rail button:focus-visible { outline: 2px solid var(--stamp); outline-offset: 2px; }
+
+  /* ─── шаг ─── */
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+    box-shadow: var(--shadow); padding: 26px 28px 24px;
+  }
+  .card h2 {
+    font-family: var(--serif); font-size: 25px; line-height: 1.2; margin: 4px 0 14px;
+    text-wrap: balance;
+  }
+  .card h3 {
+    font-size: 12px; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--muted); margin: 22px 0 8px; font-weight: 600;
+  }
+  .card p { margin: 0 0 12px; max-width: 64ch; }
+  .card ul { margin: 0 0 12px; padding-left: 20px; }
+  .card li { margin-bottom: 6px; max-width: 62ch; }
+  .card strong { font-weight: 600; }
+  code {
+    font-family: var(--mono); font-size: .88em; background: var(--panel-2);
+    border: 1px solid var(--line-soft); border-radius: 4px; padding: 1px 5px;
+  }
+
+  .robot, .pitfall {
+    border-left: 3px solid var(--stamp); background: var(--panel-2);
+    padding: 12px 16px; margin: 14px 0; border-radius: 0 6px 6px 0;
+  }
+  .robot p, .pitfall p { margin: 0; max-width: 60ch; }
+  .robot .tag, .pitfall .tag {
+    display: block; font-size: 11px; letter-spacing: .1em; text-transform: uppercase;
+    font-weight: 600; color: var(--stamp); margin-bottom: 4px;
+  }
+  .pitfall { border-left-color: var(--warn); }
+  .pitfall .tag { color: var(--warn); }
+
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+  .scroller { overflow-x: auto; margin: 6px 0 14px; }
+  th, td { text-align: left; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+  th { font-size: 11px; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+
+  /* ─── проверка внутри шага ─── */
+  .check { margin-top: 24px; border-top: 1px dashed var(--line); padding-top: 18px; }
+  .check .q { font-weight: 600; margin: 0 0 10px; max-width: 62ch; }
+  .opts { display: flex; flex-direction: column; gap: 7px; }
+  .opt {
+    display: flex; gap: 10px; align-items: flex-start; width: 100%; text-align: left;
+    background: var(--panel-2); border: 1px solid var(--line); border-radius: 7px;
+    padding: 10px 13px; font: 400 15px/1.45 var(--sans); color: var(--ink); cursor: pointer;
+  }
+  .opt:hover:not([disabled]) { border-color: var(--stamp); }
+  .opt:focus-visible { outline: 2px solid var(--stamp); outline-offset: 2px; }
+  .opt .mark { font-family: var(--mono); font-size: 12px; color: var(--muted); padding-top: 2px; }
+  .opt.right { background: var(--ok-soft); border-color: var(--ok); }
+  .opt.right .mark { color: var(--ok); }
+  .opt.wrong { background: var(--bad-soft); border-color: var(--bad); }
+  .opt.wrong .mark { color: var(--bad); }
+  .verdict { margin: 12px 0 0; font-size: 14.5px; max-width: 62ch; }
+  .verdict.ok { color: var(--ok); }
+  .verdict.no { color: var(--bad); }
+
+  /* ─── подвал шага ─── */
+  .foot { display: flex; align-items: center; gap: 14px; margin-top: 22px; flex-wrap: wrap; }
+  .btn {
+    font: 600 15px/1 var(--sans); border-radius: 8px; padding: 12px 20px;
+    border: 1px solid var(--stamp); background: var(--stamp); color: #fff; cursor: pointer;
+  }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+  .btn.ghost { background: transparent; color: var(--stamp); }
+  .btn:focus-visible { outline: 2px solid var(--stamp); outline-offset: 2px; }
+  .hint { color: var(--muted); font-size: 13.5px; }
+
+  /* ─── экзамен ─── */
+  .qbox { border: 1px solid var(--line); border-radius: 9px; padding: 18px 20px; margin-bottom: 12px; background: var(--panel-2); }
+  .qnum { font: 600 11px/1 var(--mono); color: var(--muted); letter-spacing: .06em; }
+  .qbox .q { margin: 8px 0 12px; font-weight: 600; }
+  .score {
+    display: flex; gap: 26px; align-items: baseline; flex-wrap: wrap;
+    border-top: 1px solid var(--line); padding-top: 18px; margin-top: 18px;
+  }
+  .score b { font-family: var(--serif); font-size: 34px; font-variant-numeric: tabular-nums; }
+
+  /* ─── сертификат ─── */
+  .cert {
+    border: 1px solid var(--stamp); border-radius: 10px; background: var(--panel);
+    padding: 26px 28px; position: relative; overflow: hidden;
+  }
+  .cert::after {
+    content: ""; position: absolute; right: -34px; bottom: -34px;
+    width: 168px; height: 168px; border: 8px double var(--stamp);
+    border-radius: 50%; opacity: .10; pointer-events: none;
+  }
+  .cert h2 { font-family: var(--serif); margin: 0 0 4px; font-size: 24px; }
+  .cert .who { font-family: var(--serif); font-size: 22px; margin: 14px 0 2px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px 22px; margin: 18px 0 6px; }
+  .grid div span {
+    display: block; font-size: 11px; letter-spacing: .09em; text-transform: uppercase;
+    color: var(--muted); font-weight: 600; margin-bottom: 2px;
+  }
+  .grid div b { font-weight: 600; font-variant-numeric: tabular-nums; }
+  canvas.certimg {
+    display: block; width: 100%; max-width: 560px; height: auto;
+    border-radius: 10px; margin: 18px 0 6px; box-shadow: 0 2px 10px rgba(0,0,0,.14);
+  }
+  .codebox {
+    font-family: var(--mono); font-size: 19px; font-weight: 600; letter-spacing: .04em;
+    color: var(--stamp); background: var(--stamp-soft); border: 1px dashed var(--stamp);
+    border-radius: 8px; padding: 12px 16px; margin: 16px 0 6px; word-break: break-all;
+  }
+  .wa {
+    display: inline-flex; align-items: center; gap: 9px; text-decoration: none;
+    background: #1E8E5A; color: #fff; border: 0; border-radius: 8px;
+    padding: 13px 20px; font: 600 15px/1 var(--sans);
+  }
+  .wa:focus-visible { outline: 2px solid var(--stamp); outline-offset: 2px; }
+
+  input[type="text"] {
+    font: 400 15px/1.3 var(--sans); color: var(--ink); background: var(--panel-2);
+    border: 1px solid var(--line); border-radius: 7px; padding: 11px 13px; width: 100%;
+  }
+  input[type="text"]:focus-visible { outline: 2px solid var(--stamp); outline-offset: 1px; }
+  label.f { display: block; margin-bottom: 14px; max-width: 420px; }
+  label.f span {
+    display: block; font-size: 11px; letter-spacing: .09em; text-transform: uppercase;
+    color: var(--muted); font-weight: 600; margin-bottom: 5px;
+  }
+
+  details.verify { margin-top: 34px; border-top: 1px solid var(--line); padding-top: 18px; }
+  details.verify summary {
+    cursor: pointer; font-size: 13px; color: var(--muted); font-weight: 600;
+    letter-spacing: .04em;
+  }
+  details.verify > div { margin-top: 16px; }
+
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  @media (prefers-reduced-motion: no-preference) {
+    .card, .cert { transition: box-shadow .2s ease; }
+  }
+  @media (max-width: 560px) {
+    .card { padding: 20px 18px; }
+    .rail button { min-width: 64px; font-size: 10px; }
+  }
+  .primer, .keis { margin: 14px 0; padding: 12px 14px; border-radius: 8px; border-left: 3px solid var(--ok); background: var(--ok-soft); }
+  .keis { border-left-color: var(--stamp); background: var(--stamp-soft); }
+  .primer .tag, .keis .tag { display: block; font-size: 11px; letter-spacing: .09em; text-transform: uppercase; font-weight: 600; margin-bottom: 6px; color: var(--ok); }
+  .keis .tag { color: var(--stamp); }
+  .primer p, .keis p { margin: 0 0 6px; max-width: 62ch; }
+  .keis details, details.razbor { margin-top: 6px; }
+  .keis summary, details.razbor summary { cursor: pointer; font-weight: 600; color: var(--stamp); }
+  details.razbor { padding: 10px 14px; border: 1px dashed var(--line); border-radius: 8px; margin: 12px 0; }
+  .hangyl { font-size: 1.08em; }
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead">
+    <div class="eyebrow">FBSM · қойма · лоттар бағдарламасы</div>
+    <h1>Кіріс: жеткізілімді қабылдау</h1>
+    <p class="lede">Лоттар бағдарламасының «🚚 Приход» қойындысындағы жеткізілімді қабылдау туралы 6 қадам: жеткізілімді қайдан табуға болады, көліктен түскен орындарды қайта санау, «✓», «0» және өз санын белгілеу, іздеу және сүзгілер, пакинг-листте жоқ тауар және қабылдау қорытындысы. Әр қадамда ойдан шығарылған жеткізілім бойынша тренажёр мен сұрақ бар. Соңында емтихан: 10 сұрақ, сынақтан өту үшін кемінде 8 дұрыс жауап беру керек, содан кейін сертификат беріледі.</p>
+  </header>
+
+  <nav class="rail" id="rail" aria-label="Оқу барысы"></nav>
+  <main id="stage"></main>
+
+  <details class="verify">
+    <summary>Сертификатты тексеру - басшы үшін</summary>
+    <div>
+      <p class="hint" style="max-width:60ch">Адам жіберген мәліметті енгізіп, кодты салыстырыңыз. Код тегі, күні және нәтижесі бойынша есептеледі - егер бірдеңе өзгерсе, ол сәйкес келмейді.</p>
+      <label class="f"><span>Сертификаттағы аты-жөні</span><input type="text" id="vName" autocomplete="off"></label>
+      <label class="f"><span>Күні (КК.АА.ЖЖЖЖ)</span><input type="text" id="vDate" inputmode="numeric" autocomplete="off"></label>
+      <label class="f"><span>Нәтиже (мысалы, 9/10)</span><input type="text" id="vScore" autocomplete="off"></label>
+      <label class="f"><span>Код</span><input type="text" id="vCode" autocomplete="off" spellcheck="false"></label>
+      <button class="btn ghost" id="vBtn" type="button">Салыстыру</button>
+      <p class="verdict" id="vOut" role="status"></p>
+    </div>
+  </details>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var VERSION = "ред.1 · 17.12.2026";
+  var VERSION_PREV = [];   // сертификаты прежней редакции продолжают сверяться
+  var CERT_PODPIS = "Кіріс: жеткізілімді қабылдау";
+  var KURS_NAZV = "Лоттар бағдарламасының «Приход» қойындысы: көліктен түскен орындар, қораптар мен тауарлар бойынша қабылдау, пакинг-листте жоқ тауар, қабылдау қорытындысы";
+  var PHONE = "77771865433";
+  var DWELL = 20000;          // столько миллисекунд шаг должен побыть открытым
+  var EXAM_SIZE = 10;
+  var PASS = 8;
+
+  /* ─────────────────── содержание ─────────────────── */
+
+  var STEPS = [
+ {
+  "rail": "Басты",
+  "title": "Жеткізілімді қайда қабылдау керек және сіз нені көресіз",
+  "html": "<p>Жеткізушіден келген жеткізілімді қойма лоттар бағдарламасының <strong>«🚚 Приход»</strong> қойындысында қабылдайды. Бағдарламаға электрондық поштаңыз бен құпиясөзіңіз арқылы кіресіз. Қоймаға бағдарламада <strong>тек осы қойынды</strong> қолжетімді: қойма лоттарды, бағалар мен ақшаны көрмейді.</p><p><strong>«Ожидаются»</strong> тізімінде - жолда келе жатқан жеткізілімдер. Қажетті жеткізілімнің атауын басып, оны ашыңыз. Тізім жолында қанша жол тексерілгені, тапсырыс, нақты саны, айырмашылық және әлі қаншасы есептелмегені көрінеді. <strong>«Обновить»</strong> батырмасы басқалар енгізген деректерді жүктейді.</p><p>Жеткізілімнің ішінде жоғарыда - келу күні мен тапсырыс, төменде жеткізушінің <strong>пакинг-листтері</strong> (оларды басшылық жүктейді, қойма файлды аша алады), одан кейін <strong>«Приёмка»</strong> блогы және ең төменде <strong>«Итог приёмки»</strong> орналасқан.</p><div class=\"robot\"><span class=\"tag\">Ең бастысы</span><p>2026 жылғы 17 желтоқсаннан бастап пакинг-лист екі түрлі болады және бағдарлама қабылдауды соған сәйкес көрсетеді:</p></div><div class=\"scroller\"><table><thead><tr><th>Пакинг</th><th>Жолда не көрсетілген</th><th>Блок қалай аталады</th></tr></thead><tbody><tr><td>Қораптар бойынша</td><td>Қораптың № және ондағы дана саны</td><td>«Приёмка по коробкам»</td></tr><tr><td>Тауарлар бойынша</td><td>Артикул, атауы, түсі, өлшемі және саны</td><td>«Приёмка по товарам»</td></tr></tbody></table></div><p>Жеткізілімге екі түрдегі парақтар тіркелсе, аралас қабылдау да болады - «қораптар мен тауарлар бойынша». Тауарлар бойынша алғашқы жеткізілім - «Wooalong»: 188 позиция, 1 255 дана, 55 орын.</p><div class=\"okno\"><p><strong>Өзіңіз байқап көріңіз.</strong> Оқу жеткізілімін ашыңыз. Бұл ойдан шығарылған деректерге негізделген тренажёр: кез келген жерін баса беріңіз, нақты бағдарламаға ештеңе жіберілмейді. <a href=\"prihod-tren.html?z=0\" target=\"_blank\" rel=\"noopener\">Толық экранда ашу</a></p><iframe src=\"prihod-tren.html?z=0\" title=\"Тренажёр: лоттар бағдарламасындағы кіріс\" loading=\"lazy\" style=\"width:100%;height:640px;border:1px solid #E2E4EA;border-radius:12px\"></iframe></div>",
+  "check": {
+   "q": "Қойма лоттар бағдарламасында нені көреді?",
+   "opts": [
+    "Бағалар мен ақшасыз тек «Приход» қойындысын",
+    "Барлық қойындыларды, бірақ батырмаларсыз",
+    "Жеткізілім лоттары мен бағаларын"
+   ],
+   "right": 0,
+   "why": "Қоймаға тек «🚚 Приход» қойындысы қолжетімді. Қойма лоттарды, бағалар мен ақшаны көрмейді."
+  }
+ },
+ {
+  "rail": "Орындар",
+  "title": "Алдымен көліктен түскен орындарды қайта санаңыз",
+  "html": "<p>Түсіру кезінде, қораптарды ашпас бұрын, көліктен түсірілген <strong>орындарды</strong> - қораптар мен қаптарды қайта санаңыз. Жеткізілімді ашып, санды <strong>«Мест (коробок) принято с машины: __ из 55»</strong> жолына енгізіңіз. Екінші сан - жеткізілім деректері бойынша келуге тиіс орындар саны.</p><div class=\"scroller\"><table><thead><tr><th>Не енгіздіңіз</th><th>Бағдарлама не жазады</th></tr></thead><tbody><tr><td>Келуге тиіс орындар санымен бірдей</td><td>Жасыл түспен <strong>«✓ все места»</strong></td></tr><tr><td>Аз</td><td>Қызыл түспен <strong>«не хватает N»</strong></td></tr><tr><td>Көп</td><td>Қызыл түспен <strong>«лишних N»</strong></td></tr></tbody></table></div><div class=\"robot\"><span class=\"tag\">Ең бастысы</span><p>Орындар жетіспесе - көлік кетіп қалмай тұрғанда меңгерушіге дереу хабарлаңыз. Санауда қателессеңіз - дұрыс санды енгізіңіз.</p></div><div class=\"robot\"><span class=\"tag\">Бағдарлама не істейді</span><p>Орындар саны бірден сақталады және «Итог приёмки» бөлімінде көрінеді: «Мест принято с машины - 54 из 55». Орындар саны енгізілмейінше, онда «не отмечено» деп тұрады.</p></div><div class=\"okno\"><p><strong>Өзіңіз байқап көріңіз.</strong> Көліктен түскен орындардың санын енгізіңіз. Бұл ойдан шығарылған деректерге негізделген тренажёр: кез келген жерін баса беріңіз, нақты бағдарламаға ештеңе жіберілмейді. <a href=\"prihod-tren.html?z=1\" target=\"_blank\" rel=\"noopener\">Толық экранда ашу</a></p><iframe src=\"prihod-tren.html?z=1\" title=\"Тренажёр: лоттар бағдарламасындағы кіріс\" loading=\"lazy\" style=\"width:100%;height:640px;border:1px solid #E2E4EA;border-radius:12px\"></iframe></div>",
+  "check": {
+   "q": "Көліктен 55 орынның 54-і түсірілді. Бағдарлама не жазады?",
+   "opts": [
+    "«✓ все места»",
+    "«не хватает 1»",
+    "«лишних 1»"
+   ],
+   "right": 1,
+   "why": "Орындар саны келуге тиіс саннан аз болса, бағдарлама қызыл түспен «не хватает N» деп жазады. Көлік кетіп қалмай тұрғанда меңгерушіге хабарлаңыз."
+  }
+ },
+ {
+  "rail": "Жолдар",
+  "title": "Әр жолда: «✓», «0» немесе өз саныңыз",
+  "html": "<p>Орындардың астында - пакинг-лист кестесі. Әр жолдағы «План» - пакинг-листтегі саны, «Факт» - нақты келген саны, «Расх.» - айырмашылық. Жолдағы тауарды қайта санап, оны үш тәсілдің бірімен белгілеңіз:</p><div class=\"scroller\"><table><thead><tr><th>Не келді</th><th>Не істеу керек</th></tr></thead><tbody><tr><td>Пакинг-листтегідей дәл келді</td><td><strong>«✓»</strong> түймесін басыңыз - «Факт» өрісіне пакинг-листтегі сан қойылады</td></tr><tr><td>Мүлде келмеді</td><td><strong>«0»</strong> түймесін басыңыз</td></tr><tr><td>Басқа мөлшерде келді</td><td>Санды <strong>«Факт»</strong> өрісіне енгізіп, <strong>Enter</strong> пернесін басыңыз - курсор келесі жолға өтеді</td></tr></tbody></table></div><p>Айырмашылығы бар жол қызыл түспен белгіленеді, ал «Расх.» бағанында қаншаға артық немесе кем екені көрсетіледі: «-2», «+1».</p><div class=\"robot\"><span class=\"tag\">Ең бастысы</span><p><strong>«Факт» өрісі бос болса, жол әлі тексерілмеген.</strong> Оның жанында қызғылт сары түспен «не посч.» жазуы көрсетіледі. Жол тексерілмейінше, жеткізілімнің нақты саны ретінде пакинг-листтегі сан есепке алынады. Сондықтан бос жол «бәрі келді» дегенді емес, «әлі саналмады» дегенді білдіреді.</p></div><p>Кестенің үстінде <strong>«Проверено X из Y»</strong> жазуы мен пайыздық жолақ бар. Қателессеңіз, дұрыс санды енгізіңіз. Санды толығымен өшірсеңіз, жол қайтадан «не посчитана» болады.</p><div class=\"robot\"><span class=\"tag\">Бағдарлама не істейді</span><p>Әрбір сан жеке жолда бірден сақталады. Сондықтан бір жеткізілімді бірнеше адам бір уақытта санай алады: әркім өз жолдарына дерек енгізеді және басқалардың деректерін өшірмейді. Басқа адамдардың белгілері «Обновить» түймесін басқаннан кейін пайда болады.</p></div><div class=\"okno\"><p><strong>Өзіңіз жасап көріңіз.</strong> Жолдарды үш тәсілмен белгілеңіз. Бұл ойдан шығарылған деректері бар жаттықтырғыш: қалағаныңызды басыңыз, нақты бағдарламаға ештеңе жіберілмейді. <a href=\"prihod-tren.html?z=2\" target=\"_blank\" rel=\"noopener\">Толық экранда ашу</a></p><iframe src=\"prihod-tren.html?z=2\" title=\"Тренажёр: приход в программе лотов\" loading=\"lazy\" style=\"width:100%;height:640px;border:1px solid #E2E4EA;border-radius:12px\"></iframe></div>",
+  "check": {
+   "q": "Пакинг-лист жолы: пакинг-лист бойынша 5, қайта санағанда 3 шықты. Не істеу керек?",
+   "opts": [
+    "«✓» түймесін басу",
+    "«0» түймесін басып, «Пришло не по пакингу» бөліміне 3 қосу",
+    "«Факт» өрісіне 3 енгізіп, Enter пернесін басу"
+   ],
+   "right": 2,
+   "why": "Басқа сан «Факт» өрісіне енгізіледі. «✓» - пакинг-листтегідей дәл сан келгенде ғана, ал «0» - мүлде келмегенде басылады."
+  }
+ },
+ {
+  "rail": "Іздеу",
+  "title": "Іздеу және сүзгілер: ештеңені өткізіп алмау",
+  "html": "<p>Тауарлар бойынша қабылдауда жолдар көп: «Wooalong» бойынша 188 жол бар. Парақтап отырмас үшін кестенің үстінде мыналар бар:</p><ul><li><strong>іздеу</strong> - артикул, атау, түс немесе өлшем бойынша: қорапты ашып, биркадағы артикулды енгізіп, қажетті жолды табыңыз;</li><li><strong>«только не посчитанные»</strong> сүзгісі - әлі нені тексеру керектігін көрсетеді;</li><li><strong>«только с расхождением»</strong> сүзгісі - нақты саны пакинг-листтегі санмен сәйкес келмеген жолдарды көрсетеді: аяқтамас бұрын оларды қайта тексеріңіз.</li></ul><p>Қораптар бойынша қабылдауда іздеу жоқ: жолдар аз, әр жол - нөмірі бар бір қорап. Белгілеу тәсілдері бірдей: «✓», «0» немесе қораптағы дана санын енгізу.</p><div class=\"robot\"><span class=\"tag\">Ең бастысы</span><p>«только не посчитанные» сүзгісінде ештеңе қалмай, «Итог приёмки» бөлімінде <strong>«всё посчитано»</strong> көрсетілгенде, қабылдау аяқталған болып есептеледі.</p></div><div class=\"okno\"><p><strong>Өзіңіз жасап көріңіз.</strong> Жолды іздеу арқылы тауып, сүзгінің көмегімен жеткізілімді соңына дейін санап, жеткізілімді қораптар бойынша қабылдаңыз. Бұл ойдан шығарылған деректері бар жаттықтырғыш: қалағаныңызды басыңыз, нақты бағдарламаға ештеңе жіберілмейді. <a href=\"prihod-tren.html?z=3\" target=\"_blank\" rel=\"noopener\">Толық экранда ашу</a></p><iframe src=\"prihod-tren.html?z=3\" title=\"Тренажёр: приход в программе лотов\" loading=\"lazy\" style=\"width:100%;height:640px;border:1px solid #E2E4EA;border-radius:12px\"></iframe></div>",
+  "check": {
+   "q": "Әлі не тексерілмегенін қалай тез көруге болады?",
+   "opts": [
+    "«только не посчитанные» сүзгісі",
+    "«только с расхождением» сүзгісі",
+    "«Обновить» түймесі"
+   ],
+   "right": 0,
+   "why": "«только не посчитанные» сүзгісі «Факт» өрісі бос жолдарды ғана қалдырады. Онда ештеңе қалмаса, бәрі саналып болған."
+  }
+ },
+ {
+  "rail": "Пакинг-лист бойынша емес",
+  "title": "Пакинг-листте жоқ тауар келді",
+  "html": "<p>Кейде қорапта пакинг-листте жоқ тауар болады: түсі, өлшемі немесе моделі басқа. Оны қабылдау блогының төменгі жағындағы <strong>«Пришло не по пакингу»</strong> бөліміне енгізеді:</p><ol><li><strong>артикулды</strong> және <strong>тауардың атауын</strong> жазыңыз (екеуінің кемінде біреуін көрсету қажет);</li><li><strong>түсін</strong> және <strong>өлшемін</strong> көрсетіңіз;</li><li><strong>дана санын</strong> енгізіңіз;</li><li><strong>«Добавить»</strong> батырмасын басыңыз.</li></ol><p>Тауар өрістердің үстіндегі кестеде пайда болып, жеткізілімнің нақты санына <strong>«Сверх пакинга»</strong> деген жеке жолмен қосылады. Қателесіп енгізсеңіз - жолды крестикпен өшіріңіз.</p><div class=\"pitfall\"><span class=\"tag\">Бұлай жасауға болмайды</span><p>Мұндай тауарды пакинг-листтің басқа жолына жазуға болмайды. Сұр худи келді, ал пакинг-листте қара худи көрсетілген болса, бұл «қара худи көбірек келді» дегенді білдірмейді. Қара худиді нақты келген саны бойынша есептеңіз (келмесе - «0»), ал сұр худиді «Пришло не по пакингу» бөліміне енгізіңіз.</p></div><div class=\"okno\"><p><strong>Өзіңіз жасап көріңіз.</strong> Пакинг-листте жоқ тауарды енгізіңіз. Бұл ойдан шығарылған деректер қолданылатын тренажёр: қалағаныңызды басыңыз, нақты бағдарламаға ештеңе жіберілмейді. <a href=\"prihod-tren.html?z=4\" target=\"_blank\" rel=\"noopener\">Толық экранда ашу</a></p><iframe src=\"prihod-tren.html?z=4\" title=\"Тренажёр: приход в программе лотов\" loading=\"lazy\" style=\"width:100%;height:640px;border:1px solid #E2E4EA;border-radius:12px\"></iframe></div>",
+  "check": {
+   "q": "Пакинг-листте қара M өлшемді худи - 6 дана. Қара түстісінен 4 дана және сұр түстісінен 2 дана M өлшемді худи келді. Қалай енгізу керек?",
+   "opts": [
+    "Қара M өлшемді худи - «✓», себебі барлығы 6 дана",
+    "Қара M өлшемді худи - «Факт» бағанына 4 дана, сұр M өлшемді худи - «Пришло не по пакингу» бөліміне 2 дана",
+    "Қара M өлшемді худи - «Факт» бағанына 6 дана, сұр түстісін енгізбеу керек"
+   ],
+   "right": 1,
+   "why": "Әр түс бөлек есептеледі: қара түстісінің 4 данасы «Факт» бағанына енгізіледі, ал сұр түстісі пакинг-листте жоқ тауар болғандықтан, бөлек енгізіледі."
+  }
+ },
+ {
+  "rail": "Қорытынды",
+  "title": "Қабылдау қорытындысы: әр жол нені білдіреді",
+  "html": "<p>Жеткізілімнің төменгі жағында <strong>«Итог приёмки»</strong> бөлімі бар. Онда баға мен ақша көрсетілмейді, тек дана саны беріледі:</p><div class=\"scroller\"><table><thead><tr><th>Жол</th><th>Бұл не</th></tr></thead><tbody><tr><td>Заказ, шт</td><td>Жеткізушіден қанша тауарға тапсырыс берілді</td></tr><tr><td>По факту прихода, шт</td><td>Қанша тауар келді: тексерілген жолдарда - нақты саны, тексерілмеген жолдарда - пакинг-листтегі саны, оған пакинг-листтен тыс келген тауарлар қосылады</td></tr><tr><td>Посчитано по факту</td><td>Тексерілген жолдардағы дана саны және олардың пакинг-листпен айырмасы</td></tr><tr><td>Не посчитано</td><td>Әлі тексерілмеген жолдар мен даналар саны немесе «всё посчитано»</td></tr><tr><td>Сверх пакинга</td><td>«Пришло не по пакингу» бөліміне енгізілген дана саны</td></tr><tr><td>Мест принято с машины</td><td>Жалпы орын санының қаншасы енгізілгені</td></tr><tr><td>Разница факт - заказ</td><td>Тапсырыспен салыстырғандағы жетіспеушілік («-») немесе артық тауар («+»)</td></tr></tbody></table></div><div class=\"robot\"><span class=\"tag\">Ең бастысы</span><p>«не посчитано» көрсеткіші бар кезде тапсырыспен салыстырғандағы айырмашылық түпкілікті емес: есептелмеген жолдар пакинг-листтегі саны бойынша есепке алынады. Бағдарламада да: «это не недостача, их просто ещё не пересчитали» деп жазылады.</p></div><p>Басшылық осы қорытындының негізінде жеткізушіге шағым жазады, сондықтан әр жолды «көзбен» емес, нақты санаңыз. Тауар партиясы 1С жүйесінде пайда болған кезде жеткізілім «Ожидаются» тізімінен алынады.</p><div class=\"okno\"><p><strong>Өзіңіз жасап көріңіз.</strong> Оқу жеткізілімінің қорытындысын оқыңыз. Бұл ойдан шығарылған деректер қолданылатын тренажёр: қалағаныңызды басыңыз, нақты бағдарламаға ештеңе жіберілмейді. <a href=\"prihod-tren.html?z=5\" target=\"_blank\" rel=\"noopener\">Толық экранда ашу</a></p><iframe src=\"prihod-tren.html?z=5\" title=\"Тренажёр: приход в программе лотов\" loading=\"lazy\" style=\"width:100%;height:640px;border:1px solid #E2E4EA;border-radius:12px\"></iframe></div>",
+  "check": {
+   "q": "Қорытындыда «Не посчитано: 12 позиций / 60 шт» деп, ал тапсырыспен айырмашылық 0 деп көрсетілген. Бұл барлық тауар келді дегенді білдіре ме?",
+   "opts": [
+    "Иә, айырмашылық 0",
+    "Иә, егер барлық орын қабылданса",
+    "Жоқ: 12 позиция әлі тексерілмеген, олар пакинг-лист бойынша есепке алынады"
+   ],
+   "right": 2,
+   "why": "Тексерілмеген жолдар «Факт» бағанына пакинг-листтегі саны бойынша есепке алынады, сондықтан «не посчитано» көрсеткіші бар кезде айырмашылықтың 0 болуы ештеңені дәлелдемейді."
+  }
+ }
+];
+
+  var BANK = [
+ {
+  "s": 0,
+  "q": "Қойма жеткізушіден келген жеткізілімді қай жерде қабылдайды?",
+  "o": [
+   "FBSM есеп бағдарламасындағы «Моя работа» бөлімінде",
+   "Лоттар бағдарламасындағы «🚚 Приход» қойындысында",
+   "1С жүйесіндегі кіріс құжатында"
+  ],
+  "r": 1
+ },
+ {
+  "s": 0,
+  "q": "Қойма «Приход» қойындысында жеткізілімнің бағасы мен құнын көре ме?",
+  "o": [
+   "Иә, бәрін көреді",
+   "Жоқ, тек дана санын көреді",
+   "Тек бір данасының бағасын көреді"
+  ],
+  "r": 1
+ },
+ {
+  "s": 0,
+  "q": "Жолда келе жатқан және әлі қабылданбаған жеткізілімдер қай жерде көрсетіледі?",
+  "o": [
+   "«Ожидаются» тізімінде",
+   "«Пришли и стали лотами» бөлімінде",
+   "1С-те"
+  ],
+  "r": 0
+ },
+ {
+  "s": 0,
+  "q": "2026 жылғы 17 желтоқсаннан бастап пакинг-листтің қандай түрлері болады?",
+  "o": [
+   "Тек қораптар бойынша",
+   "Қораптар бойынша және тауарлар бойынша",
+   "Тек тауарлар бойынша"
+  ],
+  "r": 1
+ },
+ {
+  "s": 0,
+  "q": "Тауарлар бойынша пакинг-листтің жолында не көрсетіледі?",
+  "o": [
+   "Тек қорап нөмірі мен дана саны",
+   "Артикул, атауы, түсі, өлшемі және саны",
+   "Бағасы мен сомасы"
+  ],
+  "r": 1
+ },
+ {
+  "s": 0,
+  "q": "Жеткізілімге пакинг-листті кім жүктейді?",
+  "o": [
+   "Қойма",
+   "Басшылық; қойма файлды аша алады",
+   "Жеткізушінің өзі"
+  ],
+  "r": 1
+ },
+ {
+  "s": 1,
+  "q": "Машинадан түскен орындарды қашан қайта санау керек?",
+  "o": [
+   "Жүк түсіру кезінде, қораптарды ашқанға дейін",
+   "Барлық жол саналып болғаннан кейін",
+   "Қажет емес, мұны жүргізуші жасайды"
+  ],
+  "r": 0
+ },
+ {
+  "s": 1,
+  "q": "55 орынның 55-і түсірілді. Бағдарламада не көрсетіледі?",
+  "o": [
+   "«✓ все места»",
+   "«не хватает 0»",
+   "Ештеңе"
+  ],
+  "r": 0
+ },
+ {
+  "s": 1,
+  "q": "56 орын түсірілді, ал 55 орын болуы керек еді. Бағдарламада не жазылады?",
+  "o": [
+   "«✓ все места»",
+   "«лишних 1»",
+   "«не хватает 1»"
+  ],
+  "r": 1
+ },
+ {
+  "s": 1,
+  "q": "Орындар саны қажетті мөлшерден аз. Не істеу керек?",
+  "o": [
+   "Ештеңе істемеу, кейін анықтайды",
+   "Көлік кетіп қалмай тұрғанда, бірден меңгерушіге хабарлау",
+   "Қызыл түс болмауы үшін 55 деп енгізу"
+  ],
+  "r": 1
+ },
+ {
+  "s": 1,
+  "q": "Орындар әлі енгізілген жоқ. «Итоге приёмки» бөлімінде не көрсетіледі?",
+  "o": [
+   "«0 из 55»",
+   "«не отмечено»",
+   "«✓ все места»"
+  ],
+  "r": 1
+ },
+ {
+  "s": 2,
+  "q": "Жолдағы тауар пакинг-листтегідей дәл келді. Оны ең жылдам қалай белгілеуге болады?",
+  "o": [
+   "«✓» түймесін басу",
+   "«0» батырмасын басу",
+   "Бос қалдыру"
+  ],
+  "r": 0
+ },
+ {
+  "s": 2,
+  "q": "Жолдағы тауар мүлде келген жоқ. Нені басу керек?",
+  "o": [
+   "«✓»",
+   "«0»",
+   "Ештеңе істемей, бос қалдыру"
+  ],
+  "r": 1
+ },
+ {
+  "s": 2,
+  "q": "Бос «Факт» өрісі нені білдіреді?",
+  "o": [
+   "Келген жоқ",
+   "Жол әлі тексерілген жоқ",
+   "Пакинг-листтегідей келді, тексерілді"
+  ],
+  "r": 1
+ },
+ {
+  "s": 2,
+  "q": "«Факт» өрісінде Enter пернесін басу не істейді?",
+  "o": [
+   "Жолды жояды",
+   "Сақтап, келесі жолға өткізеді",
+   "Жеткізілімді жабады"
+  ],
+  "r": 1
+ },
+ {
+  "s": 2,
+  "q": "«Факт» бөліміндегі қатені қалай түзетуге болады?",
+  "o": [
+   "Ешқандай жолы жоқ, тек меңгеруші арқылы",
+   "Дұрыс санды енгізу",
+   "«Обновить» батырмасын басу"
+  ],
+  "r": 1
+ },
+ {
+  "s": 2,
+  "q": "Жеткізілімді екі адам бір уақытта санап жатыр. Олар бір-бірінің енгізген деректерін өшіріп тастамай ма?",
+  "o": [
+   "Өшіріп тастайды, тек бір адам ғана санауы керек",
+   "Жоқ: әр сан өз жолында жеке сақталады",
+   "Тек екеуі де «✓» батырмасын басқан жағдайда"
+  ],
+  "r": 1
+ },
+ {
+  "s": 2,
+  "q": "Жол қызыл түспен белгіленген, «Расх.» бөлімінде «-2» тұр. Бұл нені білдіреді?",
+  "o": [
+   "Пакинг-листтегіден 2 дана кем келді",
+   "2 дана артық келді",
+   "Жол тексерілмеген"
+  ],
+  "r": 0
+ },
+ {
+  "s": 3,
+  "q": "Тауарлар бойынша қабылдауда іздеу не бойынша жүргізіледі?",
+  "o": [
+   "Тек атауы бойынша",
+   "Артикул, атау, түс және өлшем бойынша",
+   "Бағасы бойынша"
+  ],
+  "r": 1
+ },
+ {
+  "s": 3,
+  "q": "Қабылдауды аяқтар алдында нақты саны пакинг-листпен сәйкес келмеген жолдарды қалай қайта тексеруге болады?",
+  "o": [
+   "«только с расхождением» сүзгісі",
+   "«только не посчитанные» сүзгісі",
+   "«-» бойынша іздеу"
+  ],
+  "r": 0
+ },
+ {
+  "s": 3,
+  "q": "Қабылдау қашан аяқталды деп есептеледі?",
+  "o": [
+   "Орындар енгізілген кезде",
+   "«Итоге приёмки» бөлімінде «всё посчитано» көрсетілген кезде",
+   "Бірінші жолдағы «✓» белгісі басылған кезде"
+  ],
+  "r": 1
+ },
+ {
+  "s": 3,
+  "q": "Қораптар бойынша қабылдау тауарлар бойынша қабылдаудан несімен ерекшеленеді?",
+  "o": [
+   "Жол - нөмірі бар қорап, іздеу жоқ, белгілері бірдей",
+   "Онда өз санын енгізу мүмкін емес",
+   "Оны тек басшылық жүргізеді"
+  ],
+  "r": 0
+ },
+ {
+  "s": 3,
+  "q": "Қорапты аштық, биркада артикул көрсетілген. Жолды қалай жылдам табуға болады?",
+  "o": [
+   "Іздеу өрісіне артикулды енгізу",
+   "Соңына дейін парақтау",
+   "«только с расхождением» сүзгісі"
+  ],
+  "r": 0
+ },
+ {
+  "s": 4,
+  "q": "«Пришло не по пакингу» бөліміне не енгізіледі?",
+  "o": [
+   "Пакинг-листте жоқ тауар: түсі, өлшемі немесе моделі басқа тауар",
+   "Жетіспеушілікті",
+   "Ақау"
+  ],
+  "r": 0
+ },
+ {
+  "s": 4,
+  "q": "Пакинг-листте жоқ тауарды қосу үшін нені міндетті түрде енгізу керек?",
+  "o": [
+   "Артикулын немесе қандай тауар екенін және санын",
+   "Тек түсін",
+   "Бағасын"
+  ],
+  "r": 0
+ },
+ {
+  "s": 4,
+  "q": "Пакинг-листте жоқ тауар қайда түседі?",
+  "o": [
+   "Ешқайда, бұл ескертпе",
+   "Жеткізілім фактісіне «Сверх пакинга» деген бөлек жолмен",
+   "Пакинг-листтегі басқа жолға"
+  ],
+  "r": 1
+ },
+ {
+  "s": 4,
+  "q": "L өлшемі келді, ал пакинг-листте осы модельдің тек M өлшемі бар. Қалай енгізуге болады?",
+  "o": [
+   "M өлшемі бар жолға қосу",
+   "«Пришло не по пакингу» бөліміне L өлшемімен енгізу",
+   "Енгізбеу"
+  ],
+  "r": 1
+ },
+ {
+  "s": 4,
+  "q": "Пакинг-листте жоқ тауар қателесіп қосылды. Не істеу керек?",
+  "o": [
+   "Жолды айқыш белгісі арқылы жою",
+   "Пакинг-лист жолына 0 енгізу",
+   "Ештеңе істемеу, басшылық жояды"
+  ],
+  "r": 0
+ },
+ {
+  "s": 5,
+  "q": "Қорытындыдағы «По факту прихода» қалай есептеледі?",
+  "o": [
+   "Тек тексерілген жолдар бойынша",
+   "Тексерілген жолдар факт бойынша, тексерілмеген жолдар пакинг-лист бойынша есептеледі, оған пакингтен тыс тауарлар қосылады",
+   "Әрқашан тапсырысқа тең болады"
+  ],
+  "r": 1
+ },
+ {
+  "s": 5,
+  "q": "Бәрі саналып болған кезде «Разница факт - заказ: -4 шт» нені білдіреді?",
+  "o": [
+   "4 дана артық",
+   "Тапсырыспен салыстырғанда 4 дана жетіспейді",
+   "4 жол есептелмеген"
+  ],
+  "r": 1
+ },
+ {
+  "s": 5,
+  "q": "Басшылыққа қабылдаудың нақты қорытындысы не үшін қажет?",
+  "o": [
+   "Есеп әдемі көрінуі үшін",
+   "Оның негізінде жеткізушіге шағым жазады",
+   "Қойма қызметкерлерінің жалақысы үшін"
+  ],
+  "r": 1
+ },
+ {
+  "s": 5,
+  "q": "Жеткізілім партиясы 1С жүйесінде пайда болған кезде не болады?",
+  "o": [
+   "Оны қайтадан қабылдау керек болады",
+   "«Ожидаются» тізімінен жоғалады",
+   "Қайта санау үшін қоймаға қайтарылады"
+  ],
+  "r": 1
+ },
+ {
+  "s": 5,
+  "q": "Қойманың қабылдау қорытындысында ақшалай сома көрсетіле ме?",
+  "o": [
+   "Иә, жетіспеушілік сомасы теңгемен көрсетіледі",
+   "Жоқ, тек дана мен орын саны көрсетіледі",
+   "Тек өзіндік құны"
+  ],
+  "r": 1
+ }
+];
+
+  /* ─────────────────── состояние ─────────────────── */
+
+  var state = { step: 0, unlocked: 0, exam: null, answers: [], done: false, cert: null, name: "" };
+  var KEY = "fbsm-prihod-v1";
+  var lastReported = "";   // чтобы не слать результат на каждый набранный символ в поле Ф. И. О.
+  var reportTimer = 0;
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* приватное окно - просто не сохраняем */ }
+  }
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) {
+        var o = JSON.parse(raw);
+        if (o && typeof o.step === "number") {
+          // Экзамен, собранный до правки курса, хранит уже удалённые вопросы - и человек
+          // видел бы их снова. Если хоть одного нет в нынешнем банке, собираем экзамен заново.
+          if (o.exam && !o.exam.every(function (x) { return BANK.some(function (b) { return b.q === x.q; }); })) {
+            o.exam = null; o.answers = []; o.done = false; o.cert = null;
+          }
+          state = o;
+        }
+      }
+    } catch (e) { /* ничего страшного: начнём сначала */ }
+  }
+
+  /* ─────────────────── код сертификата ─────────────────── */
+
+  function hash(str, seed) {
+    var h = seed >>> 0;
+    for (var i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    return h >>> 0;
+  }
+  function chunk(n) {
+    var s = n.toString(36).toUpperCase();
+    while (s.length < 5) s = "0" + s;
+    return s.slice(-5);
+  }
+  function normName(s) {
+    return String(s || "").toLowerCase().replace(/ё/g, "е").replace(/[^a-zа-я]+/gi, " ").trim();
+  }
+  function makeCode(name, date, score, version) {
+    var base = normName(name) + "|" + date + "|" + score + "|" + (version || VERSION);
+    return "FBSM-" + chunk(hash(base, 0x811c9dc5)) + "-" + chunk(hash(base, 0x2f1e3b77));
+  }
+  function today() {
+    var d = new Date();
+    var p = function (n) { return (n < 10 ? "0" : "") + n; };
+    return p(d.getDate()) + "." + p(d.getMonth() + 1) + "." + d.getFullYear();
+  }
+
+  /* ─────────────────── отрисовка ─────────────────── */
+
+  var railEl = document.getElementById("rail");
+  var stageEl = document.getElementById("stage");
+
+  function drawRail() {
+    railEl.textContent = "";
+    var labels = STEPS.map(function (s) { return s.rail; }).concat(["Емтихан"]);
+    labels.forEach(function (label, i) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = label;
+      if (i === state.step) b.className = "now";
+      else if (i < state.unlocked) b.className = "done can";
+      else b.className = "";
+      if (i <= state.unlocked && i !== state.step) {
+        b.classList.add("can");
+        b.addEventListener("click", function () { state.step = i; save(); draw(); });
+      }
+      railEl.appendChild(b);
+    });
+  }
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  function drawStep() {
+    var step = STEPS[state.step];
+    var card = el("div", "card");
+    card.appendChild(el("div", "eyebrow", "Қадам " + (state.step + 1) + " / " + STEPS.length));
+    card.appendChild(el("h2", null, step.title));
+    var body = document.createElement("div");
+    body.innerHTML = step.html;
+    card.appendChild(body);
+
+    var passed = state.unlocked > state.step;
+    var check = el("div", "check");
+    check.appendChild(el("p", "q", step.check.q));
+    var opts = el("div", "opts");
+    var answered = passed;
+    step.check.opts.forEach(function (text, i) {
+      var b = el("button", "opt");
+      b.type = "button";
+      var mark = el("span", "mark", String.fromCharCode(1040 + i));
+      b.appendChild(mark);
+      b.appendChild(el("span", null, text));
+      if (passed && i === step.check.right) b.classList.add("right");
+      b.addEventListener("click", function () {
+        if (answered) return;
+        if (i === step.check.right) {
+          answered = true;
+          b.classList.add("right");
+          verdict.className = "verdict ok";
+          verdict.textContent = "Дұрыс. " + step.check.why;
+          if (state.unlocked === state.step) { state.unlocked = state.step + 1; save(); zaRaz++; }
+          drawRail();
+          next.disabled = !timeUp;
+        } else {
+          b.classList.add("wrong");
+          b.disabled = true;
+          verdict.className = "verdict no";
+          verdict.textContent = "Дұрыс емес. Қадамды қайта оқып, басқа нұсқаны таңдап көріңіз.";
+        }
+      });
+      opts.appendChild(b);
+    });
+    check.appendChild(opts);
+    var verdict = el("p", "verdict");
+    if (passed) { verdict.className = "verdict ok"; verdict.textContent = "Дұрыс. " + step.check.why; }
+    check.appendChild(verdict);
+    card.appendChild(check);
+
+    var foot = el("div", "foot");
+    var next = el("button", "btn");
+    next.type = "button";
+    next.textContent = state.step === STEPS.length - 1 ? "Емтиханға" : "Әрі қарай";
+    var hint = el("span", "hint");
+    var timeUp = passed;
+    next.disabled = !(passed && timeUp);
+    if (!passed) hint.textContent = "Әрі қарай өту үшін сұраққа жауап беріңіз";
+    if (!timeUp) {
+      var left = Math.ceil(DWELL / 1000);
+      hint.textContent = "Оқыңыз, батырма " + left + " секундтан кейін ашылады";
+      var tick = setInterval(function () {
+        left--;
+        if (left > 0) {
+          hint.textContent = answered ? "Батырма " + left + " секундтан кейін ашылады" : "Әрі қарай өту үшін сұраққа жауап беріңіз";
+        } else {
+          clearInterval(tick);
+          timeUp = true;
+          hint.textContent = answered ? "" : "Әрі қарай өту үшін сұраққа жауап беріңіз";
+          next.disabled = !answered;
+        }
+      }, 1000);
+    }
+    next.addEventListener("click", function () {
+      state.step = state.step + 1;
+      save();
+      if (zaRaz >= ZA_RAZ) { drawPauza(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+      draw();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    foot.appendChild(next);
+    foot.appendChild(hint);
+    card.appendChild(foot);
+
+    stageEl.textContent = "";
+    stageEl.appendChild(card);
+  }
+
+  /* Пауза после ZA_RAZ новых шагов подряд: совет, а не запрет - прогресс уже сохранён. */
+  var ZA_RAZ = 6, zaRaz = 0;
+  function drawPauza() {
+    var card = el("div", "card");
+    card.appendChild(el("div", "eyebrow", "Кідіріс"));
+    card.appendChild(el("h2", null, "Сіз өттіңіз " + zaRaz + " қадам қатарынан - жақсы үлес"));
+    card.appendChild(el("p", null, "Жақсы есте қалу үшін осында тоқтап, кейінірек - мысалы, ертең қайта келген дұрыс. " +
+      (state.step >= STEPS.length ? "Емтихан қиын: оны бөлек, басыңыз тынығып тұрғанда тапсырыңыз. " : "") +
+      "Прогресс сақталды: курсты «Обучение» бөлімінен қайта ашқанда, ол осы жерден жалғасады - тіпті басқа телефонда немесе компьютерде де."));
+    var foot = el("div", "foot");
+    var dalshe = el("button", "btn ghost");
+    dalshe.type = "button";
+    dalshe.textContent = state.step >= STEPS.length ? "Бәрібір емтиханға өту" : "Бәрібір жалғастыру";
+    dalshe.addEventListener("click", function () { zaRaz = 0; draw(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    foot.appendChild(dalshe);
+    card.appendChild(foot);
+    stageEl.textContent = "";
+    stageEl.appendChild(card);
+  }
+
+  function shuffle(a) {
+    var arr = a.slice();
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    return arr;
+  }
+
+  function buildExam() {
+    var gruppy = {};
+    shuffle(BANK).forEach(function (q) { (gruppy[q.s] = gruppy[q.s] || []).push(q); });
+    var kluchi = shuffle(Object.keys(gruppy));
+    var picked = [];
+    while (picked.length < EXAM_SIZE) {
+      var bylo = picked.length;
+      kluchi.forEach(function (k) { if (picked.length < EXAM_SIZE && gruppy[k].length) picked.push(gruppy[k].shift()); });
+      if (picked.length === bylo) break;
+    }
+    picked = shuffle(picked);
+    state.exam = picked.map(function (q) {
+      var order = shuffle(q.o.map(function (text, i) { return { text: text, right: i === q.r }; }));
+      return { s: q.s, q: q.q, o: order };
+    });
+    state.answers = new Array(EXAM_SIZE).fill(-1);
+    state.done = false;
+    state.cert = null;
+    save();
+  }
+
+  function drawExam() {
+    if (!state.exam) buildExam();
+    var card = el("div", "card");
+    card.appendChild(el("div", "eyebrow", "Емтихан"));
+    card.appendChild(el("h2", null, "Емтихан: 10 сұрақ"));
+    var p = el("p", null, "Тапсыру шегі - " + PASS + " / " + EXAM_SIZE + ", яғни ең көбі " + (EXAM_SIZE - PASS) + " қате. Сұрақтар курстың әр тақырыбынан алынады, әр жолы жаңа және басқа ретпен келеді. Егер тапсыра алмасаңыз - қай жерде қателескеніңізді көресіз, бірақ дұрыс жауаптар көрсетілмейді: сол қадамдарды қайта оқып шығып, қайтадан көріңіз.");
+    card.appendChild(p);
+
+    state.exam.forEach(function (q, qi) {
+      var box = el("div", "qbox");
+      box.appendChild(el("div", "qnum", "Сұрақ " + (qi + 1) + " / " + EXAM_SIZE));
+      box.appendChild(el("p", "q", q.q));
+      var opts = el("div", "opts");
+      q.o.forEach(function (o, oi) {
+        var b = el("button", "opt");
+        b.type = "button";
+        b.appendChild(el("span", "mark", String.fromCharCode(1040 + oi)));
+        b.appendChild(el("span", null, o.text));
+        if (state.done) {
+          var sdal = state.exam.filter(function (x, xi) { return x.o[state.answers[xi]] && x.o[state.answers[xi]].right; }).length >= PASS;
+          if (o.right && (sdal || state.answers[qi] === oi)) b.classList.add("right");
+          else if (state.answers[qi] === oi) b.classList.add("wrong");
+          b.disabled = true;
+        } else if (state.answers[qi] === oi) {
+          b.style.borderColor = "var(--stamp)";
+          b.style.background = "var(--stamp-soft)";
+        }
+        b.addEventListener("click", function () {
+          if (state.done) return;
+          state.answers[qi] = oi;
+          save();
+          drawExam();
+        });
+        opts.appendChild(b);
+      });
+      box.appendChild(opts);
+      card.appendChild(box);
+    });
+
+    if (!state.done) {
+      var foot = el("div", "foot");
+      var send = el("button", "btn");
+      send.type = "button";
+      send.textContent = "Жауаптарды тексеру";
+      var left = state.answers.filter(function (a) { return a < 0; }).length;
+      send.disabled = left > 0;
+      var hint = el("span", "hint", left > 0 ? "Жауап берілмеген сұрақтар: " + left : "");
+      send.addEventListener("click", function () {
+        state.done = true;
+        save();
+        draw();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+      foot.appendChild(send);
+      foot.appendChild(hint);
+      card.appendChild(foot);
+    } else {
+      var right = 0;
+      var wrongSteps = [];
+      state.exam.forEach(function (q, qi) {
+        if (q.o[state.answers[qi]] && q.o[state.answers[qi]].right) right++;
+        else if (wrongSteps.indexOf(q.s) < 0) wrongSteps.push(q.s);
+      });
+      var sc = el("div", "score");
+      var b = el("b", null, right + " / " + EXAM_SIZE);
+      sc.appendChild(b);
+      var word = el("div");
+      if (right >= PASS) {
+        word.appendChild(el("strong", null, "Сынақтан өтті."));
+        word.appendChild(document.createTextNode(" Сертификат төменде."));
+      } else {
+        word.appendChild(el("strong", null, "Жетпеді."));
+        word.appendChild(document.createTextNode(" Керегі - " + PASS + ". Мына қадамдарды қайта оқыңыз: " +
+          wrongSteps.sort().map(function (i) { return STEPS[i].rail; }).join(", ") + " - және қайтадан өтіңіз."));
+      }
+      sc.appendChild(word);
+      card.appendChild(sc);
+
+      var foot2 = el("div", "foot");
+      var again = el("button", "btn" + (right >= PASS ? " ghost" : ""));
+      again.type = "button";
+      again.textContent = "Емтиханды қайта тапсыру";
+      again.addEventListener("click", function () { buildExam(); draw(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+      foot2.appendChild(again);
+      card.appendChild(foot2);
+
+      if (right >= PASS) {
+        stageEl.textContent = "";
+        stageEl.appendChild(card);
+        stageEl.appendChild(drawCert(right));
+        return;
+      }
+    }
+
+    stageEl.textContent = "";
+    stageEl.appendChild(card);
+  }
+
+  function drawCert(right) {
+    var wrap = el("div", "cert");
+    wrap.style.marginTop = "18px";
+    wrap.appendChild(el("div", "eyebrow", "Оқуды растау"));
+    wrap.appendChild(el("h2", null, "Сертификат"));
+    wrap.appendChild(el("p", "hint", "Компанияда қалай білсе, тегіңіз мен атыңызды солай жазыңыз. Код солардан есептеледі - кейін түзетемін десеңіз, код сәйкес келмей қалады."));
+
+    var lab = el("label", "f");
+    lab.appendChild(el("span", null, "Аты-жөні"));
+    var inp = document.createElement("input");
+    inp.type = "text";
+    inp.autocomplete = "name";
+    inp.value = state.name || "";
+    inp.placeholder = "Ахметова Айгерім";
+    lab.appendChild(inp);
+    wrap.appendChild(lab);
+
+    var out = document.createElement("div");
+    wrap.appendChild(out);
+
+    function render() {
+      out.textContent = "";
+      var name = inp.value.trim();
+      if (name.length < 4) {
+        out.appendChild(el("p", "hint", "Код алу үшін тегіңіз бен атыңызды енгізіңіз."));
+        return;
+      }
+      state.name = name;
+      var date = today();
+      var score = right + "/" + EXAM_SIZE;
+      var code = makeCode(name, date, score);
+      state.cert = { name: name, date: date, score: score, code: code };
+      save();
+
+      // Когда страница открыта внутри Битрикса, оболочка подставляет сюда
+      // обработчик и записывает результат на портале. Вне Битрикса его нет,
+      // и курс работает как обычная страница с сертификатом.
+      // Ключа по имени тут мало: имя меняется с каждой набранной буквой, и на
+      // портал уходила запись на букву. Ждём, пока человек допишет.
+      if (typeof window.__onCourseDone === "function") {
+        clearTimeout(reportTimer);
+        reportTimer = setTimeout(function () {
+          if (lastReported === name + score) return;
+          lastReported = name + score;
+          try { window.__onCourseDone({ name: name, right: right, total: EXAM_SIZE, code: code, date: date }); }
+          catch (e) { /* оболочка сломалась - курс всё равно должен дорисоваться */ }
+        }, 1200);
+      }
+
+      out.appendChild(el("div", "who", name));
+      var grid = el("div", "grid");
+      [["Бағдарлама", CERT_PODPIS + ", " + VERSION.split(" · ")[0]],
+       ["Күні", date],
+       ["Нәтиже", score]].forEach(function (pair) {
+        var d = document.createElement("div");
+        d.appendChild(el("span", null, pair[0]));
+        d.appendChild(el("b", null, pair[1]));
+        grid.appendChild(d);
+      });
+      out.appendChild(grid);
+
+      var cv = document.createElement("canvas");
+      cv.className = "certimg";
+      cv.width = CERT_W; cv.height = CERT_H;
+      cv.setAttribute("aria-label", "Оқу туралы куәлік: " + name);
+      out.appendChild(cv);
+      certRisovat(cv, { name: name, podpis: CERT_PODPIS, kurs: KURS_NAZV,
+        date: date, score: score, code: code });
+
+      out.appendChild(el("div", "codebox", code));
+      out.appendChild(el("p", "hint", "Кодты тексеруге болады: ол тегінен, күннен және нәтижеден есептеледі."));
+
+      var text = "«Приход: приёмка поставки» оқуы аяқталды.\n" +
+        "Аты-жөні: " + name + "\n" +
+        "Бағдарлама: кіріс, жеткізілімді қабылдау, " + VERSION + "\n" +
+        "Күні: " + date + "\n" +
+        "Нәтиже: " + score + "\n" +
+        "Код: " + code;
+
+      // Одна кнопка «Отправить в WhatsApp» - и она шлёт КАРТИНКУ. Раньше первой
+      // стояла старая кнопка с текстом, и руководителю уходила строчка с кодом
+      // вместо свидетельства (Айсулу Досмагамбет, 1 октября 2026).
+      var foot = el("div", "foot");
+      // имена переменных нарочно длинные: короткое save затеняло функцию save()
+      // курса, и сертификат падал с «save is not a function»
+      var knopkaOtpravit = el("button", "wa");
+      knopkaOtpravit.type = "button";
+      knopkaOtpravit.style.cursor = "pointer";
+      knopkaOtpravit.textContent = "📲 WhatsApp-қа жіберу";
+      knopkaOtpravit.addEventListener("click", function () { certOtpravit(cv, name, text, PHONE); });
+      foot.appendChild(knopkaOtpravit);
+
+      var knopkaSkachat = el("button", "btn ghost");
+      knopkaSkachat.type = "button";
+      knopkaSkachat.textContent = "⬇️ Суретті сақтау";
+      knopkaSkachat.addEventListener("click", function () { certSkachat(cv, name); });
+      foot.appendChild(knopkaSkachat);
+      out.appendChild(foot);
+    }
+
+    inp.addEventListener("input", render);
+    render();
+    return wrap;
+  }
+
+  /* ─────────────────── сертификат картинкой ─────────────────── */
+  // Раньше в конце курса был только текст с кодом, а картинку рисовал лишь
+  // тренажёр программы: одни курсы давали «свидетельство», другие - строчку
+  // с кодом. Теперь картинка одинаковая у всех курсов (решение Андрея 24.09.2026).
+  var CERT_W = 1000, CERT_H = 660;
+
+  function certStroki(c, text, maxW) {
+    var slova = String(text).split(/\s+/), stroki = [], cur = "";
+    for (var i = 0; i < slova.length; i++) {
+      var proba = cur ? cur + " " + slova[i] : slova[i];
+      if (c.measureText(proba).width > maxW && cur) { stroki.push(cur); cur = slova[i]; }
+      else cur = proba;
+    }
+    if (cur) stroki.push(cur);
+    return stroki;
+  }
+
+  function certRisovat(cv, o) {
+    var c = cv.getContext("2d"), W = cv.width, H = cv.height, cx = W / 2;
+    c.fillStyle = "#0f2b4a"; c.fillRect(0, 0, W, H);
+    c.strokeStyle = "rgba(255,255,255,.18)"; c.lineWidth = 2; c.strokeRect(28, 28, W - 56, H - 56);
+    c.textAlign = "center";
+    c.fillStyle = "#7fb4e8"; c.font = "600 26px system-ui,sans-serif";
+    c.fillText("FBSM · ОҚЫТУ", cx, 96);
+    c.fillStyle = "#fff"; c.font = "700 54px system-ui,sans-serif";
+    c.fillText("Оқу аяқталды", cx, 172);
+    c.fillStyle = "#9db9d6"; c.font = "400 24px system-ui,sans-serif";
+    c.fillText("бағдарламаны меңгергенін растаймыз", cx, 228);
+    var r = 62; c.font = "700 " + r + "px system-ui,sans-serif";
+    while (c.measureText(o.name).width > W - 160 && r > 26) { r -= 3; c.font = "700 " + r + "px system-ui,sans-serif"; }
+    c.fillStyle = "#fff"; c.fillText(o.name, cx, 312);
+    c.strokeStyle = "#2f5f92"; c.lineWidth = 3;
+    c.beginPath(); c.moveTo(cx - 190, 340); c.lineTo(cx + 190, 340); c.stroke();
+    // Крупно - за что аттестован (как должность в тренажёре программы),
+    // мельче - полное название курса: длинное имя в крупном кегле ломалось
+    // на две строки и съедало середину картинки.
+    c.fillStyle = "#7fb4e8"; c.font = "600 34px system-ui,sans-serif";
+    var y = 392;
+    certStroki(c, o.podpis, W - 180).forEach(function (s) { c.fillText(s, cx, y); y += 42; });
+    c.fillStyle = "#9db9d6"; c.font = "400 21px system-ui,sans-serif";
+    certStroki(c, o.kurs, W - 200).forEach(function (s) { c.fillText(s, cx, y + 4); y += 30; });
+    c.fillStyle = "#9db9d6"; c.font = "400 22px system-ui,sans-serif";
+    c.fillText(o.date + (o.score ? "  ·  нәтиже " + o.score : ""), cx, y + 22);
+    c.fillStyle = "#6f8dae"; c.font = "400 19px system-ui,sans-serif";
+    c.fillText("Емтихан тапсырылды, курстың барлық қадамы өтілді", cx, H - 116);
+    c.fillText("Бұл суретті басшыңызға жіберіңіз", cx, H - 88);
+    c.fillStyle = "#5d7ea3"; c.font = "600 21px ui-monospace,Consolas,monospace";
+    c.fillText(o.code, cx, H - 46);
+  }
+
+  // Картинку в WhatsApp отдаёт только системное «Поделиться»: ссылка wa.me
+  // умеет нести один текст. Где «Поделиться» нет (обычно на компьютере) -
+  // сохраняем файл и открываем переписку с готовой подписью.
+  function certOtpravit(cv, imya, podpis, phone) {
+    var fname = "FBSM-oqytu-" + String(imya).replace(/\s+/g, "-") + ".png";
+    function zapasnoy() {
+      certSkachat(cv, imya);
+      window.open("https://wa.me/" + phone + "?text=" + encodeURIComponent(podpis), "_blank", "noopener");
+    }
+    if (!cv.toBlob || !navigator.share) { zapasnoy(); return; }
+    cv.toBlob(function (blob) {
+      if (!blob) { zapasnoy(); return; }
+      var file = new File([blob], fname, { type: "image/png" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], text: podpis }).catch(function () { /* передумал - это не ошибка */ });
+      } else zapasnoy();
+    }, "image/png");
+  }
+
+  function certSkachat(cv, imya) {
+    var a = document.createElement("a");
+    a.download = "FBSM-oqytu-" + String(imya).replace(/\s+/g, "-") + ".png";
+    a.href = cv.toDataURL("image/png");
+    a.click();
+  }
+
+  function draw() {
+    drawRail();
+    if (state.step >= STEPS.length) drawExam();
+    else drawStep();
+  }
+
+  /* ─── панель сверки ─── */
+  document.getElementById("vBtn").addEventListener("click", function () {
+    var name = document.getElementById("vName").value.trim();
+    var date = document.getElementById("vDate").value.trim();
+    var score = document.getElementById("vScore").value.trim().replace(/\s+/g, "");
+    var code = document.getElementById("vCode").value.trim().toUpperCase();
+    var out = document.getElementById("vOut");
+    if (!name || !date || !score || !code) {
+      out.className = "verdict";
+      out.textContent = "Төрт өрістің бәрін толтырыңыз.";
+      return;
+    }
+    if (makeCode(name, date, score) === code || VERSION_PREV.some(function (v) { return makeCode(name, date, score, v) === code; })) {
+      out.className = "verdict ok";
+      out.textContent = "Код сәйкес: оқу өтілді - " + date + ", нәтиже: " + score + ".";
+    } else {
+      out.className = "verdict no";
+      out.textContent = "Код сәйкес келмейді. Тегі, күні және нәтижесі сертификаттан сөзбе-сөз көшірілгенін тексеріңіз.";
+    }
+  });
+
+  load();
+  if (state.step > STEPS.length) state.step = STEPS.length;
+  draw();
+})();
+</script>
+
+</body>
+</html>

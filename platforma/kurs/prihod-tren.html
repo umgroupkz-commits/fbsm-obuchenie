@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Тренажёр: «Приход» в программе лотов</title>
+<!-- Копия вкладки «🚚 Приход» программы лотов в роли «склад» (fbsmAnalytics, коммит bb1a39d: arrDetailHtml,
+     arrAcceptHtml, arrExtrasHtml, arrivalDerived). Данные выдуманные, всё живёт только в этом браузере.
+     Поменяется экран в программе - поправить здесь и курс prihod (kursy-istochniki/prihod_soderzhanie.py).
+     ?z=N - номер шага курса: показываются задания этого шага. -->
+<style>
+:root{--bg:#0f1117;--surface:#181c27;--surface2:#1e2336;--surface3:#252b40;--border:#2d3555;--border2:#3d4870;--text:#e8ecf8;--text2:#8892b0;--text3:#5d688d;--accent:#4f8ef7;--green:#2ecc71;--yellow:#f1c40f;--orange:#e67e22;--red:#e74c3c;--bg-red:#3d1a1a;--bg-green:#0d2d18;--bg-yellow:#2d2510;--mono:ui-monospace,Consolas,monospace;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--text);font-size:13px}
+.hdr{background:var(--surface);border-bottom:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;gap:12px}
+.logo{font-family:var(--mono);font-size:11px;color:var(--accent);font-weight:600}
+.hdr-title{font-size:14px;font-weight:600}
+.tabs{display:flex;background:var(--surface);border-bottom:1px solid var(--border);padding:0 16px}
+.tab{padding:9px 14px;font-size:12px;font-weight:500;color:var(--accent);background:none;border:none;border-bottom:2px solid var(--accent);font-family:var(--sans)}
+.wrap{padding:14px 16px}
+.btn{padding:6px 12px;border-radius:7px;border:none;cursor:pointer;font-size:11px;font-weight:600;font-family:var(--sans);white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.btn-ghost{background:var(--surface3);color:var(--text2);border:1px solid var(--border)}.btn-ghost:hover{color:var(--text);border-color:var(--border2)}
+.btn-sm{padding:4px 8px;font-size:11px;border-radius:6px}
+.inp{width:100%;padding:7px 10px;border-radius:7px;background:var(--surface3);border:1px solid var(--border);color:var(--text);font-size:12px;font-family:var(--sans);outline:none}
+.inp:focus{border-color:var(--accent)}.inp::placeholder{color:var(--text3)}
+.inp-sm{padding:5px 8px;font-size:11px;border-radius:6px}
+select.inp{width:auto}
+.badge{display:inline-block;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:700;font-family:var(--mono)}
+table{width:100%;border-collapse:collapse}
+th{background:var(--surface2);padding:7px 8px;text-align:left;font-size:9px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:6px 8px;border-bottom:1px solid var(--border);vertical-align:middle;font-size:11px}
+tr:hover td{background:#1a2030}
+.mono{font-family:var(--mono)}
+.arr-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.arr-h{font-size:11px;font-weight:700;color:var(--text2);letter-spacing:.4px;text-transform:uppercase;margin-bottom:10px}
+.arr-calc{display:grid;grid-template-columns:1fr auto;gap:6px 16px;font-size:12px;align-items:baseline}
+.zad{background:#fff8e1;color:#3a3000;border-bottom:2px solid #e0b400;padding:10px 16px;font-size:13px;line-height:1.5}
+.zad b{color:#000}
+.zad ol{margin:6px 0 4px 18px;padding:0}
+.zad li{margin:2px 0}
+.zad li.ok{color:#1a7a3a}
+.zad li.ok::after{content:"  ✓ сделано";font-weight:700}
+.zad .vse{font-weight:700;color:#1a7a3a;margin-top:4px}
+.zad .ctrl{float:right}
+.zad button{font:inherit;font-size:12px;padding:3px 10px;border-radius:6px;border:1px solid #b89400;background:#fff;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="zad" id="zad"></div>
+<div class="hdr"><span class="logo">FBSM</span><span class="hdr-title">Лоты и скидки · учебная копия</span>
+  <span style="margin-left:auto;font-size:11px;color:var(--text2)">вход: склад</span></div>
+<div class="tabs"><span class="tab">🚚 Приход</span></div>
+<div class="wrap" id="arrivals-content"></div>
+<script>
+(function(){
+var KEY='fbsm-prihod-tren-v1';
+var PLACES='__places';
+var Z=(function(){var m=location.search.match(/[?&]z=(\d+)/);return m?+m[1]:-1;})();
+
+// --- выдуманные поставки ---
+function I(n,sku,title,color,size,q){return {id:'i'+n,n:n,sku:sku,title:title,color:color,size:size,planned:q,plLabel:'Пакинг 1'};}
+var ARR=[
+ {id:'demo_it',name:'Учебная поставка по товарам (демо)',date:'',qtyManual:60,placesTotal:6,
+  packingLists:[{id:'p1',label:'Пакинг 1',filename:'packing_list_demo.xlsx'}],
+  boxes:[
+   I(1,'WA-2201','Худи oversize','чёрный','M',6),
+   I(2,'WA-2201','Худи oversize','чёрный','L',5),
+   I(3,'WA-2201','Худи oversize','бежевый','M',6),
+   I(4,'WA-2204','Свитшот базовый','серый','S',4),
+   I(5,'WA-2204','Свитшот базовый','серый','M',5),
+   I(6,'WA-2207','Брюки карго','хаки','28',4),
+   I(7,'WA-2207','Брюки карго','хаки','30',4),
+   I(8,'WA-2210','Футболка с принтом','белый','M',8),
+   I(9,'WA-2210','Футболка с принтом','белый','L',6),
+   I(10,'WA-2215','Шапка вязаная','молочный','free',5),
+   I(11,'WA-2218','Шарф','молочный','free',4),
+   I(12,'WA-2220','Носки, 3 пары','ассорти','free',3)
+  ]},
+ {id:'demo_box',name:'Учебная поставка по коробкам (демо)',date:'',qtyManual:192,placesTotal:8,
+  packingLists:[{id:'p2',label:'Пакинг 1',filename:'boxes_demo.xlsx'}],
+  boxes:[1,2,3,4,5,6,7,8].map(function(n){return {id:'b'+n,n:n,planned:24,plLabel:'Пакинг 1'};})}
+];
+ARR.forEach(function(a){var d=new Date();d.setDate(d.getDate()+1);a.date=d.toISOString().slice(0,10);});
+
+var S=load();
+function blank(){return {open:null,facts:{},extras:{},q:'',show:'all',used:{}};}
+function load(){try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.facts)return s;}catch(e){}return blank();}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function fmt(n){return Math.round(n||0).toLocaleString('ru-RU');}
+function num(v){var n=parseFloat(String(v==null?'':v).replace(/[\s ]/g,'').replace(',','.'));return isNaN(n)?0:n;}
+function has(v){return v!==null&&v!==undefined&&v!=='';}
+function get(id){return ARR.find(function(a){return a.id===id;})||null;}
+function fact(a,b){var k=a.id+'|'+b.id;return Object.prototype.hasOwnProperty.call(S.facts,k)?S.facts[k]:null;}
+function put(a,id,v){S.facts[a.id+'|'+id]=v;save();}
+function extras(a){return (S.extras[a.id]||[]).filter(function(x){return x&&x.extra&&has(x.fact);});}
+function mode(a){return a.boxes[0].sku?'item':'box';}
+function word(m,n,gen){var mm=n%100,k=n%10;var w=m==='item'?['позиция','позиции','позиций']:m==='mixed'?['строка','строки','строк']:['коробка','коробки','коробок'];
+  if(gen)return (k===1&&mm!==11)?w[1]:w[2];return (mm>10&&mm<20)?w[2]:k===1?w[0]:(k>=2&&k<=4)?w[1]:w[2];}
+function short(m){return m==='item'?'поз.':'кор.';}
+
+function derived(a){
+  var bx=a.boxes,qty=num(a.qtyManual),xs=extras(a);
+  var xq=xs.reduce(function(s,x){return s+num(x.fact);},0);
+  var f=bx.reduce(function(s,b){var v=fact(a,b);return s+(has(v)?num(v):num(b.planned));},0)+xq;
+  var checked=0,unchecked=0,uq=0,counted=0,cp=0;
+  bx.forEach(function(b){var v=fact(a,b);if(has(v)){checked++;counted+=num(v);cp+=num(b.planned);}else{unchecked++;uq+=num(b.planned);}});
+  var pk=a.id+'|'+PLACES;
+  return {boxes:bx.length,checked:checked,planned:qty,fact:f,diff:f-qty,unchecked:unchecked,uncheckedQty:uq,counted:counted,countedPlanned:cp,boxDiff:counted-cp,
+    mode:mode(a),extrasQty:xq,extrasN:xs.length,placesTotal:num(a.placesTotal),placesGot:Object.prototype.hasOwnProperty.call(S.facts,pk)?S.facts[pk]:null};
+}
+function countRows(d){
+  var h='<span>Посчитано по факту, шт</span><b class="mono">'+fmt(d.counted)+' <span style="font-weight:400;color:var(--text3)">в '+d.checked+' из '+d.boxes+' '+word(d.mode,d.boxes,true)+
+    (d.checked?' · по листу '+fmt(d.countedPlanned)+', разница <span style="color:'+(d.boxDiff?'var(--red)':'var(--green)')+'">'+(d.boxDiff>0?'+':'')+fmt(d.boxDiff)+'</span>':'')+'</span></b>'+
+    '<span>Не посчитано</span><b class="mono" style="color:'+(d.unchecked?'var(--orange)':'var(--green)')+'">'+
+    (d.unchecked?d.unchecked+' '+word(d.mode,d.unchecked)+' / '+fmt(d.uncheckedQty)+' шт по листу':'всё посчитано')+'</b>';
+  if(d.extrasQty)h+='<span>Сверх пакинга, шт</span><b class="mono" style="color:var(--orange)">+'+fmt(d.extrasQty)+' <span style="font-weight:400;color:var(--text3)">('+d.extrasN+' '+word('mixed',d.extrasN)+' «не по пакингу»)</span></b>';
+  if(d.placesTotal>0)h+='<span>Мест принято с машины</span><b class="mono" style="color:'+(!has(d.placesGot)?'var(--orange)':num(d.placesGot)===d.placesTotal?'var(--green)':'var(--red)')+'">'+
+    (has(d.placesGot)?fmt(num(d.placesGot)):'не отмечено')+' из '+fmt(d.placesTotal)+'</b>';
+  return h;
+}
+function uncheckedNote(d){return d.unchecked?'<div style="font-size:10px;color:var(--orange);margin-top:6px">В разнице с заказом непосчитанные '+(d.mode==='box'?'коробки':'строки')+' идут по листу: это не недостача, их просто ещё не пересчитали.</div>':'';}
+
+function listHtml(){
+  var h='<div style="font-size:11px;color:var(--text3);margin-bottom:12px;line-height:1.6">Поставки, которые ждём. Откройте поставку и вносите факт по каждой коробке или позиции пакинга при приёмке. '+
+    '<button class="btn btn-ghost btn-sm" style="margin-left:6px" data-a="reload">Обновить</button></div>';
+  h+='<div class="arr-card"><div class="arr-h">Ожидаются ('+ARR.length+')</div><div style="overflow-x:auto"><table><thead><tr><th>Дата</th><th>Поставка</th><th style="text-align:right">Пакингов</th>'+
+    '<th style="text-align:right">Проверено</th><th style="text-align:right">Заказ, шт</th><th style="text-align:right">Факт, шт</th><th style="text-align:right">Расх., шт</th><th style="text-align:right">Не посчитано</th></tr></thead><tbody>';
+  ARR.forEach(function(a){var d=derived(a);
+    h+='<tr><td class="mono" style="font-size:11px">'+esc(a.date)+'</td>'+
+      '<td style="font-weight:600;color:var(--accent);cursor:pointer" data-a="open" data-id="'+a.id+'">'+esc(a.name)+'</td>'+
+      '<td class="mono" style="text-align:right">'+a.packingLists.length+'</td><td class="mono" style="text-align:right">'+d.checked+'/'+d.boxes+'</td>'+
+      '<td class="mono" style="text-align:right">'+fmt(d.planned)+'</td><td class="mono" style="text-align:right">'+fmt(d.fact)+'</td>'+
+      '<td class="mono" style="text-align:right;'+(d.diff?'color:var(--red);font-weight:700':'color:var(--text3)')+'">'+(d.diff>0?'+':'')+fmt(d.diff)+'</td>'+
+      '<td class="mono" style="text-align:right;'+(d.unchecked?'color:var(--orange)':'color:var(--text3)')+'">'+(d.unchecked?d.unchecked+' '+short(d.mode)+' / '+fmt(d.uncheckedQty)+' шт':'-')+'</td></tr>';
+  });
+  return h+'</tbody></table></div></div>';
+}
+function rowState(a,b){var v=fact(a,b);if(!has(v))return 'u';return num(v)!==num(b.planned)?'d':'o';}
+function rowVisible(st,txt){if(S.show==='u'&&st!=='u')return false;if(S.show==='d'&&st!=='d')return false;var q=S.q.trim().toLowerCase();return !q||txt.indexOf(q)>=0;}
+function detailHtml(a){
+  var d=derived(a),IT=d.mode!=='box',bx=a.boxes,pct=Math.round(d.checked/bx.length*100);
+  var h='<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" data-a="back">← Все поставки</button>'+
+    '<div style="font-size:16px;font-weight:700">'+esc(a.name)+'</div><span class="badge" style="background:var(--bg-yellow);color:var(--yellow)">ожидается</span></div>';
+  h+='<div class="arr-card" style="font-size:12px">Дата прихода: <b>'+esc(a.date)+'</b> · заказ: <b>'+fmt(d.planned)+' шт</b> · по приёмке сейчас: <b>'+fmt(d.fact)+' шт</b> · проверено '+d.checked+' из '+bx.length+' '+word(d.mode,bx.length,true)+'</div>';
+  h+='<div class="arr-card"><div class="arr-h">Пакинг-листы ('+a.packingLists.length+')</div>'+a.packingLists.map(function(pl){
+    return '<div style="padding:5px 0;border-bottom:1px solid var(--border);font-size:12px">'+esc(pl.label)+': <a style="color:var(--accent);cursor:pointer" data-a="file">'+esc(pl.filename)+'</a></div>';}).join('')+'</div>';
+  // приёмка
+  var pg=d.placesGot,hasP=has(pg),pn=num(pg),pt=d.placesTotal;
+  h+='<div class="arr-card"><div class="arr-h">Приёмка '+(IT?'по товарам':'по коробкам')+'</div>';
+  h+='<div style="display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:10px;flex-wrap:wrap">Мест (коробок) принято с машины: '+
+    '<input class="inp inp-sm" id="places" style="width:64px;text-align:right" inputmode="numeric" placeholder="-" value="'+(hasP?esc(pg):'')+'">'+
+    ' из <b class="mono">'+fmt(pt)+'</b>'+(hasP?(pn===pt?' <span style="color:var(--green)">✓ все места</span>':' <b style="color:var(--red)">'+(pn<pt?'не хватает '+fmt(pt-pn):'лишних '+fmt(pn-pt))+'</b>'):'')+'</div>';
+  h+='<div style="display:flex;align-items:center;gap:10px;font-size:11px;margin-bottom:8px"><span>Проверено '+d.checked+' из '+bx.length+' '+word(d.mode,bx.length,true)+
+    (d.unchecked?' · <b style="color:var(--orange)">не посчитано '+d.unchecked+' '+word(d.mode,d.unchecked)+' / '+fmt(d.uncheckedQty)+' шт</b>':'')+'</span>'+
+    '<div style="flex:1;height:6px;background:var(--surface2);border-radius:3px;overflow:hidden"><div style="height:100%;width:'+pct+'%;background:var(--green)"></div></div><span>'+pct+'%</span></div>';
+  h+='<div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap">'+
+    (IT?'<input class="inp inp-sm" id="arr-q" style="flex:1;min-width:200px" placeholder="поиск: артикул, название, цвет, размер" value="'+esc(S.q)+'">':'')+
+    '<select class="inp inp-sm" id="arr-show">'+[['all','все строки'],['u','только не посчитанные'],['d','только с расхождением']].map(function(o){
+      return '<option value="'+o[0]+'"'+(S.show===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></div>';
+  h+='<div style="overflow-x:auto"><table><thead><tr><th>Пакинг</th><th style="text-align:right">№</th>'+(IT?'<th>Артикул</th><th>Товар</th><th>Цвет</th><th>Размер</th>':'')+
+    '<th style="text-align:right">План</th><th style="text-align:right">Факт</th><th style="text-align:right">Расх.</th><th></th></tr></thead><tbody>';
+  bx.forEach(function(b,i){
+    var fv=fact(a,b),hv=has(fv),df=hv?num(fv)-num(b.planned):0,st=rowState(a,b);
+    var txt=[b.n,b.sku,b.title,b.color,b.size].join(' ').toLowerCase();
+    h+='<tr class="arr-row" data-st="'+st+'" data-s="'+esc(txt)+'" style="'+(rowVisible(st,txt)?'':'display:none;')+(hv&&df?'background:rgba(239,68,68,.08)':'')+'">'+
+      '<td style="font-size:11px;color:var(--text3)">'+esc(b.plLabel)+'</td><td class="mono" style="text-align:right">'+b.n+'</td>'+
+      (IT?'<td class="mono" style="font-size:11px;white-space:nowrap">'+esc(b.sku)+'</td><td style="font-size:11px;min-width:140px">'+esc(b.title)+'</td><td style="font-size:11px">'+esc(b.color)+'</td><td class="mono" style="font-size:11px">'+esc(b.size)+'</td>':'')+
+      '<td style="text-align:right"><span class="mono">'+b.planned+'</span></td>'+
+      '<td style="text-align:right"><input class="inp inp-sm arr-bf" data-i="'+i+'" data-box="'+b.id+'" style="width:72px;text-align:right" inputmode="numeric" placeholder="-" value="'+(hv?esc(fv):'')+'"></td>'+
+      '<td class="mono" style="text-align:right;'+(hv&&df?'color:var(--red);font-weight:700':'color:var(--text3)')+'">'+(hv?(df>0?'+':'')+fmt(df):'<span style="color:var(--orange);font-size:10px">не посч.</span>')+'</td>'+
+      '<td style="white-space:nowrap"><button class="btn btn-ghost btn-sm" title="Пришло как в листе ('+b.planned+' шт)" data-a="plan" data-box="'+b.id+'">✓</button> '+
+      '<button class="btn btn-ghost btn-sm" title="Не пришло (0 шт)" data-a="zero" data-box="'+b.id+'">0</button></td></tr>';
+  });
+  h+='</tbody></table></div><div style="font-size:10px;color:var(--text3);margin-top:6px">«✓» - пришло ровно как в листе, «0» - не пришло, другое количество впишите в «Факт». '+
+    'Enter в поле «Факт» - переход к следующей строке. Пустое поле - строка ещё не проверена, в факт идёт количество по листу.</div>';
+  // не по пакингу
+  var xs=extras(a);
+  h+='<div style="margin-top:14px;border-top:1px solid var(--border);padding-top:10px"><div style="font-size:12px;font-weight:600;margin-bottom:6px">Пришло не по пакингу'+(xs.length?' · '+fmt(d.extrasQty)+' шт':'')+'</div>';
+  if(xs.length){
+    h+='<div style="overflow-x:auto"><table><thead><tr><th>Артикул</th><th>Товар</th><th>Цвет</th><th>Размер</th><th style="text-align:right">Шт</th><th>Кто</th><th></th></tr></thead><tbody>';
+    xs.forEach(function(x){var e=x.extra;
+      h+='<tr><td class="mono">'+esc(e.sku)+'</td><td>'+esc(e.title)+'</td><td>'+esc(e.color)+'</td><td class="mono">'+esc(e.size)+'</td><td class="mono" style="text-align:right">'+fmt(num(x.fact))+'</td>'+
+        '<td style="font-size:10px;color:var(--text3)">вы</td><td><button class="btn btn-ghost btn-sm" title="Убрать строку" data-a="delx" data-x="'+x.id+'">✕</button></td></tr>';});
+    h+='</tbody></table></div>';
+  }
+  h+='<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">'+
+    '<input class="inp inp-sm" id="x-sku" placeholder="артикул" style="width:120px"><input class="inp inp-sm" id="x-title" placeholder="что за товар" style="flex:1;min-width:140px">'+
+    '<input class="inp inp-sm" id="x-color" placeholder="цвет" style="width:90px"><input class="inp inp-sm" id="x-size" placeholder="размер" style="width:70px">'+
+    '<input class="inp inp-sm" id="x-qty" placeholder="шт" inputmode="numeric" style="width:60px;text-align:right">'+
+    '<button class="btn btn-ghost btn-sm" data-a="addx">+ Добавить</button></div>'+
+    '<div style="font-size:10px;color:var(--text3);margin-top:4px">Товар, которого нет в листе: другой цвет, размер или модель. Идёт в факт прихода отдельной строкой «Сверх пакинга».</div></div></div>';
+  // итог
+  h+='<div class="arr-card"><div class="arr-h">Итог приёмки</div><div class="arr-calc"><span>Заказ, шт</span><b class="mono">'+fmt(d.planned)+'</b>'+
+    '<span>По факту прихода, шт</span><b class="mono">'+fmt(d.fact)+'</b>'+countRows(d)+
+    '<span>Разница факт − заказ</span><b class="mono" style="color:'+(d.diff?'var(--red)':'var(--green)')+'">'+(d.diff>0?'+':'')+fmt(d.diff)+' шт</b></div>'+uncheckedNote(d)+'</div>';
+  return h;
+}
+
+// --- задания ---
+function itA(){return get('demo_it');}
+function bxA(){return get('demo_box');}
+function fv(a,id){var b=a.boxes.find(function(x){return x.id===id;});return fact(a,b);}
+var T={
+ open:{t:'Откройте «Учебная поставка по товарам (демо)» - нажмите на её название.',ok:function(){return !!S.used.openIt;}},
+ places:{t:'С машины сняли 5 мест из 6: впишите <b>5</b> в «Мест (коробок) принято с машины» и посмотрите, что напишет программа. Потом нашли шестое место - исправьте на <b>6</b>.',
+   ok:function(){return S.used.places5&&num(S.facts['demo_it|'+PLACES])===6;}},
+ plan:{t:'Строки 1 и 3 (худи чёрный M и бежевый M) пришли ровно как в листе - нажмите у них «✓».',ok:function(){var a=itA();return num(fv(a,'i1'))===6&&num(fv(a,'i3'))===6&&has(fv(a,'i1'))&&has(fv(a,'i3'));}},
+ fact:{t:'Худи чёрный L: по листу 5, пересчитали - <b>3</b>. Впишите 3 в «Факт» и нажмите Enter.',ok:function(){return has(fv(itA(),'i2'))&&num(fv(itA(),'i2'))===3;}},
+ zero:{t:'Брюки карго хаки 30 не пришли совсем - нажмите у строки «0».',ok:function(){var v=fv(itA(),'i7');return has(v)&&num(v)===0;}},
+ search:{t:'Найдите поиском артикул <b>WA-2215</b> и отметьте эту строку «✓».',ok:function(){return S.used.search&&has(fv(itA(),'i10'));}},
+ rest:{t:'Выберите отбор «только не посчитанные» и посчитайте всё, что осталось: остальное пришло как в листе.',ok:function(){return S.used.showU&&derived(itA()).unchecked===0;}},
+ extra:{t:'В коробке нашлись 2 худи WA-2201 <b>серого</b> цвета, размер M, а в листе серого нет. Внесите их в «Пришло не по пакингу» и нажмите «Добавить».',
+   ok:function(){return extras(itA()).some(function(x){return /сер/i.test(x.extra.color)&&num(x.fact)===2;});}},
+ itog:{t:'Посмотрите «Итог приёмки» внизу: сколько по факту, сколько сверх пакинга, разница с заказом.',ok:function(){var d=derived(itA());return d.unchecked===0&&d.extrasN>0&&has(d.placesGot);}},
+ box:{t:'Вернитесь к списку («← Все поставки») и откройте «Учебная поставка по коробкам (демо)». Все 8 мест сняли с машины. Коробка 4: внутри 22 вместо 24, остальные как в листе - внесите всё.',
+   ok:function(){var a=bxA(),d=derived(a);return num(S.facts['demo_box|'+PLACES])===8&&d.unchecked===0&&num(fv(a,'b4'))===22;}}
+};
+var PO_SHAGU={0:['open'],1:['open','places'],2:['plan','fact','zero'],3:['search','rest','box'],4:['extra'],5:['itog']};
+var ALL=['open','places','plan','fact','zero','search','rest','extra','itog','box'];
+function zadHtml(){
+  var ks=PO_SHAGU[Z]||ALL,done=ks.filter(function(k){return T[k].ok();}).length;
+  return '<span class="ctrl"><button data-a="reset" title="Стереть всё внесённое в тренажёре">Начать заново</button></span>'+
+    '<b>Задания тренажёра</b> (выдуманная поставка, в настоящую программу ничего не уходит):<ol>'+
+    ks.map(function(k){return '<li'+(T[k].ok()?' class="ok"':'')+'>'+T[k].t+'</li>';}).join('')+'</ol>'+
+    (done===ks.length?'<div class="vse">'+(PO_SHAGU[Z]?'Все задания этого шага сделаны.':'Все задания сделаны.')+'</div>':'');
+}
+
+function render(){
+  var el=document.getElementById('arrivals-content');
+  var a=S.open?get(S.open):null;
+  el.innerHTML=a?detailHtml(a):listHtml();
+  document.getElementById('zad').innerHTML=zadHtml();
+  try{parent.postMessage({type:'prihod-tren',z:Z},'*');}catch(e){}
+}
+function rerender(){var y=window.scrollY;render();window.scrollTo(0,y);}
+
+document.addEventListener('click',function(e){
+  var t=e.target.closest('[data-a]');if(!t)return;
+  var act=t.getAttribute('data-a'),a=S.open?get(S.open):null;
+  if(act==='open'){S.open=t.getAttribute('data-id');if(S.open==='demo_it')S.used.openIt=true;S.q='';S.show='all';save();render();window.scrollTo(0,0);}
+  else if(act==='back'){S.open=null;save();render();}
+  else if(act==='reload'){render();}
+  else if(act==='file'){alert('В тренажёре пакинг-лист не открывается. В программе по ссылке откроется сам файл поставщика.');}
+  else if(act==='plan'||act==='zero'){var b=a.boxes.find(function(x){return x.id===t.getAttribute('data-box');});put(a,b.id,act==='plan'?b.planned:0);rerender();}
+  else if(act==='addx'){
+    function val(k){return String(document.getElementById('x-'+k).value).trim();}
+    var ex={sku:val('sku'),title:val('title'),color:val('color'),size:val('size')},q=Math.round(num(val('qty')));
+    if(!ex.sku&&!ex.title){alert('Впишите артикул или что за товар');return;}
+    if(!(q>0)){alert('Впишите количество');return;}
+    (S.extras[a.id]=S.extras[a.id]||[]).push({id:'x_'+Date.now(),fact:q,extra:ex});save();rerender();
+  }
+  else if(act==='delx'){if(!confirm('Убрать эту строку «не по пакингу»?'))return;var xid=t.getAttribute('data-x');
+    S.extras[a.id]=(S.extras[a.id]||[]).filter(function(x){return x.id!==xid;});save();rerender();}
+  else if(act==='reset'){if(!confirm('Стереть всё, что вы внесли в тренажёре, и начать заново?'))return;S=blank();save();render();}
+});
+document.addEventListener('change',function(e){
+  var t=e.target,a=S.open?get(S.open):null;if(!a)return;
+  if(t.id==='places'){var v=String(t.value).trim();var n=v===''?null:Math.max(0,Math.round(num(v)));put(a,PLACES,n);if(a.id==='demo_it'&&n===5){S.used.places5=true;save();}rerender();}
+  else if(t.classList.contains('arr-bf')){var v2=String(t.value).trim();put(a,t.getAttribute('data-box'),v2===''?null:Math.max(0,Math.round(num(v2))));rerender();}
+  else if(t.id==='arr-show'){S.show=t.value;if(S.show==='u')S.used.showU=true;save();filter();document.getElementById('zad').innerHTML=zadHtml();}
+});
+document.addEventListener('input',function(e){
+  if(e.target.id==='arr-q'){S.q=e.target.value;if(/wa-?2215/i.test(S.q))S.used.search=true;save();filter();}
+});
+document.addEventListener('keydown',function(e){
+  var t=e.target;if(e.key!=='Enter'||!t.classList||!t.classList.contains('arr-bf')&&t.id!=='places')return;
+  e.preventDefault();if(t.id==='places'){t.blur();return;}
+  var i=+t.getAttribute('data-i');t.blur();
+  setTimeout(function(){var all=document.querySelectorAll('.arr-bf');for(var k=0;k<all.length;k++){var n=all[k];if(+n.getAttribute('data-i')>i&&n.offsetParent!==null){n.focus();n.select();break;}}},30);
+});
+function filter(){document.querySelectorAll('.arr-row').forEach(function(tr){tr.style.display=rowVisible(tr.getAttribute('data-st'),tr.getAttribute('data-s')||'')?'':'none';});}
+render();
+})();
+</script>
+</body>
+</html>
