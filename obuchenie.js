@@ -804,17 +804,28 @@ window.uchHozT = function(){ const t = document.getElementById('uch-hoz'); _hozT
 // В боевой это окно модуля zayavki-sklad; здесь - упрощённый показ на выдуманных данных.
 // Единица места - толстовка: футболка - треть, джинсы - половина, пуховик - три.
 const ZT_SKLAD = ['whhead','store'];
-const ZT_RAZDELY = [
-  {r:'Продавалось, сейчас нет', s:[{m:'Толстовка оверсайз', c:'чёрный', z:'M', k:2, e:1, max:6, p:'За 4 недели продано 4 шт, в магазине 0, на складе 9.', lot:'2604', art:'HDO-1182', cena:15990, shk:'2900000001015', site:1}]},
-  {r:'Дополнить размеры', s:[{m:'Джинсы прямые', c:'синий', z:'30', k:1, e:0.5, max:5, p:'Есть 28 и 32, размера 30 нет; на складе 5.', lot:'2587', art:'JNS-0430', cena:18900, shk:'2900000001022', site:1}]},
-  {r:'Пополнить', s:[{m:'Футболка базовая', c:'белый', z:'L', k:3, e:1/3, max:3, p:'За 4 недели продано 6 шт, в магазине осталась 1.', lot:'2601', art:'TSB-2210', cena:5990, shk:'2900000001039'}]},
-  {r:'Новинки и пробные партии', s:[{m:'Пуховик короткий', c:'бежевый', z:'S', k:1, e:3, max:2, p:'Новинка: пробная партия, по 1 шт в магазин.', lot:'2612', art:'PHK-0057', cena:39900, shk:'2900000001046', site:1}]},
-];
-// Добавочная часть (с 1.12.2026, Андрей «Да, от 8 шт»): модели, по которым магазину нужно меньше 8 шт и продаж меньше чем на 20 000 ₸.
-// «Добавить» кладёт модель целиком (все цвета и размеры) в раздел «Из добавочной части»; там - / + / удалить / вернуть, предел - свободное на складе (sv).
-const ZT_DOBCH = [
-  {t:'d1', m:'Кардиган крупной вязки', lot:'2611', art:'KRD-0915', site:2, cena:12900, e:1, s:[{c:'молочный', z:'S', k:1, sv:2, shk:'2900000002012'}, {c:'молочный', z:'M', k:2, sv:2, shk:'2900000002029'}, {c:'серый', z:'M', k:1, sv:3, shk:'2900000002036'}]},
-  {t:'d2', m:'Ремень кожаный', lot:'2598', art:'RMN-0311', cena:4900, e:1/3, s:[{c:'чёрный', z:'-', k:2, sv:4, shk:'2900000003019'}]},
+// С 17.12.2026 (zayavki-sklad миграция 038; Андрей: «заголовок - наименование, а ниже размеры, которые нужны, более компактно»,
+// «Все что в "дополнительно", можно вообще убрать», «сортировать и фильтровать заявку по Брендам, по категории..., а также по сезонам»):
+// одна модель - одна карточка: название и всего штук, строка «бренд · вид · сезон · арт. · цена», цвета с кнопками вещи, у цвета размеры в одну линию.
+// Добавочной части нет: внизу строка про порог (8 шт или 20 000 ₸ на модель целиком), такую мелочь склад распределяет сам.
+// Бренд - лот без сезона и года («Daon весна-лето» → Daon); сезон не определился - «Круглый год». Пуховик чёрный - site:2 (снимок модели).
+const ZT_RAZDELY = ['Продавалось, сейчас нет', 'Дополнить размеры', 'Пополнить', 'Новинки и пробные партии', 'Добавлено магазином'];
+const ZT_SEZON = {oz:'Осень-зима', vl:'Весна-лето', '':'Круглый год'};
+const ZT_PO = {razdel:'Разделам расчёта', brend:'Брендам', vid:'Видам вещей', sezon:'Сезонам', lot:'Лотам'};
+const ZT_MODELI = [
+  {t:'m1', razd:0, m:'Толстовка оверсайз', brend:'Daon', vid:'Толстовки, худи', sezon:'', lot:'Daon весна-лето', art:'HDO-1182', cena:15990, e:1,
+   p:'За 4 недели продано 6 шт, в магазине 0, на складе 9.',
+   cveta:[{c:'чёрный', site:1, r:[{z:'M', k:2, max:6, shk:'2900000001015'}, {z:'L', k:1, max:1, shk:'2900000001053'}]},
+          {c:'серый', site:1, r:[{z:'M', k:1, max:3, shk:'2900000001060'}]}]},
+  {t:'m2', razd:1, m:'Джинсы прямые', brend:'Mirae', vid:'Брюки, джинсы', sezon:'', lot:"Mirae'26", art:'JNS-0430', cena:18900, e:0.5,
+   p:'Есть 28 и 32, размеров 30 и 34 нет; на складе 5.',
+   cveta:[{c:'синий', site:1, r:[{z:'30', k:1, max:5, shk:'2900000001022'}, {z:'34', k:1, max:2, shk:'2900000001091'}]}]},
+  {t:'m3', razd:2, m:'Футболка базовая', brend:'Daon', vid:'Футболки', sezon:'vl', lot:'Daon весна-лето', art:'TSB-2210', cena:5990, e:1/3,
+   p:'За 4 недели продано 6 шт, в магазине осталась 1.',
+   cveta:[{c:'белый', r:[{z:'M', k:2, max:4, shk:'2900000001077'}, {z:'L', k:3, max:3, shk:'2900000001039'}]}]},
+  {t:'m4', razd:3, m:'Пуховик короткий', brend:'Hanil', vid:'Пуховики', sezon:'oz', lot:'Hanil зима', art:'PHK-0057', cena:39900, e:3,
+   p:'Новинка: пробная партия, по 1 шт в магазин.',
+   cveta:[{c:'бежевый', site:1, r:[{z:'S', k:1, max:2, shk:'2900000001046'}]}, {c:'чёрный', site:2, r:[{z:'M', k:1, max:2, shk:'2900000001084'}]}]},
 ];
 const ztTg = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 // Артикул, «Штрихкод» и «На сайте korea.kz» у вещи (с 8.12.2026, zayavki-sklad b640bcb, Андрей: «не всегда продавцы понимают, что это»).
@@ -904,12 +915,12 @@ window.ztShtrihkod = function(i){
   fon.querySelector('#uch-zt-shk-zakryt').focus();
 };
 let _zt = null;
-function ztNovyy(){ return {raschet:false, kol:{}, status:'', vkl:'z', ist:[], dob:{}, skan:false, dch:{}, star:false}; }
+function ztNovyy(){ return {raschet:false, kol:{}, ud:{}, status:'', vkl:'z', ist:[], dob:{}, skan:false, star:false, q:'',
+  ot:{po:'razdel'}, otI:{po:'razdel'}, tolkoIzm:true}; }
 // Старый черновик (с 3.12.2026, Андрей «Да, запретить», zayavki-sklad миграция 031, экран 63b665f): остатки после расчёта обновились -
 // отправить нельзя, только «Рассчитать заново». Этот экран открывают урок «Заявка устарела» и окно в курсе.
 window.pgZayavkaStaraya = function(){
-  _zt = ztNovyy(); _zt.raschet = true; _zt.star = true;
-  ZT_RAZDELY.forEach((g,gi)=>g.s.forEach((x,xi)=>{ _zt.kol[gi+'_'+xi] = x.k; }));
+  _zt = ztNovyy(); _zt.raschet = true; _zt.star = true; ztZapolnit();
   pgZayavkaTovar();
 };
 window.ztZanovo = function(){ const ist = _zt.ist; _zt = ztNovyy(); _zt.ist = ist; ztRaschet(); };
@@ -922,13 +933,95 @@ function ztStarPlashka(){
 // Сканер (с 24.11.2026, штрихкоды из 1С): вещь не из заявки - «Это <модель>, <цвет>. Этой вещи нет в заявке.»,
 // по размерам «на складе N шт, свободно M» и «Добавить 1 шт» (только в своём черновике и при свободном > 0).
 // В тренажёре камера не включается: кнопка показывает, что программа ответит на бирку.
-const ZT_SKAN = {kod:'2000000123457', m:'Свитшот с начёсом', c:'серый', e:1, r:[{z:'S', sklad:4, sv:2}, {z:'M', sklad:3, sv:0}]};
-function ztMesto(){
-  let n = 0;
-  ZT_RAZDELY.forEach((g,gi)=>g.s.forEach((x,xi)=>{ n += (_zt.kol[gi+'_'+xi]||0)*x.e; }));
-  Object.keys(_zt.dob||{}).forEach(z=>{ n += _zt.dob[z]*ZT_SKAN.e; });
-  ZT_DOBCH.forEach(d=>(( _zt.dch||{})[d.t]||[]).forEach(x=>{ if(!x.ud) n += x.k*d.e; }));
-  return Math.round(n*10)/10;
+const ZT_SKAN = {kod:'2000000123457', m:'Свитшот с начёсом', c:'серый', e:1, brend:'Mirae', vid:'Толстовки, худи', sezon:'oz', lot:"Mirae'26", art:'SW-1180', cena:18990,
+  r:[{z:'S', sklad:4, sv:2}, {z:'M', sklad:3, sv:0}]};
+const ztId = (m, ci, ri) => m.t+'_'+ci+'_'+ri;
+function ztZapolnit(){ ZT_MODELI.forEach(m=>m.cveta.forEach((g,ci)=>g.r.forEach((x,ri)=>{ _zt.kol[ztId(m,ci,ri)] = x.k; }))); }
+// Модели черновика: расчёт плюс то, что магазин добавил сканером (раздел «Добавлено магазином», система предлагала 0).
+function ztVseModeli(){
+  const a = ZT_MODELI.slice(), z = Object.keys(_zt.dob).filter(k=>_zt.dob[k]>0);
+  if(z.length) a.push({t:'skan', razd:4, m:ZT_SKAN.m, brend:ZT_SKAN.brend, vid:ZT_SKAN.vid, sezon:ZT_SKAN.sezon, lot:ZT_SKAN.lot, art:ZT_SKAN.art, cena:ZT_SKAN.cena, e:ZT_SKAN.e,
+    p:'Добавил магазин: в предложении этого не было.', skan:true,
+    cveta:[{c:ZT_SKAN.c, r:z.map(x=>({z:x, k:0, max:ZT_SKAN.r.find(y=>y.z===x).sv, shk:ZT_SKAN.kod}))}]});
+  return a;
+}
+function ztK(m, ci, ri){ const x = m.cveta[ci].r[ri]; if(m.skan) return _zt.dob[x.z]||0; const id = ztId(m,ci,ri); return _zt.ud[id] ? 0 : (_zt.kol[id]||0); }
+function ztShtM(m){ let n = 0; m.cveta.forEach((g,ci)=>g.r.forEach((x,ri)=>{ n += ztK(m,ci,ri); })); return n; }
+function ztMesto(){ let n = 0; ztVseModeli().forEach(m=>{ n += ztShtM(m)*m.e; }); return Math.round(n*10)/10; }
+function ztSumma(pred){ let n = 0; ztVseModeli().forEach(m=>m.cveta.forEach((g,ci)=>g.r.forEach((x,ri)=>{ n += pred ? x.k : ztK(m,ci,ri); }))); return n; }
+// Бренд, вид, сезон: «Показать по» и отбор с числом моделей, «Сбросить отбор» (как panelOtbora в боевой).
+function ztKlyuch(m, p){ return p==='razdel' ? ZT_RAZDELY[m.razd] : p==='brend' ? m.brend : p==='vid' ? m.vid : p==='lot' ? m.lot : ZT_SEZON[m.sezon]; }
+function ztPodhodit(m, ot){ return ['brend','vid','sezon'].every(p=>!ot[p] || ztKlyuch(m,p)===ot[p]); }
+function ztPorKl(p, kl){ return kl.sort((a,b)=>(a==='Круглый год')-(b==='Круглый год') || a.localeCompare(b,'en')); }
+function ztPanel(modeli, ot, varianty, fn){
+  if(varianty.indexOf(ot.po) < 0) ot.po = varianty[0];
+  const sel = 'class="fc" style="margin:0;min-height:44px;width:auto"';
+  let h = `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin:10px 0">
+    <label style="display:flex;flex-direction:column;gap:2px;font-size:12.5px">Показать по<select id="uch-zt-po" ${sel} onchange="${fn}('po',this.value)">`
+    + varianty.map(v=>`<option value="${v}"${ot.po===v?' selected':''}>${ZT_PO[v]}</option>`).join('') + `</select></label>`;
+  [['brend','Бренд'],['vid','Вид вещи'],['sezon','Сезон']].forEach(([p,nm])=>{
+    const sch = {}; modeli.forEach(m=>{ const k = ztKlyuch(m,p); sch[k] = (sch[k]||0)+1; });
+    if(ot[p] && !(ot[p] in sch)) ot[p] = null;
+    const kl = ztPorKl(p, Object.keys(sch)); if(kl.length < 2) return;
+    h += `<label style="display:flex;flex-direction:column;gap:2px;font-size:12.5px">${nm}<select id="uch-zt-ot-${p}" ${sel} onchange="${fn}('${p}',this.value)"><option value="*">Все</option>`
+      + kl.map(k=>`<option value="${k}"${ot[p]===k?' selected':''}>${k} (${sch[k]})</option>`).join('') + `</select></label>`;
+  });
+  if(ot.brend || ot.vid || ot.sezon) h += `<button class="btn" id="uch-zt-sbros" style="min-height:44px" onclick="${fn}('sbros')">Сбросить отбор</button>`;
+  return h + `</div>`;
+}
+function ztOtPravka(ot, p, v){ if(p==='sbros'){ ot.brend = ot.vid = ot.sezon = null; } else if(p==='po') ot.po = v; else ot[p] = v==='*' ? null : v; tr.sobytie('act:zayavka_otbor'); }
+window.ztOt = function(p, v){ ztOtPravka(_zt.ot, p, v); pgZayavkaTovar(); };
+window.ztOtI = function(p, v){ ztOtPravka(_zt.otI, p, v); pgZayavkaTovar(); };
+// Группы по выбранному «Показать по»; модели, не прошедшие отбор, скрыты (data-ot="0"), пустые группы - тоже.
+function ztGruppy(modeli, ot, karta, dop){
+  const vid = m => ztPodhodit(m,ot) && (!dop || dop(m));
+  const gr = [], po = {};
+  modeli.forEach(m=>{ const k = ztKlyuch(m, ot.po); if(!po[k]){ po[k] = []; gr.push(k); } po[k].push(m); });
+  const por = ot.po==='razdel' ? gr.sort((a,b)=>ZT_RAZDELY.indexOf(a)-ZT_RAZDELY.indexOf(b)) : ztPorKl(ot.po, gr);
+  return por.map(k=>{ const est = po[k].some(vid);
+    return `<div class="zt-gr"${est?'':' style="display:none"'}><div class="ct" style="margin-top:12px">${k}</div>${po[k].map(m=>karta(m, vid(m))).join('')}</div>`; }).join('');
+}
+function ztPodpis(m){ return `${m.brend} · ${m.vid} · ${ZT_SEZON[m.sezon]} · арт. ${m.art} · ${ztTg(m.cena)} ₸`; }
+function ztPoiskM(m){ return (m.m+' '+m.art+' '+m.lot+' '+m.brend+' '+m.vid+' '+ZT_SEZON[m.sezon]+' '+m.cveta.map(g=>g.c+' '+g.r.map(x=>x.z+' '+x.shk).join(' ')).join(' ')).toLowerCase(); }
+function ztGolova(m, sht){
+  return `<div style="display:flex;justify-content:space-between;gap:8px"><b>${m.m}</b><b style="white-space:nowrap">${sht} шт</b></div>
+    <div style="font-size:12.5px;color:var(--muted,#667085)">${ztPodpis(m)}</div>`;
+}
+function ztCvetZag(m, g, r){ return `<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px"><span style="font-weight:600">${g.c}</span>${ztKnopki(r.map(x=>[[m.m, g.c, x.z, m.art], [x.shk]]), g.site)}</div>`; }
+// Карточка черновика: строка размера в одну линию - размер, «-», число, «+», «удалить», пометка «система предлагала N».
+function ztKartaZ(m, vidna){
+  let predel = false;
+  const telo = m.cveta.map((g,ci)=>ztCvetZag(m, g, g.r) + g.r.map((x,ri)=>{
+    const id = ztId(m,ci,ri), k = ztK(m,ci,ri), ud = !m.skan && _zt.ud[id], verh = k>=x.max;
+    if(!ud && k>0 && verh) predel = true;
+    const sys = m.skan ? 0 : x.k;
+    const knop = m.skan ? `ztDob('${x.z}',` : `ztKol('${id}',`;
+    return `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-height:44px${ud?';opacity:.55':''}">
+      <span style="min-width:36px;font-weight:600">${x.z}</span>`
+      + (ud ? `<span style="font-size:12.5px">удалено</span><button class="btn" onclick="ztUdalit('${id}',0)">вернуть</button>`
+        : `<button class="btn" style="min-width:44px;min-height:44px" onclick="${knop}-1)">-</button><b id="uch-zt-k-${id}" style="min-width:20px;text-align:center">${k}</b>
+        <button class="btn" id="uch-zt-plus-${id}" style="min-width:44px;min-height:44px"${verh?' disabled title="Больше на складе свободного нет"':''} onclick="${knop}1)">+</button>`
+        + (m.skan ? '' : `<button class="btn" style="border:0;background:none;color:var(--muted,#667085);min-height:44px" onclick="ztUdalit('${id}',1)">удалить</button>`)
+        + (k!==sys ? `<span style="font-size:12.5px;color:var(--muted,#667085)">система предлагала ${sys}</span>` : ''))
+      + `</div>`; }).join('')).join('');
+  return `<div class="zt-mod" data-ot="${vidna?1:0}" data-poisk="${ztPoiskM(m)}" style="padding:10px 0;border-top:1px solid var(--border,#e5e7eb)${vidna?'':';display:none'}">
+    ${ztGolova(m, ztShtM(m))}${telo}
+    ${predel?'<div style="font-size:12.5px;color:var(--muted,#667085)">Серый «+» - больше на складе свободного нет.</div>':''}
+    <details style="margin-top:4px"><summary style="cursor:pointer;min-height:32px;color:var(--blue,#2563eb)">Почему столько</summary><div style="font-size:12.5px;color:var(--muted,#667085)">${m.p}</div></details></div>`;
+}
+function ztPorog(){
+  return `<div class="rnote" style="margin-top:12px">Модели, которых магазину нужно меньше 8 шт и меньше чем на 20 000 ₸ продаж, в заявку не входят: такие мелкие остатки склад распределяет по магазинам сам. `
+    + `Считается вся модель вместе, все размеры и цвета: по 1 шт в 8 размерах - это уже 8 шт, такая модель в заявку входит.</div>`;
+}
+// История: те же карточки только для чтения, у размера плашка «M 2 → 1» (система → отправлено), галка «только изменённые».
+function ztSnimok(){
+  return ztVseModeli().map(m=>({...m, cveta:m.cveta.map((g,ci)=>({...g, r:g.r.map((x,ri)=>({...x, sys:m.skan?0:x.k, otp:ztK(m,ci,ri)}))}))}));
+}
+const ztIzm = m => m.cveta.some(g=>g.r.some(x=>x.sys!==x.otp));
+function ztPlashka(z, a, b){ return `<span class="tag" style="margin:2px 4px 2px 0;display:inline-block${a!==b?';background:#FEF3C7':''}"${a!==b?' title="Система предлагала '+a+'"':''}>${z} ${a!==b?a+' → '+b:b}</span>`; }
+function ztKartaH(m, vidna){
+  return `<div class="zt-mod" style="padding:10px 0;border-top:1px solid var(--border,#e5e7eb)${vidna?'':';display:none'}">${ztGolova(m, m.cveta.reduce((a,g)=>a+g.r.reduce((b,x)=>b+x.otp,0),0))}`
+    + m.cveta.map(g=>ztCvetZag(m, g, g.r) + `<div>${g.r.map(x=>ztPlashka(x.z, x.sys, x.otp)).join('')}</div>`).join('') + `</div>`;
 }
 window.pgZayavkaTovar = function(){
   nav('pgZayavkaTovar');
@@ -942,8 +1035,16 @@ window.pgZayavkaTovar = function(){
       <button class="btn ${_zt.vkl==='h'?'bp':''}" id="uch-zt-ist" onclick="_zt.vkl='h';pgZayavkaTovar()">История</button>
       <button class="btn" id="uch-zt-vesch" onclick="pgNaytiVeshch()">Найти вещь</button></div>`;
   if(_zt.vkl==='h'){
-    const str = _zt.ist.length ? _zt.ist.map(h=>`<div style="padding:10px 0;border-top:1px solid var(--border,#e5e7eb)">
-        <b>${h.d}</b> · <span class="tag">${h.st}</span><div style="font-size:13px">Система предложила: ${h.pred} шт · отправлено: ${h.otp} шт</div></div>`).join('')
+    const str = _zt.ist.length ? _zt.ist.map((h,hi)=>{
+      let t = `<div style="padding:10px 0;border-top:1px solid var(--border,#e5e7eb)">
+        <b>${h.d}</b> · <span class="tag">${h.st}</span><div style="font-size:13px">Система предложила: ${h.pred} шт · отправлено: ${h.otp} шт</div></div>`;
+      if(hi===0 && h.modeli){
+        const izm = h.modeli.some(ztIzm), tolko = izm && _zt.tolkoIzm;
+        t += ztPanel(h.modeli, _zt.otI, ['razdel','brend','vid','sezon'], 'ztOtI')
+          + (izm ? `<label style="display:flex;gap:8px;align-items:center;min-height:44px;font-size:13px"><input type="checkbox" id="uch-zt-izm" style="width:22px;height:22px" ${tolko?'checked':''} onchange="_zt.tolkoIzm=this.checked;pgZayavkaTovar()"> Показывать только изменённые модели</label>` : '')
+          + ztGruppy(h.modeli, _zt.otI, ztKartaH, m=>!tolko || ztIzm(m));
+      }
+      return t; }).join('')
       : '<div class="rnote">Отправленных заявок пока нет.</div>';
     return setContent(`<div class="card" style="max-width:760px">${tabs}<div class="ct">📦 История заявок магазина ${MAG}</div>${str}</div>`);
   }
@@ -957,29 +1058,19 @@ window.pgZayavkaTovar = function(){
       <button class="btn" onclick="ztOtmenit()">Отменить заявку</button>`:''}
       <button class="btn" onclick="_zt=ztNovyy();pgZayavkaTovar()">Рассчитать заново</button>`;
   } else {
-    const svob = 8;
-    const mesto = ztMesto();
+    const svob = 14, mesto = ztMesto(), modeli = ztVseModeli();
     telo = (_zt.star ? ztStarPlashka() : '') + `<div class="rnote" style="margin-top:0"><div>Свободно места: ${String(Math.max(0,Math.round((svob-mesto)*10)/10)).replace('.',',')} из 40 условных единиц.</div>
         ${mesto>svob?'<div style="color:var(--red)">Заявка больше свободного места - отправить всё равно можно.</div>':''}</div>
-      <div style="display:flex;gap:8px;margin-bottom:10px"><input class="fc" placeholder="Поиск: модель, артикул, цвет, размер, лот" style="flex:1;margin:0" value="${_zt.skan?ZT_SKAN.kod:''}" oninput="_zt.skan=false;ztPoisk(this.value);document.getElementById('uch-zt-info').innerHTML=''">
+      <div style="display:flex;gap:8px;margin-bottom:6px"><input class="fc" id="uch-zt-q" placeholder="Поиск: модель, бренд, артикул, цвет, размер, лот" style="flex:1;margin:0" value="${(_zt.skan?ZT_SKAN.kod:_zt.q).replace(/"/g,'&quot;')}" oninput="_zt.skan=false;ztPoisk(this.value);document.getElementById('uch-zt-info').innerHTML=''">
       <button class="btn" id="uch-zt-skan" style="min-height:44px" onclick="ztSkan()">📷 Сканировать</button></div>
       <div id="uch-zt-info">${_zt.skan?ztSkanHtml():''}</div><div id="uch-zt-pinfo" style="font-size:13px"></div>`
-      + ZT_RAZDELY.map((g,gi)=>`<div class="ct" style="margin-top:12px">${g.r}</div>` + g.s.map((x,xi)=>{
-        const id = gi+'_'+xi, k = _zt.kol[id]||0;
-        return `<div class="zt-str" data-poisk="${(x.m+' '+x.c+' '+x.z+' '+x.art+' '+x.lot).toLowerCase()}" style="padding:8px 0;border-top:1px solid var(--border,#e5e7eb)">
-          <div><b>${x.m}</b> · ${x.c} · ${x.z}</div>
-          <div style="font-size:12.5px;color:var(--muted,#667085)">Лот ${x.lot} · арт. ${x.art} · ${ztTg(x.cena)} ₸</div>
-          ${ztKnopki([[[x.m, x.c, x.z, x.art], [x.shk]]], x.site)}
-          <div style="font-size:12.5px;color:var(--muted,#667085)">Почему столько: ${x.p}</div>
-          ${x.ne?'':`<div style="display:flex;gap:8px;align-items:center;margin-top:6px">
-            <button class="btn" onclick="ztKol('${id}',-1)">-</button><b id="uch-zt-k-${id}">${k}</b>
-            <button class="btn" id="uch-zt-plus-${id}" onclick="ztKol('${id}',1)">+</button>
-            ${k>=x.max?'<span style="font-size:12.5px">Больше на складе нет: предел по складу.</span>':''}</div>`}</div>`;
-      }).join('')).join('')
-      + ztDobHtml() + ztDchHtml() + ztDchBlok() + ztItog()
+      + ztPanel(modeli, _zt.ot, ['razdel','brend','vid','sezon'], 'ztOt')
+      + ztGruppy(modeli, _zt.ot, ztKartaZ)
+      + ztPorog()
+      + `<div class="rnote" style="margin-top:8px">Система предложила ${ztSumma(true)} шт, в заявке ${ztSumma(false)} шт.</div>`
       + (_zt.star ? `<div class="rnote">Отправить нельзя: остатки с тех пор обновились.</div>
       <button class="btn bp" style="min-height:44px" onclick="ztZanovo()">Рассчитать заново</button>
-      <button class="btn" id="uch-zt-skachat" style="min-height:44px" onclick="alert('В боевой программе скачается файл заявки с вашими правками.')">Скачать заявку</button>`
+      <button class="btn" id="uch-zt-skachat" style="min-height:44px" onclick="alert('В боевой программе скачается файл заявки с вашими правками: модель, бренд, вид, сезон, цвет, размер, штук.')">Скачать заявку</button>`
       : `<textarea class="fc" rows="2" placeholder="Что не так в заявке (по желанию)" style="margin-top:12px;font-family:inherit"></textarea>
       <button class="btn bp bbl" id="uch-zt-send" style="min-height:44px;margin-top:8px" onclick="ztOtpravit()">📤 Отправить заявку</button>
       <button class="btn" onclick="ztZanovo()">Рассчитать заново</button>`);
@@ -987,82 +1078,39 @@ window.pgZayavkaTovar = function(){
   setContent(`<div class="card" style="max-width:760px">${tabs}<div class="ct">📦 Заявка на товар со склада · ${MAG}</div>
     <div class="rnote">Отправляйте каждую неделю до конца понедельника. Не отправили - во вторник утром 1 балл: управляющему, если он в понедельник на смене, иначе продавцам на смене.</div>
     ${telo}</div>`);
+  const q = _zt.skan ? ZT_SKAN.kod : _zt.q;
+  if(q && _zt.raschet && !_zt.status) ztPoisk(q, true);
 };
 window.ztRaschet = function(){
-  _zt.raschet = true; _zt.status = '';
-  ZT_RAZDELY.forEach((g,gi)=>g.s.forEach((x,xi)=>{ _zt.kol[gi+'_'+xi] = x.k; }));
+  _zt.raschet = true; _zt.status = ''; _zt.kol = {}; _zt.ud = {}; ztZapolnit();
   tr.sobytie('act:zayavka_raschet'); pgZayavkaTovar();
 };
 window.ztKol = function(id, d){
-  const [gi,xi] = id.split('_').map(Number), x = ZT_RAZDELY[gi].s[xi];
+  const [t, ci, ri] = id.split('_'), m = ZT_MODELI.find(x=>x.t===t), x = m.cveta[+ci].r[+ri];
   _zt.kol[id] = Math.max(0, Math.min(x.max, (_zt.kol[id]||0)+d)); pgZayavkaTovar();
 };
-window.ztPoisk = function(q){
+window.ztUdalit = function(id, da){ if(da) _zt.ud[id] = true; else delete _zt.ud[id]; pgZayavkaTovar(); };
+// Поиск вместе с отбором: ищет и по бренду. Не нашлось с отбором, а без отбора есть - подсказка «Сбросить отбор», как в боевой.
+window.ztPoisk = function(q, bezZapisi){
+  if(!bezZapisi) _zt.q = q;
   q = q.trim().toLowerCase();
-  let osn = 0, dch = 0;
-  document.querySelectorAll('.zt-str').forEach(el=>{ const da = !q || el.dataset.poisk.split(' ').some(w=>w===q||w.indexOf(q)===0&&q.length>2);
-    el.style.display = da ? '' : 'none'; if(da) el.classList.contains('zt-dobm') ? dch++ : osn++; });
-  // как в боевой: вещи нет в основной части, а в добавочной есть - так и пишем
+  let n = 0, vse = 0;
+  document.querySelectorAll('.zt-mod').forEach(el=>{
+    const da = !q || el.dataset.poisk.split(' ').some(w=>w===q || w.indexOf(q)===0 && q.length>2), ot = el.dataset.ot==='1';
+    el.style.display = da && ot ? '' : 'none'; if(da && ot) n++; if(da) vse++;
+  });
+  document.querySelectorAll('.zt-gr').forEach(g=>{ g.style.display = [...g.querySelectorAll('.zt-mod')].some(el=>el.style.display!=='none') ? '' : 'none'; });
   const pi = document.getElementById('uch-zt-pinfo');
-  if(pi) pi.textContent = q && dch ? (osn ? 'Найдено строк: '+osn+', в добавочной части моделей: '+dch : 'В основной части не нашлось, в добавочной части моделей: '+dch) : '';
-};
-function ztSumma(pred){ let n=0; ZT_RAZDELY.forEach((g,gi)=>g.s.forEach((x,xi)=>{ n += pred ? x.k : (_zt.kol[gi+'_'+xi]||0); }));
-  if(!pred) Object.keys(_zt.dob||{}).forEach(z=>{ n += _zt.dob[z]; });
-  if(!pred) n += ztDchSht(); return n; }
-function ztDchSht(){ let n = 0; ZT_DOBCH.forEach(d=>((_zt.dch||{})[d.t]||[]).forEach(x=>{ if(!x.ud) n += x.k; })); return n; }
-// Блок «Добавочная часть - по желанию»: одна строка на модель, кнопка «Добавить» или «в заявке N шт» и «убрать».
-function ztDchBlok(){
-  return `<div class="ct" style="margin-top:16px">Добавочная часть - по желанию</div>
-    <div class="rnote" style="margin-top:4px">Эти модели в основную заявку не вошли: по каждой магазину нужно меньше 8 шт и продаж ждём меньше чем на 20 000 ₸. Нужное добавьте: склад соберёт его вместе с заявкой.</div>`
-    + ZT_DOBCH.map(d=>{
-      const sht = d.s.reduce((a,x)=>a+x.k,0), v = _zt.dch[d.t], vSht = v ? v.reduce((a,x)=>a+(x.ud?0:x.k),0) : 0;
-      const cveta = [...new Set(d.s.map(x=>x.c))].map(c=>`<div style="font-size:13px">${c}: ${d.s.filter(x=>x.c===c).map(x=>x.z==='-'?x.k+' шт':x.z+' '+x.k).join(', ')}</div>`).join('');
-      return `<div class="zt-str zt-dobm" data-poisk="${(d.m+' '+d.lot+' '+d.art+' '+d.s.map(x=>x.c+' '+x.z).join(' ')).toLowerCase()}" style="display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--border,#e5e7eb)">
-        <div><div><b>${d.m}</b></div><div style="font-size:12.5px;color:var(--muted,#667085)">Лот ${d.lot} · арт. ${d.art} · ${sht} шт на ${ztTg(sht*d.cena)} ₸</div>${cveta}${ztKnopki(d.s.map(x=>[[d.m, x.c, x.z, d.art], [x.shk]]), d.site)}</div>
-        <div style="display:flex;gap:8px;align-items:center">${v ? `<span class="tag">в заявке ${vSht} шт</span><button class="btn" onclick="ztDch('${d.t}',0)">убрать</button>`
-          : `<button class="btn" id="uch-zt-dch-${d.t}" style="min-height:44px" onclick="ztDch('${d.t}',1)">Добавить</button>`}</div></div>`;
-    }).join('');
-}
-// Раздел заявки «Из добавочной части»: строки правятся как все, но не больше свободного на складе.
-function ztDchHtml(){
-  const d = ZT_DOBCH.filter(x=>_zt.dch[x.t]);
-  if(!d.length) return '';
-  return `<div class="ct" style="margin-top:12px">Из добавочной части</div>` + d.map(m=>_zt.dch[m.t].map((x,i)=>{ const s = m.s[i];
-    return `<div class="zt-str" data-poisk="${(m.m+' '+s.c+' '+s.z+' '+m.art).toLowerCase()}" style="padding:8px 0;border-top:1px solid var(--border,#e5e7eb)${x.ud?';opacity:.55':''}">
-      <div><b>${m.m}</b> · ${s.c} · ${s.z}</div>
-      <div style="font-size:12.5px;color:var(--muted,#667085)">Лот ${m.lot} · арт. ${m.art} · ${ztTg(m.cena)} ₸</div>
-      ${ztKnopki([[[m.m, s.c, s.z, m.art], [s.shk]]], m.site)}
-      <div style="font-size:12.5px;color:var(--muted,#667085)">Почему столько: Из добавочной части: по модели магазину нужно меньше 8 шт.</div>
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px">${x.ud
-        ? `<span style="font-size:12.5px">удалено</span><button class="btn" onclick="ztDchStr('${m.t}',${i},'vernut')">вернуть</button>`
-        : `<button class="btn" onclick="ztDchStr('${m.t}',${i},-1)">-</button><b>${x.k}</b>
-        <button class="btn" onclick="ztDchStr('${m.t}',${i},1)">+</button>
-        <button class="btn" onclick="ztDchStr('${m.t}',${i},'udalit')">удалить</button>
-        <span style="font-size:12.5px">система предлагала 0</span>
-        ${x.k>=s.sv?'<span style="font-size:12.5px">Больше на складе нет: предел по складу.</span>':''}`}</div></div>`; }).join('')).join('');
-}
-function ztItog(){
-  const v = ztSumma(false), dch = ztDchSht();
-  return `<div class="rnote" style="margin-top:12px">${dch ? 'Система предложила '+ztSumma(true)+' шт, в заявке '+v+' шт (из добавочной части '+dch+' шт).' : 'Система предложила '+ztSumma(true)+' шт, в заявке '+v+' шт.'}</div>`;
-}
-window.ztDch = function(t, vkl){
-  const d = ZT_DOBCH.find(x=>x.t===t); if(!d) return;
-  if(vkl){ _zt.dch[t] = d.s.map(x=>({k:x.k, ud:false})); tr.sobytie('act:zayavka_dobavochnaya'); } else delete _zt.dch[t];
-  pgZayavkaTovar();
-};
-window.ztDchStr = function(t, i, d){
-  const m = ZT_DOBCH.find(x=>x.t===t), x = _zt.dch[t] && _zt.dch[t][i]; if(!m || !x) return;
-  if(d==='udalit') x.ud = true; else if(d==='vernut') x.ud = false; else x.k = Math.max(0, Math.min(m.s[i].sv, x.k+d));
-  pgZayavkaTovar();
+  if(pi) pi.textContent = !q || n || _zt.skan ? '' : vse ? 'С этим отбором не нашлось, без отбора есть: нажмите «Сбросить отбор».' : 'Ничего не нашлось. Проверьте написание или отсканируйте бирку.';
 };
 window.ztOtpravit = function(){
   _zt.status = 'отправлена';
-  _zt.ist.unshift({d:'Понедельник', st:'отправлена', pred:ztSumma(true), otp:ztSumma(false)});
+  _zt.ist.unshift({d:'Понедельник', st:'отправлена', pred:ztSumma(true), otp:ztSumma(false), modeli:ztSnimok()});
   tr.sobytie('act:zayavka_tovar'); pgZayavkaTovar();
 };
 window.ztVernut = function(){ _zt.status = ''; if(_zt.ist[0]) _zt.ist[0].st = 'черновик'; pgZayavkaTovar(); };
 window.ztOtmenit = function(){ _zt.status = 'отменена'; if(_zt.ist[0]) _zt.ist[0].st = 'отменена'; pgZayavkaTovar(); };
-window.ztSkan = function(){ _zt.skan = true; tr.sobytie('act:zayavka_skan'); pgZayavkaTovar(); ztPoisk(ZT_SKAN.kod); };
+window.ztSkan = function(){ _zt.skan = true; tr.sobytie('act:zayavka_skan'); pgZayavkaTovar(); };
 function ztSkanHtml(){
   const a = ZT_SKAN;
   return `<div class="rnote" style="margin:0 0 10px"><div>Это ${a.m}, ${a.c}. Этой вещи нет в заявке.</div>`
@@ -1073,24 +1121,11 @@ function ztSkanHtml(){
         : `<div style="margin-top:6px">${t.z}: на складе ${t.sklad} шт. Свободного нет: ушло другим магазинам или в резерве склада</div>`; }).join('')
     + `<div style="font-size:12.5px;color:var(--muted,#667085);margin-top:6px">В тренажёре камера не включается: кнопка показывает, что программа ответит на бирку.</div></div>`;
 }
-function ztDobHtml(){
-  const z = Object.keys(_zt.dob).filter(k=>_zt.dob[k]>0);
-  if(!z.length) return '';
-  return `<div class="ct" style="margin-top:12px">Добавлено магазином</div>` + z.map(r=>{ const t = ZT_SKAN.r.find(x=>x.z===r);
-    return `<div class="zt-str" data-poisk="${(ZT_SKAN.m+' '+ZT_SKAN.c+' '+r+' '+ZT_SKAN.kod).toLowerCase()}" style="padding:8px 0;border-top:1px solid var(--border,#e5e7eb)">
-      <div><b>${ZT_SKAN.m}</b> · ${ZT_SKAN.c} · ${r}</div>
-      <div style="font-size:12.5px;color:var(--muted,#667085)">Почему столько: Добавил магазин: в предложении этого не было.</div>
-      <div style="display:flex;gap:8px;align-items:center;margin-top:6px">
-        <button class="btn" onclick="ztDob('${r}',-1)">-</button><b id="uch-zt-dk-${r}">${_zt.dob[r]}</b>
-        <button class="btn" onclick="ztDob('${r}',1)">+</button>
-        <span style="font-size:12.5px">система предлагала 0</span>
-        ${_zt.dob[r]>=t.sv?'<span style="font-size:12.5px">Больше на складе нет: предел по складу.</span>':''}</div></div>`; }).join('');
-}
 window.ztDob = function(z, d){
   const t = ZT_SKAN.r.find(x=>x.z===z); if(!t) return;
   _zt.dob[z] = Math.max(0, Math.min(t.sv, (_zt.dob[z]||0)+d));
   if(d>0) tr.sobytie('act:zayavka_dobavit');
-  pgZayavkaTovar(); if(_zt.skan) ztPoisk(ZT_SKAN.kod);
+  pgZayavkaTovar();
 };
 
 // ── «🔎 Найти вещь» (с 26.11.2026, модуль zayavki-sklad, только чтение, для всех ролей; в боевой - кнопка в шапке mh-nayti) ──
@@ -1196,22 +1231,38 @@ function nvKartochka(){
 }
 
 // склад: заявки всех магазинов
-let _zs = null;
+// С 17.12.2026 заявка магазина у склада - карточки моделей, по умолчанию по брендам (можно по виду, сезону, разделу), у размера плашка «S 2».
+let _zs = null, _zsOtkr = null, _zsOt = {po:'brend'};
+// Модели заявки i из ZS_LIST в виде карточек (общий вид с черновиком магазина).
+function ztZsModeli(kol){
+  return ZS_LIST.map(m=>({t:m.t, razd:m.razd, m:m.m, brend:m.brend, vid:m.vid, sezon:m.sezon, lot:m.lot, art:m.art, cena:m.cena,
+    cveta:[{c:m.c, site:m.site, r:m.r.filter(x=>kol.some(i=>x.n[i]>0)).map(x=>({z:x.z, shk:x.shk, n:x.n, sht:kol.reduce((a,i)=>a+x.n[i],0)}))}]})).filter(m=>m.cveta[0].r.length);
+}
+function ztKartaS(m, vidna){
+  return `<div class="zt-mod" style="padding:10px 0;border-top:1px solid var(--border,#e5e7eb)${vidna?'':';display:none'}">${ztGolova(m, m.cveta[0].r.reduce((a,x)=>a+x.sht,0))}`
+    + m.cveta.map(g=>ztCvetZag(m, g, g.r) + `<div>${g.r.map(x=>ztPlashka(x.z, x.sht, x.sht)).join('')}</div>`).join('') + `</div>`;
+}
+window.ztOtS = function(p, v){ ztOtPravka(_zsOt, p, v); ztSklad(); };
+window.ztZsOtkr = function(i){ _zsOtkr = _zsOtkr===i ? null : i; if(_zsOtkr!==null) tr.sobytie('act:zayavka_sklad_otkr'); ztSklad(); };
 function ztSklad(){ _ztShk.length = 0;
-  if(!_zs) _zs = [{mag:'Алматы', poz:4, sht:7, kto:'Уркинбаева Аиша', kom:'нужен размер 30', st:'отправлена'},
-                  {mag:'Астана, Манаса', poz:3, sht:5, kto:'Жумагул Молдыр', kom:'', st:'отправлена'}];
+  if(!_zs) _zs = [{mag:'Алматы', poz:5, sht:8, kto:'Уркинбаева Аиша', kom:'нужен размер 30', st:'отправлена'},
+                  {mag:'Астана, Манаса', poz:5, sht:6, kto:'Жумагул Молдыр', kom:'', st:'отправлена'}];
   const admin = CU.role==='admin';
   setContent(`<div class="card" style="max-width:760px"><div class="ct">📦 ${admin?'Заявки на товар':'Заявки магазинов'}</div>
     <div class="rnote" style="margin-top:0">Пока заявка не закрыта, её товар считается обещанным магазину и не уходит в другие заявки. Закрывайте сразу после перемещения в 1С.</div>`
-    + _zs.map((z,i)=>`<div style="padding:10px 0;border-top:1px solid var(--border,#e5e7eb)">
+    + _zs.map((z,i)=>{ const mod = _zsOtkr===i ? ztZsModeli([i]) : null;
+      return `<div style="padding:10px 0;border-top:1px solid var(--border,#e5e7eb)">
       <div><b>${z.mag}</b> · ${z.poz} поз., ${z.sht} шт · <span class="tag">${z.st}</span></div>
       <div style="font-size:12.5px">Отправил(а): ${z.kto}${z.kom?' · комментарий: «'+z.kom+'»':''}</div>
-      ${admin?'':`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
-        ${z.st==='отправлена'?`<button class="btn bp" id="uch-zs-vzyat-${i}" onclick="ztS(${i},'в работе')">Взять в работу</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+        <button class="btn" id="uch-zs-otkr-${i}" style="min-height:44px" onclick="ztZsOtkr(${i})">${_zsOtkr===i?'Свернуть заявку':'Открыть заявку'}</button>
+        ${admin?'':`${z.st==='отправлена'?`<button class="btn bp" id="uch-zs-vzyat-${i}" onclick="ztS(${i},'в работе')">Взять в работу</button>
           <button class="btn" onclick="ztS(${i},'отклонена')">Отклонить заявку</button>`:''}
-        ${z.st==='в работе'?`<button class="btn" onclick="alert('В боевой программе скачается Excel: модель, цвет, размер, лот, артикул, штук.')">Скачать в Excel</button>
+        ${z.st==='в работе'?`<button class="btn" onclick="alert('В боевой программе скачается Excel: модель, бренд, вид, сезон, цвет, размер, лот, артикул, штук.')">Скачать в Excel</button>
           <input class="fc" id="uch-zs-kom-${i}" placeholder="Комментарий магазину" style="max-width:260px">
-          <button class="btn bp" id="uch-zs-zakryt-${i}" onclick="ztS(${i},'закрыта')">Закрыть заявку</button>`:''}</div>`}</div>`).join('')
+          <button class="btn bp" id="uch-zs-zakryt-${i}" onclick="ztS(${i},'закрыта')">Закрыть заявку</button>`:''}`}</div>`
+      + (mod ? ztPanel(mod, _zsOt, ['brend','vid','sezon','razdel'], 'ztOtS') + ztGruppy(mod, _zsOt, ztKartaS) + ztPorog() : '')
+      + `</div>`; }).join('')
     + (admin ? '' : ztListHtml())
     + `</div>`);
 }
@@ -1219,13 +1270,16 @@ window.ztS = function(i, st){ _zs[i].st = st; if(st==='закрыта') tr.sobyt
 // С 8.12.2026 в строке модели - «Штрихкоды» (все размеры модели в листе) и «На сайте korea.kz», как в боевой (zayavki-sklad, knopkiVeshchi).
 // Сборочный лист по моделям (с 1.12.2026, Андрей «Да, делай»): открытых заявок две и больше - галки (по умолчанию все) и «Собрать лист».
 // Строка - модель, цвет, размер: «Всего» и колонка на каждую заявку. Лист только читает заявки: взять, закрыть, отклонить - по одной.
-// n - штук по заявкам _zs[0] (Алматы) и _zs[1] (Астана, Манаса); суммы сходятся с их sht (7 и 5).
+// С 17.12.2026 «Показать по» лотам (как было), брендам, видам, сезонам и те же отборы.
+// n - штук по заявкам _zs[0] (Алматы) и _zs[1] (Астана, Манаса); суммы сходятся с их poz и sht (5 и 8, 5 и 6).
 const ZS_LIST = [
-  {lot:'2601', m:'Толстовка оверсайз', c:'чёрный', art:'HDO-1182', site:1, r:[{z:'M', n:[2,1], shk:'2900000004016'}, {z:'L', n:[0,1], shk:'2900000004023'}]},
-  {lot:'2604', m:'Джинсы прямые', c:'синий', art:'JNS-0430', site:1, r:[{z:'30', n:[1,0], shk:'2900000004030'}, {z:'32', n:[1,2], shk:'2900000004047'}]},
-  {lot:'2611', m:'Футболка базовая', c:'белый', art:'TSB-2210', r:[{z:'L', n:[3,1], shk:'2900000004054'}]},
+  {t:'s1', razd:0, lot:'Daon весна-лето', brend:'Daon', vid:'Толстовки, худи', sezon:'', m:'Толстовка оверсайз', c:'чёрный', art:'HDO-1182', cena:15990, site:1, r:[{z:'M', n:[2,1], shk:'2900000004016'}, {z:'L', n:[0,1], shk:'2900000004023'}]},
+  {t:'s2', razd:1, lot:"Mirae'26", brend:'Mirae', vid:'Брюки, джинсы', sezon:'', m:'Джинсы прямые', c:'синий', art:'JNS-0430', cena:18900, site:1, r:[{z:'30', n:[1,0], shk:'2900000004030'}, {z:'32', n:[1,2], shk:'2900000004047'}]},
+  {t:'s3', razd:2, lot:'Daon весна-лето', brend:'Daon', vid:'Футболки', sezon:'vl', m:'Футболка базовая', c:'белый', art:'TSB-2210', cena:5990, r:[{z:'L', n:[3,1], shk:'2900000004054'}]},
+  {t:'s4', razd:3, lot:'Hanil зима', brend:'Hanil', vid:'Пуховики', sezon:'oz', m:'Пуховик короткий', c:'бежевый', art:'PHK-0057', cena:39900, site:1, r:[{z:'S', n:[1,1], shk:'2900000004061'}]},
 ];
-let _zsL = {vyb:null, list:false};
+let _zsL = {vyb:null, list:false, ot:{po:'lot'}};
+window.ztOtL = function(p, v){ ztOtPravka(_zsL.ot, p, v); ztSklad(); };
 function ztListHtml(){
   const otkr = _zs.map((z,i)=>i).filter(i=>_zs[i].st==='отправлена'||_zs[i].st==='в работе');
   if(otkr.length < 2) return '';
@@ -1239,17 +1293,22 @@ function ztListHtml(){
   if(!_zsL.list) return h;
   const kol = otkr.filter(i=>_zsL.vyb[i]);
   if(!kol.length) return h + `<div class="rnote">Отметьте хотя бы одну заявку.</div>`;
-  const mod = ZS_LIST.map(m=>({...m, r:m.r.filter(x=>kol.some(i=>x.n[i]>0))})).filter(m=>m.r.length);
-  const strok = mod.reduce((a,m)=>a+m.r.length,0), sht = mod.reduce((a,m)=>a+m.r.reduce((b,x)=>b+kol.reduce((c,i)=>c+x.n[i],0),0),0);
-  const podh = kol.reduce((a,i)=>a+ZS_LIST.filter(m=>m.r.some(x=>x.n[i]>0)).length,0);
+  const vse = ztZsModeli(kol), ot = _zsL.ot;
+  h += ztPanel(vse, ot, ['lot','brend','vid','sezon'], 'ztOtL');
+  const mod = vse.filter(m=>ztPodhodit(m, ot));
+  const strok = mod.reduce((a,m)=>a+m.cveta[0].r.length,0), sht = mod.reduce((a,m)=>a+m.cveta[0].r.reduce((b,x)=>b+x.sht,0),0);
+  const podh = kol.reduce((a,i)=>a+mod.filter(m=>m.cveta[0].r.some(x=>x.n[i]>0)).length,0);
+  const gr = [], po = {};
+  mod.forEach(m=>{ const k = ztKlyuch(m, ot.po); if(!po[k]){ po[k] = []; gr.push(k); } po[k].push(m); });
   h += `<div class="rnote" style="margin-top:10px">Моделей ${mod.length}, строк ${strok}, штук ${sht}. По заявкам отдельно подходов к моделям: ${podh}.</div>
     <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13.5px">
     <thead><tr><th style="text-align:left;padding:6px">Размер</th><th style="padding:6px">Всего</th>${kol.map(i=>`<th style="padding:6px">${_zs[i].mag}</th>`).join('')}</tr></thead><tbody>`
-    + mod.map(m=>{ const vs = m.r.reduce((a,x)=>a+kol.reduce((b,i)=>b+x.n[i],0),0);
-      return `<tr><td colspan="${2+kol.length}" style="padding:8px 6px 4px;border-top:1px solid var(--border,#e5e7eb)"><b>${m.m}</b> · <span>${m.c}</span> · <span>лот ${m.lot}</span> · <span>всего ${vs} шт</span>${ztKnopki(m.r.map(x=>[[m.m, m.c, x.z, m.art], [x.shk]]), m.site)}</td></tr>`
-        + m.r.map(x=>`<tr><td style="padding:4px 6px">${x.z}</td><td style="padding:4px 6px;text-align:center"><b>${kol.reduce((b,i)=>b+x.n[i],0)}</b></td>${kol.map(i=>`<td style="padding:4px 6px;text-align:center">${x.n[i]||''}</td>`).join('')}</tr>`).join(''); }).join('')
+    + ztPorKl(ot.po, gr).map(k=>`<tr><td colspan="${2+kol.length}" style="padding:12px 6px 2px;font-weight:600;color:var(--muted,#667085)">${k}</td></tr>`
+      + po[k].map(m=>{ const g = m.cveta[0], vs = g.r.reduce((a,x)=>a+x.sht,0);
+      return `<tr><td colspan="${2+kol.length}" style="padding:8px 6px 4px;border-top:1px solid var(--border,#e5e7eb)"><b>${m.m}</b> · <span>${g.c}</span> · <span>${ztPodpis(m)}</span> · <span>всего ${vs} шт</span>${ztKnopki(g.r.map(x=>[[m.m, g.c, x.z, m.art], [x.shk]]), g.site)}</td></tr>`
+        + g.r.map(x=>`<tr><td style="padding:4px 6px">${x.z}</td><td style="padding:4px 6px;text-align:center"><b>${x.sht}</b></td>${kol.map(i=>`<td style="padding:4px 6px;text-align:center">${x.n[i]||''}</td>`).join('')}</tr>`).join(''); }).join('')).join('')
     + `</tbody></table></div>
-    <button class="btn" style="margin-top:8px" onclick="alert('В боевой программе скачается тот же лист файлом: лот, модель, цвет, размер, артикул, всего и колонка на каждую заявку.')">Скачать в Excel</button>`;
+    <button class="btn" style="margin-top:8px" onclick="alert('В боевой программе скачается тот же лист файлом: лот, модель, бренд, вид, сезон, цвет, размер, артикул, всего и колонка на каждую заявку.')">Скачать в Excel</button>`;
   return h;
 }
 window.ztList = function(){ _zsL.list = true; tr.sobytie('act:zayavka_list'); ztSklad(); };
@@ -4175,13 +4234,14 @@ seller:[
  {t:'Заявка на товар', otkryt:'pgZayavkaTovar', cel:'act:zayavka_tovar',
   txt:['Заявку магазина на склад считает программа: «📦 Заявка на товар» в разделе «Магазин» (на телефоне - в «Ещё»). '
       +'«Рассчитать заявку» - и программа по продажам, остаткам магазина и склада и свободному месту предложит, что заказать, сколько и почему: '
-      +'у каждой строки есть «Почему столько». Количество правьте «-» и «+», правки сохраняются сразу. Больше, чем есть на складе, не поставить.',
+      +'под размерами модели - «Почему столько». Количество правьте «-» и «+» у размера, правки сохраняются сразу. Больше, чем есть на складе, не поставить.',
       'Заявку отправляют каждую неделю до конца понедельника (с 23.11.2026), задач в Битриксе на неё больше нет. '
       +'Не отправили - во вторник утром 1 балл: управляющему, если он в понедельник на смене, иначе продавцам на смене. '
       +'Пока склад не взял заявку в работу, её можно вернуть на правку или отменить. Подробно - курс «Заявка на товар со склада».',
       'Нужной вещи нет в заявке - «📷 Сканировать» и наведите камеру телефона на бирку: программа покажет, что это за вещь, сколько её на складе и свободно, и кнопку «Добавить 1 шт». Добавленное попадает в раздел «Добавлено магазином».',
-      'С 1.12.2026 заявка из двух частей. В основной - модели, по которым магазину нужно от 8 шт или продаж от 20 000 ₸. '
-      +'Под ней блок «Добавочная часть - по желанию»: модели, по которым нужно меньше. «Добавить» кладёт модель целиком, все цвета и размеры, в раздел «Из добавочной части» - там количество правится как обычно.'],
+      'С 17.12.2026 заявка по моделям: у модели название и всего штук, ниже бренд, вид вещи и сезон, под ними цвета и размеры в одну строку. '
+      +'«Показать по» раскладывает заявку по разделам, брендам, видам или сезонам, отборы «Бренд», «Вид вещи», «Сезон» оставляют нужное. '
+      +'Добавочной части больше нет: модели меньше 8 шт и 20 000 ₸ склад распределяет сам.'],
   zad:'Нажмите «Рассчитать заявку», затем «Отправить заявку».', tyk:'#uch-zt-calc,#uch-zt-send,#n-pgZayavkaTovar,#m-pgZayavkaTovar,#s-pgZayavkaTovar'},
  {t:'Заявка устарела', otkryt:'pgZayavkaStaraya', cel:'act:zayavka_tovar',
   txt:['С 3.12.2026 старый черновик заявки отправить нельзя. Остатки обновляются каждую ночь, и количества в нём уже неверны. Рассчитали заявку - отправьте в тот же день.',
@@ -4443,13 +4503,14 @@ manager:[
  {t:'Заявка на товар', otkryt:'pgZayavkaTovar', cel:'act:zayavka_tovar',
   txt:['Заявку магазина на склад считает программа: «📦 Заявка на товар» в разделе «Магазин» (на телефоне - в «Ещё»). '
       +'«Рассчитать заявку» - и программа по продажам, остаткам магазина и склада и свободному месту предложит, что заказать, сколько и почему: '
-      +'у каждой строки есть «Почему столько». Количество правьте «-» и «+», правки сохраняются сразу. Больше, чем есть на складе, не поставить.',
+      +'под размерами модели - «Почему столько». Количество правьте «-» и «+» у размера, правки сохраняются сразу. Больше, чем есть на складе, не поставить.',
       'Заявку отправляют каждую неделю до конца понедельника (с 23.11.2026), задач в Битриксе на неё больше нет. '
       +'Не отправили - во вторник утром 1 балл: управляющему, если он в понедельник на смене, иначе продавцам на смене. '
       +'Пока склад не взял заявку в работу, её можно вернуть на правку или отменить. Подробно - курс «Заявка на товар со склада».',
       'Нужной вещи нет в заявке - «📷 Сканировать» и наведите камеру телефона на бирку: программа покажет, что это за вещь, сколько её на складе и свободно, и кнопку «Добавить 1 шт». Добавленное попадает в раздел «Добавлено магазином».',
-      'С 1.12.2026 заявка из двух частей. В основной - модели, по которым магазину нужно от 8 шт или продаж от 20 000 ₸. '
-      +'Под ней блок «Добавочная часть - по желанию»: модели, по которым нужно меньше. «Добавить» кладёт модель целиком, все цвета и размеры, в раздел «Из добавочной части» - там количество правится как обычно.'],
+      'С 17.12.2026 заявка по моделям: у модели название и всего штук, ниже бренд, вид вещи и сезон, под ними цвета и размеры в одну строку. '
+      +'«Показать по» раскладывает заявку по разделам, брендам, видам или сезонам, отборы «Бренд», «Вид вещи», «Сезон» оставляют нужное. '
+      +'Добавочной части больше нет: модели меньше 8 шт и 20 000 ₸ склад распределяет сам.'],
   zad:'Нажмите «Рассчитать заявку», затем «Отправить заявку».', tyk:'#uch-zt-calc,#uch-zt-send,#n-pgZayavkaTovar,#m-pgZayavkaTovar,#s-pgZayavkaTovar'},
  {t:'Заявка устарела', otkryt:'pgZayavkaStaraya', cel:'act:zayavka_tovar',
   txt:['С 3.12.2026 старый черновик заявки отправить нельзя. Остатки обновляются каждую ночь, и количества в нём уже неверны. Рассчитали заявку - отправьте в тот же день.',
