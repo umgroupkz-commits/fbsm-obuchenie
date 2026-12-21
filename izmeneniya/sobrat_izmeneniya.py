@@ -34,6 +34,7 @@ import os
 import re
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
 sys.stdout.reconfigure(encoding="utf-8")
@@ -223,8 +224,10 @@ def sobrat():
                         preduprezhdeniya.append(f"{fajl}.kk, шаг {int(j) + 1}: не все абзацы нашлись в казахской - их подсветки там не будет")
         pravki = [x.split("|", 1) for x in git("log", "--reverse", "--format=%H|%cI", "--", put).split()]
         zapisi, versii = [], {}
-        for h, t in pravki:
-            s = shagi(git("show", f"{h}:{put}"))
+        # Разбор каждой старой редакции - отдельный запуск node: по четыре сразу, порядок сохраняется.
+        with ThreadPoolExecutor(4) as pul:
+            razobrannye = list(pul.map(lambda p: shagi(git("show", f"{p[0]}:{put}")), pravki))
+        for (h, t), s in zip(pravki, razobrannye):
             if s["error"]:
                 continue
             if s["version"]:
