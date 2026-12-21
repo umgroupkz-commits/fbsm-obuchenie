@@ -242,13 +242,18 @@ def sobrat():
     return itog, preduprezhdeniya
 
 
+# Короткое имя, которым курс называют в «Что нового»: без него строки в плашку не попадали (21.12.2026).
+KOROTKO = {"Окно подтверждения заказов с эфира": "Окно эфира"}
+
+
 def novoe_kursa(k, stroki, versii, kk):
     """Строки «Что нового», где курс назван по имени; t - время его редакции «ред.N», иначе конец дня строки."""
     novoe = []
+    imena = [k["title"]] + ([KOROTKO[k["title"]]] if k["title"] in KOROTKO else [])
     for d, s in stroki:
-        if f"«{k['title']}»" not in s:
+        if not any(f"«{i}»" in s for i in imena):
             continue
-        n = re.search(r"«" + re.escape(k["title"]) + r"»,? \(?ред\.\s?(\d+)", s)
+        n = re.search(r"«" + "(?:" + "|".join(map(re.escape, imena)) + ")" + r"»,? \(?ред\.\s?(\d+)", s)
         t = versii.get(n.group(1)) if n else None
         novoe.append({"t": t or utc(d + "T23:59:59+05:00"), "d": d, "ru": s, "kk": kk.get(s, "")})
     return novoe
