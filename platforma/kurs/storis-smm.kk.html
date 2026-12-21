@@ -1,0 +1,1209 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta name="kk-istochnik" content="b06a79aadf96">
+<script src="../kurs-start.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex, nofollow">
+<title>Дүкендердің стористері және апталық контент-жоспар</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=PT+Serif:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+  :root {
+    --paper: #EFF2F0;
+    --panel: #FFFFFF;
+    --panel-2: #F7F9F8;
+    --ink: #15201B;
+    --muted: #5C6A64;
+    --line: #D2DAD5;
+    --line-soft: #E4EAE7;
+    --stamp: #22307E;
+    --stamp-soft: #E8EBF7;
+    --ok: #2C6640;
+    --ok-soft: #E4F0E7;
+    --bad: #9E2B25;
+    --bad-soft: #F7E7E5;
+    --warn: #8C5A0C;
+    --warn-soft: #F6EEDF;
+    --shadow: 0 1px 2px rgba(21, 32, 27, .06), 0 8px 24px -18px rgba(21, 32, 27, .5);
+    --serif: "PT Serif", Georgia, "Times New Roman", serif;
+    --sans: "Golos Text", "Segoe UI", system-ui, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", monospace;
+  }
+  :root:not([data-theme="light"]) {
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #10161A;
+      --panel: #171F24;
+      --panel-2: #1C252B;
+      --ink: #E7EEEA;
+      --muted: #99A8A2;
+      --line: #2B363D;
+      --line-soft: #222C32;
+      --stamp: #9DAEF5;
+      --stamp-soft: #1B2440;
+      --ok: #7FC08F;
+      --ok-soft: #172C1D;
+      --bad: #E8938C;
+      --bad-soft: #331917;
+      --warn: #D9A952;
+      --warn-soft: #2C2214;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 30px -20px rgba(0, 0, 0, .9);
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #10161A;
+    --panel: #171F24;
+    --panel-2: #1C252B;
+    --ink: #E7EEEA;
+    --muted: #99A8A2;
+    --line: #2B363D;
+    --line-soft: #222C32;
+    --stamp: #9DAEF5;
+    --stamp-soft: #1B2440;
+    --ok: #7FC08F;
+    --ok-soft: #172C1D;
+    --bad: #E8938C;
+    --bad-soft: #331917;
+    --warn: #D9A952;
+    --warn-soft: #2C2214;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 30px -20px rgba(0, 0, 0, .9);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 28px 20px 80px; }
+
+  /* ─── шапка ─── */
+  .masthead { display: flex; flex-direction: column; gap: 6px; margin-bottom: 22px; }
+  .eyebrow {
+    font-size: 11px; letter-spacing: .13em; text-transform: uppercase;
+    color: var(--muted); font-weight: 600;
+  }
+  h1 {
+    font-family: var(--serif); font-weight: 700; font-size: clamp(28px, 5vw, 40px);
+    line-height: 1.12; margin: 0; text-wrap: balance;
+  }
+  .lede { color: var(--muted); max-width: 60ch; margin: 2px 0 0; }
+
+  /* ─── рельс стадий: повторяет полосу стадий в карточке Битрикса ─── */
+  .rail { display: flex; gap: 3px; margin: 20px 0 26px; overflow-x: auto; padding-bottom: 4px; }
+  .rail button {
+    flex: 1 1 0; min-width: 84px; border: 0; cursor: default;
+    background: var(--line-soft); color: var(--muted);
+    font: 600 11px/1.25 var(--sans); letter-spacing: .02em;
+    padding: 9px 8px; text-align: left;
+    clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 0 100%);
+  }
+  .rail button:first-child { border-radius: 4px 0 0 4px; }
+  .rail button.done { background: var(--stamp-soft); color: var(--stamp); }
+  .rail button.now { background: var(--stamp); color: #fff; }
+  .rail button.can { cursor: pointer; }
+  .rail button.can:hover { filter: brightness(.97); }
+  .rail button:focus-visible { outline: 2px solid var(--stamp); outline-offset: 2px; }
+
+  /* ─── шаг ─── */
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+    box-shadow: var(--shadow); padding: 26px 28px 24px;
+  }
+  .card h2 {
+    font-family: var(--serif); font-size: 25px; line-height: 1.2; margin: 4px 0 14px;
+    text-wrap: balance;
+  }
+  .card h3 {
+    font-size: 12px; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--muted); margin: 22px 0 8px; font-weight: 600;
+  }
+  .card p { margin: 0 0 12px; max-width: 64ch; }
+  .card ul { margin: 0 0 12px; padding-left: 20px; }
+  .card li { margin-bottom: 6px; max-width: 62ch; }
+  .card strong { font-weight: 600; }
+  code {
+    font-family: var(--mono); font-size: .88em; background: var(--panel-2);
+    border: 1px solid var(--line-soft); border-radius: 4px; padding: 1px 5px;
+  }
+
+  .robot, .pitfall {
+    border-left: 3px solid var(--stamp); background: var(--panel-2);
+    padding: 12px 16px; margin: 14px 0; border-radius: 0 6px 6px 0;
+  }
+  .robot p, .pitfall p { margin: 0; max-width: 60ch; }
+  .robot .tag, .pitfall .tag {
+    display: block; font-size: 11px; letter-spacing: .1em; text-transform: uppercase;
+    font-weight: 600; color: var(--stamp); margin-bottom: 4px;
+  }
+  .pitfall { border-left-color: var(--warn); }
+  .pitfall .tag { color: var(--warn); }
+
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+  .scroller { overflow-x: auto; margin: 6px 0 14px; }
+  th, td { text-align: left; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+  th { font-size: 11px; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+
+  /* ─── проверка внутри шага ─── */
+  .check { margin-top: 24px; border-top: 1px dashed var(--line); padding-top: 18px; }
+  .check .q { font-weight: 600; margin: 0 0 10px; max-width: 62ch; }
+  .opts { display: flex; flex-direction: column; gap: 7px; }
+  .opt {
+    display: flex; gap: 10px; align-items: flex-start; width: 100%; text-align: left;
+    background: var(--panel-2); border: 1px solid var(--line); border-radius: 7px;
+    padding: 10px 13px; font: 400 15px/1.45 var(--sans); color: var(--ink); cursor: pointer;
+  }
+  .opt:hover:not([disabled]) { border-color: var(--stamp); }
+  .opt:focus-visible { outline: 2px solid var(--stamp); outline-offset: 2px; }
+  .opt .mark { font-family: var(--mono); font-size: 12px; color: var(--muted); padding-top: 2px; }
+  .opt.right { background: var(--ok-soft); border-color: var(--ok); }
+  .opt.right .mark { color: var(--ok); }
+  .opt.wrong { background: var(--bad-soft); border-color: var(--bad); }
+  .opt.wrong .mark { color: var(--bad); }
+  .verdict { margin: 12px 0 0; font-size: 14.5px; max-width: 62ch; }
+  .verdict.ok { color: var(--ok); }
+  .verdict.no { color: var(--bad); }
+
+  /* ─── подвал шага ─── */
+  .foot { display: flex; align-items: center; gap: 14px; margin-top: 22px; flex-wrap: wrap; }
+  .btn {
+    font: 600 15px/1 var(--sans); border-radius: 8px; padding: 12px 20px;
+    border: 1px solid var(--stamp); background: var(--stamp); color: #fff; cursor: pointer;
+  }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+  .btn.ghost { background: transparent; color: var(--stamp); }
+  .btn:focus-visible { outline: 2px solid var(--stamp); outline-offset: 2px; }
+  .hint { color: var(--muted); font-size: 13.5px; }
+
+  /* ─── экзамен ─── */
+  .qbox { border: 1px solid var(--line); border-radius: 9px; padding: 18px 20px; margin-bottom: 12px; background: var(--panel-2); }
+  .qnum { font: 600 11px/1 var(--mono); color: var(--muted); letter-spacing: .06em; }
+  .qbox .q { margin: 8px 0 12px; font-weight: 600; }
+  .score {
+    display: flex; gap: 26px; align-items: baseline; flex-wrap: wrap;
+    border-top: 1px solid var(--line); padding-top: 18px; margin-top: 18px;
+  }
+  .score b { font-family: var(--serif); font-size: 34px; font-variant-numeric: tabular-nums; }
+
+  /* ─── сертификат ─── */
+  .cert {
+    border: 1px solid var(--stamp); border-radius: 10px; background: var(--panel);
+    padding: 26px 28px; position: relative; overflow: hidden;
+  }
+  .cert::after {
+    content: ""; position: absolute; right: -34px; bottom: -34px;
+    width: 168px; height: 168px; border: 8px double var(--stamp);
+    border-radius: 50%; opacity: .10; pointer-events: none;
+  }
+  .cert h2 { font-family: var(--serif); margin: 0 0 4px; font-size: 24px; }
+  .cert .who { font-family: var(--serif); font-size: 22px; margin: 14px 0 2px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px 22px; margin: 18px 0 6px; }
+  .grid div span {
+    display: block; font-size: 11px; letter-spacing: .09em; text-transform: uppercase;
+    color: var(--muted); font-weight: 600; margin-bottom: 2px;
+  }
+  .grid div b { font-weight: 600; font-variant-numeric: tabular-nums; }
+  canvas.certimg {
+    display: block; width: 100%; max-width: 560px; height: auto;
+    border-radius: 10px; margin: 18px 0 6px; box-shadow: 0 2px 10px rgba(0,0,0,.14);
+  }
+  .codebox {
+    font-family: var(--mono); font-size: 19px; font-weight: 600; letter-spacing: .04em;
+    color: var(--stamp); background: var(--stamp-soft); border: 1px dashed var(--stamp);
+    border-radius: 8px; padding: 12px 16px; margin: 16px 0 6px; word-break: break-all;
+  }
+  .wa {
+    display: inline-flex; align-items: center; gap: 9px; text-decoration: none;
+    background: #1E8E5A; color: #fff; border: 0; border-radius: 8px;
+    padding: 13px 20px; font: 600 15px/1 var(--sans);
+  }
+  .wa:focus-visible { outline: 2px solid var(--stamp); outline-offset: 2px; }
+
+  input[type="text"] {
+    font: 400 15px/1.3 var(--sans); color: var(--ink); background: var(--panel-2);
+    border: 1px solid var(--line); border-radius: 7px; padding: 11px 13px; width: 100%;
+  }
+  input[type="text"]:focus-visible { outline: 2px solid var(--stamp); outline-offset: 1px; }
+  label.f { display: block; margin-bottom: 14px; max-width: 420px; }
+  label.f span {
+    display: block; font-size: 11px; letter-spacing: .09em; text-transform: uppercase;
+    color: var(--muted); font-weight: 600; margin-bottom: 5px;
+  }
+
+  details.verify { margin-top: 34px; border-top: 1px solid var(--line); padding-top: 18px; }
+  details.verify summary {
+    cursor: pointer; font-size: 13px; color: var(--muted); font-weight: 600;
+    letter-spacing: .04em;
+  }
+  details.verify > div { margin-top: 16px; }
+
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  @media (prefers-reduced-motion: no-preference) {
+    .card, .cert { transition: box-shadow .2s ease; }
+  }
+  @media (max-width: 560px) {
+    .card { padding: 20px 18px; }
+    .rail button { min-width: 64px; font-size: 10px; }
+  }
+  .primer, .keis { margin: 14px 0; padding: 12px 14px; border-radius: 8px; border-left: 3px solid var(--ok); background: var(--ok-soft); }
+  .keis { border-left-color: var(--stamp); background: var(--stamp-soft); }
+  .primer .tag, .keis .tag { display: block; font-size: 11px; letter-spacing: .09em; text-transform: uppercase; font-weight: 600; margin-bottom: 6px; color: var(--ok); }
+  .keis .tag { color: var(--stamp); }
+  .primer p, .keis p { margin: 0 0 6px; max-width: 62ch; }
+  .keis details, details.razbor { margin-top: 6px; }
+  .keis summary, details.razbor summary { cursor: pointer; font-weight: 600; color: var(--stamp); }
+  details.razbor { padding: 10px 14px; border: 1px dashed var(--line); border-radius: 8px; margin: 12px 0; }
+  .hangyl { font-size: 1.08em; }
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead">
+    <div class="eyebrow">FBSM · Астана · SMM-менеджер</div>
+    <h1>Дүкендердің стористері және апталық контент-жоспар</h1>
+    <p class="lede">SMM-менеджерге арналған «Астана дүкендерінің стористері» регламенті (4-ред., 21.12.2026) бойынша 4 қадам: жұмыс күні қалай өтеді, «Күндік есептегі» белгілер, оларды сағат нешеге дейін түзетуге болады және кімге қандай ұпай беріледі, апталық контент-жоспар. Ішінде - ойдан шығарылған деректердегі бағдарлама экранының көшірмесі. Соңында емтихан: 10 сұрақ, 8-ден бастап сынақ, және сертификат.</p>
+  </header>
+
+  <nav class="rail" id="rail" aria-label="Оқу барысы"></nav>
+  <main id="stage"></main>
+
+  <details class="verify">
+    <summary>Сертификатты тексеру - басшы үшін</summary>
+    <div>
+      <p class="hint" style="max-width:60ch">Адам жіберген мәліметті енгізіп, кодты салыстырыңыз. Код тегі, күні және нәтижесі бойынша есептеледі - егер бірдеңе өзгерсе, ол сәйкес келмейді.</p>
+      <label class="f"><span>Сертификаттағы аты-жөні</span><input type="text" id="vName" autocomplete="off"></label>
+      <label class="f"><span>Күні (КК.АА.ЖЖЖЖ)</span><input type="text" id="vDate" inputmode="numeric" autocomplete="off"></label>
+      <label class="f"><span>Нәтиже (мысалы, 9/10)</span><input type="text" id="vScore" autocomplete="off"></label>
+      <label class="f"><span>Код</span><input type="text" id="vCode" autocomplete="off" spellcheck="false"></label>
+      <button class="btn ghost" id="vBtn" type="button">Салыстыру</button>
+      <p class="verdict" id="vOut" role="status"></p>
+    </div>
+  </details>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var VERSION = "ред.1 · 21.12.2026";
+  var VERSION_PREV = [];   // сертификаты прежней редакции продолжают сверяться
+  var CERT_PODPIS = "Дүкендердің стористері және апталық контент-жоспар";
+  var KURS_NAZV = "Астана дүкендерінің стористері: сағат бойынша жариялау, «Күндік есептегі» белгілер, мерзімдер мен ұпайлар, апталық контент-жоспар";
+  var PHONE = "77771865433";
+  var DWELL = 20000;          // столько миллисекунд шаг должен побыть открытым
+  var EXAM_SIZE = 10;
+  var PASS = 8;
+
+  /* ─────────────────── содержание ─────────────────── */
+
+  var STEPS = [
+ {
+  "rail": "Күн",
+  "title": "Жұмыс күні қалай өтеді: Астана дүкендерінің стористері",
+  "html": "<p>Астана дүкендері - Асфендиярова, Манас және Республика - жұмыс күндері сізге сторис жібереді. Сіз оларды Instagram желісіндегі <strong>@fbsm_ast</strong> парақшасына саласыз және бағдарламада кім жібергенін белгілейсіз. Сенбі, жексенбі және мереке күндері дүкендердің стористері жарияланбайды, белгі қою да қажет емес.</p><div class=\"scroller\"><table><thead><tr><th>Қашан</th><th>Не болады</th></tr></thead><tbody><tr><td>10:00</td><td>FBSM боты дүкендерге еске салады: аға сатушы ауысымда болса - соған, болмаса - ауысымдағы әрбір сатушыға. Ескерту біреу ғана</td></tr><tr><td>сағат 11:00-ге дейін</td><td>Әр дүкен сізге кемінде бір сторис жібереді</td></tr><tr><td>11:00, 13:00, 15:00</td><td>Сіз дүкендердің стористерін кезекпен саласыз. Дәл осы уақытта бот сізге Telegram-ға қай дүкеннің сторисін қазір салу керегін, келесісі кімдікі екенін және контент-жоспар бойынша не қалғанын жазады</td></tr><tr><td>сағат 10:00-ден күн соңына дейін</td><td>Сіз «📝 Күндік есептегі» «Дүкендердің стористері» блогында белгі қоясыз</td></tr></tbody></table></div><div class=\"robot\"><span class=\"tag\">Бағдарлама не істейді</span><p>Бір дүкен үнемі бірінші шықпауы үшін дүкендердің реті әр жұмыс күні ауысып отырады. Оны өзіңіз есептеудің қажеті жоқ: әр дүкеннің уақыты «Дүкендердің стористері» блогының сол жағында тұрады.</p></div><div class=\"robot\"><span class=\"tag\">Ең бастысы</span><p>Бір күнде @fbsm_ast парақшасында <strong>кемінде 3 сторис</strong> шығуы керек. Дүкен жібермесе - басқа дүкеннің сторисін алыңыз.</p></div><div class=\"verify\" style=\"margin-top:14px\"><p><strong>Жағдай.</strong> Сағат 11:00, рет бойынша бүгін бірінші - Манас, бірақ оның сторисі әлі жоқ. Республика екі сторис жіберді.</p><p><strong>Талдау.</strong> Сағат 11:00-де Республиканың сторисін салыңыз, ал Манастың сторисін жібергенде саласыз. Дүкенге күтіп отырғаныңызды жазыңыз. Ең бастысы - бір күнде кемінде 3 сторис шығуы керек.</p></div><p><a href=\"../instrukcii/storis-astana.html\" target=\"_blank\" rel=\"noopener\">«Астана дүкендерінің стористері» регламентін оқу</a></p>",
+  "check": {
+   "q": "Кезегі келген дүкен сағат 13:00-ге дейін сторис жібермеді. Не істеу керек?",
+   "opts": [
+    "Сағат 13:00-дегі жариялауды өткізіп жіберу",
+    "Басқа дүкеннің сторисін салу: бір күнде кемінде 3 керек",
+    "Сағат 15:00-де үш сторис салу",
+    "Келесі күнді күту"
+   ],
+   "right": 1,
+   "why": "Дүкен жібермесе - басқа дүкеннің сторисін алыңыз. Бір күнде @fbsm_ast парақшасында кемінде 3 сторис шығады."
+  }
+ },
+ {
+  "rail": "Белгілер",
+  "title": "«Күндік есепте» дүкендер мен күн тақырыптарын белгілеңіз",
+  "html": "<p><strong>«📝 Күндік есепті»</strong> ашыңыз. Есеп формасының үстінде <strong>«Дүкендердің стористері»</strong> блогы бар, тақырыбында сіз белгі қойып жатқан күн тұрады.</p><ol><li>Әр дүкен бойынша түймелердің бірін басыңыз: <strong>«уақытында»</strong>, <strong>«кешірек»</strong> немесе <strong>«жібермеді»</strong>.</li><li>Төменде, «Осы күнгі контент-жоспар бойынша» бөлігінде, әр тақырып бойынша <strong>«Жасалды»</strong> немесе <strong>«Жасалмады»</strong> түймесін басыңыз.</li><li>Блоктың төменгі жағында бағдарлама қанша белгі қалғанын жазады. Бәрін белгілесеңіз - онда «Бәрі белгіленді ✓» деп тұрады.</li><li>Бір күнде не істелгенін жазып, «✓ Есепті тапсыру» түймесін басыңыз.</li></ol><div class=\"scroller\"><table><thead><tr><th>Белгі</th><th>Оны қашан қою керек</th><th>Дүкенге ұпай</th></tr></thead><tbody><tr><td>«уақытында»</td><td>Кемінде бір сторис сағат 11:00-ге дейін келді</td><td>Жоқ</td></tr><tr><td>«кешірек»</td><td>Бірінші сторис сағат 11:00-ден кейін келді</td><td>Жоқ</td></tr><tr><td>«жібермеді»</td><td>Дүкен күні бойы бірде-бір сторис жібермеді</td><td>Аға сатушыға 1 ұпай, ал ол ауысымда болмаса - ауысымдағы әрбір сатушыға</td></tr></tbody></table></div><div class=\"robot\"><span class=\"tag\">Бағдарлама не істейді</span><p>Әр белгі бірден сақталады, бөлек «Сақтау» түймесі жоқ. Белгілер есеппен бірге басшылыққа чатқа жіберіледі.</p></div><div class=\"robot\"><span class=\"tag\">Ең бастысы</span><p>2026 жылғы 22 желтоқсаннан бастап жұмыс күнінің есебі <strong>белгілерсіз тапсырылмайды</strong>: бағдарлама қай дүкендер мен тақырыптар белгіленбегенін тізіп береді.</p></div><div class=\"pitfall\"><span class=\"tag\">Бұлай істеуге болмайды</span><p>Хабарламаларды тексермей, есепті тезірек тапсыру үшін «жібермеді» деп белгілеуге болмайды: бұл - адамға берілетін ұпай. Алдымен дүкенмен хат алмасуды тексеріңіз.</p></div><div class=\"okno\"><p><strong>Өзіңіз байқап көріңіз.</strong> Дүкендер мен тақырыптарды белгілеп, бірер сөз жазып, есепті тапсырыңыз. Алдымен белгілерсіз тапсырып көріңіз - бағдарлама не жазатынын көресіз. Бұл ойдан шығарылған деректердегі тренажер: кез келген нәрсені басыңыз, нақты бағдарламаға ештеңе кетпейді. <a href=\"../../index.html?pokaz=pgOtchet&rol=smm\" target=\"_blank\" rel=\"noopener\">Толық экранда ашу</a></p><iframe src=\"../../index.html?pokaz=pgOtchet&rol=smm\" title=\"FBSM бағдарламасының тренажері\" loading=\"lazy\" style=\"width:100%;height:600px;border:1px solid #E2E4EA;border-radius:12px\"></iframe></div>",
+  "check": {
+   "q": "Дүкен сторисін сағат 12:10-да жіберді. Қандай белгі қою керек?",
+   "opts": [
+    "«кешірек»",
+    "«уақытында»",
+    "«жібермеді»",
+    "Ешқандай, белгі керек емес"
+   ],
+   "right": 0,
+   "why": "Бірінші сторис сағат 11:00-ден кейін келді - бұл «кешірек». Ол үшін дүкенге ұпай берілмейді."
+  }
+ },
+ {
+  "rail": "Мерзімдер",
+  "title": "Белгілерді қашан қою керек және сағат нешеге дейін түзетуге болады",
+  "html": "<div class=\"scroller\"><table><thead><tr><th>Жағдай</th><th>Не істеуге болады</th></tr></thead><tbody><tr><td>Бүгін, сағат 10:00-ге дейін</td><td>Белгілер әлі қойылмайды. Түн ортасынан кейін кешегі есепті толықтырып жатсаңыз - кешегі күннің есебін ашыңыз</td></tr><tr><td>Бүгін, сағат 10:00-ден 11:00-ге дейін</td><td>Бағдарлама тек «уақытында» белгісін қабылдайды: дүкен әлі үлгеруі мүмкін</td></tr><tr><td>Бүгін, сағат 11:00-ден кейін</td><td>Үш белгінің бәрі</td></tr><tr><td>Өткен күн</td><td>Сол күннің есебін ашыңыз. Блоктағы белгілер сол күнге қойылады</td></tr></tbody></table></div><h3>Белгіде қателессеңіз</h3><p>Басқа түймені басыңыз. <strong>Ең жақын түнгі 4:20-ға дейін</strong> түзетуге болады: осы сағаттан кейін сол күннің ұпайлары есептеліп қойған, белгі жабылады. Ондай жағдайда басшыға жазыңыз.</p><h3>Кімге қандай ұпай</h3><div class=\"scroller\"><table><thead><tr><th>Не болды</th><th>Ұпай</th></tr></thead><tbody><tr><td>Дүкен бір күнде бірде-бір сторис жібермеді</td><td>Дүкеннің аға сатушысына 1 ұпай, ал ол ауысымда болмаса - ауысымдағы әрбір сатушыға. Ұпай берілетін бірінші күн - 2026 жылғы 22 желтоқсан</td></tr><tr><td>Дүкен сағат 11:00-ден кейін жіберді</td><td>Ұпай берілмейді</td></tr><tr><td>@fbsm_ast парақшасында жұмыс күні 3 стористен аз шықты</td><td>Сізге 1 ұпай. Бірінші күн - 2026 жылғы 21 желтоқсан</td></tr></tbody></table></div><p>31 желтоқсаннан 2 қаңтарға дейін сторис үшін ұпай берілмейді.</p><div class=\"verify\" style=\"margin-top:14px\"><p><strong>Жағдай.</strong> Сағат 23:30-да сіз есепті тапсырып, Асфендиярова дүкеніне «жібермеді» деп белгі қойдыңыз. Түн ортасында олардың сторисін таптыңыз: ол сағат 10:40-та басқа хабарламамен келген екен.</p><p><strong>Талдау.</strong> Сағат әлі 4:20 болған жоқ, белгіні түзетуге болады. Өткен күннің есебін ашып, «уақытында» түймесін басыңыз. Дүкенге ұпай берілмейді.</p></div><div class=\"robot\"><span class=\"tag\">Ең бастысы</span><p>Белгілерді сол күні кешке тексеріңіз. «Жібермеді» белгісін сағат 4:20-дан кейін өзіңіз түзете алмайсыз.</p></div>",
+  "check": {
+   "q": "Кешке қателесіп дүкенге «жібермеді» деп белгіледіңіз. Өзіңіз қай уақытқа дейін түзете аласыз?",
+   "opts": [
+    "Апта соңына дейін",
+    "Келесі күні 11:00-ге дейін",
+    "Мүлдем түзетуге болмайды",
+    "Ең жақын түнгі 4:20-ға дейін"
+   ],
+   "right": 3,
+   "why": "Сағат 4:20-дан кейін сол күннің ұпайлары есептелген. Осы сағатқа дейін басқа түймені басыңыз, кейін - тек басшы арқылы."
+  }
+ },
+ {
+  "rail": "Жоспар",
+  "title": "Апталық контент-жоспар: күндер бойынша жоспарыңыз",
+  "html": "<p>Сол блокта <strong>«Апталық контент-жоспар»</strong> деген жол бар. Оны бассаңыз - жеті күн ашылады, әр күнде екі өріс бар: <strong>сторис</strong> және <strong>пост</strong>. Бұл контент тақырыптары: жаңа тауарлар, төмен баға, күн образы, тауар салынған карусель, көңіл көтеретін пост, акция. Бағдарлама күн сайын солардан «Осы күнгі контент-жоспар бойынша» тізімін жинайды.</p><ol><li>Тақырыптарды керекті күндерге жазыңыз. Бір күнге бірнеше тақырып болса - <strong>нүктелі үтір арқылы</strong>: «Жаңа тауарлар; Төмен баға».</li><li>Тауарды емес, тақырыпты жазыңыз: «Кашемир свитер» емес, «Жаңа тауарлар».</li><li><strong>«Контент-жоспарды сақтау»</strong> түймесін басыңыз. Бағдарлама «Контент-жоспар сақталды ✓» деп жауап береді.</li></ol><div class=\"robot\"><span class=\"tag\">Бағдарлама не істейді</span><p>Өзгерістер <strong>келесі күннен бастап</strong> қолданылады. Бүгінгі тақырыптарды жаңа ғана алып тастасаңыз да, олар бұрынғы жоспар бойынша белгіленеді. Бір күнге - ең көбі 5 сторис тақырыбы және 5 пост тақырыбы.</p></div><div class=\"verify\" style=\"margin-top:14px\"><p><strong>Жағдай.</strong> Бүгін сәрсенбі. «Көңіл көтеретін пост» тақырыбына үлгермедіңіз де, белгілемеу үшін оны жоспардағы сәрсенбіден алып тастадыңыз.</p><p><strong>Талдау.</strong> Бүгін ол бәрібір қалады: өзгерістер ертеңнен басталады. «Жасалмады» деп белгілеңіз, бұл - күннің шынайы көрінісі.</p></div><div class=\"okno\"><p><strong>Өзіңіз байқап көріңіз.</strong> «Апталық контент-жоспар» жолын ашып, кез келген күнге тақырып жазып, сақтаңыз. Бұл ойдан шығарылған деректердегі тренажер: кез келген нәрсені басыңыз, нақты бағдарламаға ештеңе кетпейді. <a href=\"../../index.html?pokaz=pgOtchet&rol=smm\" target=\"_blank\" rel=\"noopener\">Толық экранда ашу</a></p><iframe src=\"../../index.html?pokaz=pgOtchet&rol=smm\" title=\"FBSM бағдарламасының тренажері\" loading=\"lazy\" style=\"width:100%;height:600px;border:1px solid #E2E4EA;border-radius:12px\"></iframe></div>",
+  "check": {
+   "q": "Сіз контент-жоспардағы бүгінгі күннен тақырыпты алып тастадыңыз. Ол белгілерден қашан жоғалады?",
+   "opts": [
+    "Бірден",
+    "Бір аптадан кейін",
+    "Келесі күннен бастап: бүгін оны бәрібір белгілеу керек",
+    "Басшы рұқсат бергеннен кейін"
+   ],
+   "right": 2,
+   "why": "Контент-жоспардағы өзгерістер келесі күннен бастап қолданылады. Бүгінгі тақырыптар бұрынғы жоспар бойынша белгіленеді."
+  }
+ }
+];
+
+  var BANK = [
+ {
+  "s": 0,
+  "q": "Астана дүкендерінің стористері қай күндері шығады?",
+  "o": [
+   "Күн сайын",
+   "Жұмыс күндері, дүйсенбіден жұмаға дейін",
+   "Тек демалыс күндері",
+   "Тек акция күндері"
+  ],
+  "r": 1
+ },
+ {
+  "s": 0,
+  "q": "Дүкендердің стористерін қай уақытта саласыз?",
+  "o": [
+   "Сағат 10:00, 12:00 және 14:00-де",
+   "Сағат 11:00, 13:00 және 15:00-де",
+   "Жіберген бойда",
+   "Кешке бір рет"
+  ],
+  "r": 1
+ },
+ {
+  "s": 0,
+  "q": "Жұмыс күні @fbsm_ast парақшасында қанша сторис шығуы керек?",
+  "o": [
+   "Кемінде 3",
+   "Дәл біреу",
+   "Кемінде 10",
+   "Қанша жіберсе, сонша, тіпті бірде-біреуі болмаса да"
+  ],
+  "r": 0
+ },
+ {
+  "s": 0,
+  "q": "Бүгін сағат 13:00-де қай дүкеннің кезегі екенін қайдан білесіз?",
+  "o": [
+   "Дүкендер өздері келіседі",
+   "Рет әрқашан бірдей",
+   "«Дүкендердің стористері» блогынан және боттың хабарламасынан",
+   "Меңгерушіден сұрайсыз"
+  ],
+  "r": 2
+ },
+ {
+  "s": 0,
+  "q": "Бот сізге сағат 11:00, 13:00 және 15:00-де не жазады?",
+  "o": [
+   "Дүкендерде қанша ұпай бар екенін",
+   "Сториске арналған мәтінді",
+   "Ештеңе, тек дүкендерге жазады",
+   "Қазір кімнің сторисін салу керегін, келесісі кімдікі екенін және контент-жоспар бойынша не қалғанын"
+  ],
+  "r": 3
+ },
+ {
+  "s": 0,
+  "q": "Дүкен өз уақытына дейін сторис жібермеді. Не салу керек?",
+  "o": [
+   "Ештеңе",
+   "Басқа дүкеннің сторисін",
+   "Осы дүкеннің кешегі сторисін",
+   "Интернеттен алынған фотоны"
+  ],
+  "r": 1
+ },
+ {
+  "s": 0,
+  "q": "Бот сағат 10:00-де сторис туралы кімге еске салады?",
+  "o": [
+   "Аға сатушы ауысымда болса - соған, болмаса - ауысымдағы сатушыларға",
+   "Қаланың барлық сатушыларына",
+   "Тек меңгерушілерге",
+   "Тек сізге"
+  ],
+  "r": 0
+ },
+ {
+  "s": 1,
+  "q": "Дүкендердің стористері туралы белгілерді қайда қоясыз?",
+  "o": [
+   "«Кестеде»",
+   "«Күндік есепте», «Дүкендердің стористері» блогында",
+   "«Отчёты» чатында",
+   "Битрикс24-ке"
+  ],
+  "r": 1
+ },
+ {
+  "s": 1,
+  "q": "«Уақытында» белгісін қалай сақтауға болады?",
+  "o": [
+   "Беттің төменгі жағындағы «Сақтау» түймесін басу",
+   "Бетті жаңарту",
+   "Ол басқан бойда бірден сақталады",
+   "Басшы растағанша күту"
+  ],
+  "r": 2
+ },
+ {
+  "s": 1,
+  "q": "Жұмыс күнінің есебі үшін «✓ Есепті тапсыру» түймесін бастыңыз, бірақ бір дүкен белгіленбеген. Не болады?",
+  "o": [
+   "Есеп тапсырылады",
+   "Бағдарлама есепті қабылдамайды және не жетіспейтінін жазады",
+   "Дүкенге «жібермеді» белгісі қойылады",
+   "Есеп басшыға тексеруге жіберіледі"
+  ],
+  "r": 1
+ },
+ {
+  "s": 1,
+  "q": "Дүкен бірінші сторисін сағат 10:55-те жіберді. Қандай белгі?",
+  "o": [
+   "«уақытында»",
+   "«кешірек»",
+   "«жібермеді»",
+   "«Жасалды»"
+  ],
+  "r": 0
+ },
+ {
+  "s": 1,
+  "q": "Дүкен бірінші сторисін сағат 14:00-де жіберді. Қандай белгі және ұпай беріле ме?",
+  "o": [
+   "«жібермеді», 1 ұпай",
+   "«кешірек», 1 ұпай",
+   "«уақытында», ұпай жоқ",
+   "«кешірек», ұпай жоқ"
+  ],
+  "r": 3
+ },
+ {
+  "s": 1,
+  "q": "«Жібермеді» белгісін қашан қою керек?",
+  "o": [
+   "Сағат 11:00-ден кейін бірден",
+   "Күні бойы дүкеннен бірде-бір сторис келмесе",
+   "Сторис сізге ұнамаса",
+   "Тек біреуін ғана жіберсе"
+  ],
+  "r": 1
+ },
+ {
+  "s": 1,
+  "q": "Контент-жоспардағы «Күн образы» тақырыбы бойынша пост бүгін шықпады. Не белгілеу керек?",
+  "o": [
+   "Ештеңе",
+   "«Жасалды», ертең саласыз",
+   "«Жасалмады»",
+   "Тақырыпты контент-жоспардан алып тастау"
+  ],
+  "r": 2
+ },
+ {
+  "s": 2,
+  "q": "Бүгінгі белгілер сағат нешеден бастап қойылады?",
+  "o": [
+   "Сағат 8:00-ден",
+   "Сағат 10:00-ден",
+   "Сағат 15:00-ден",
+   "Түн ортасынан"
+  ],
+  "r": 1
+ },
+ {
+  "s": 2,
+  "q": "Қазір сағат 10:30, дүкен әлі жібермеді. Бағдарлама қандай белгіні қабылдайды?",
+  "o": [
+   "Тек «уақытында», сторис келген кезде",
+   "«жібермеді»",
+   "«кешірек»",
+   "Кез келгенін"
+  ],
+  "r": 0
+ },
+ {
+  "s": 2,
+  "q": "Кешегі күн белгісіз қалды. Оларды қалай қоюға болады?",
+  "o": [
+   "Ешқалай",
+   "Оларды бүгінгі күнге қою",
+   "Кешегі күннің есебін ашу: блок кешегі күнді көрсетеді",
+   "«Отчёты» чатына жазу"
+  ],
+  "r": 2
+ },
+ {
+  "s": 2,
+  "q": "Қазір таңғы сағат 6:00. Кеше қателесіп «жібермеді» деп белгіледіңіз. Не істеу керек?",
+  "o": [
+   "«Уақытында» түймесін басу",
+   "Ештеңе, ұпай берілмейді",
+   "Есепті жою",
+   "Басшыға жазу: ұпайлар есептеліп қойған"
+  ],
+  "r": 3
+ },
+ {
+  "s": 2,
+  "q": "Жұмыс күнінде @fbsm_ast парақшасында 3 стористен аз шықса, ұпай кімге беріледі?",
+  "o": [
+   "Аға сатушыларға",
+   "SMM-менеджерге",
+   "Меңгерушілерге",
+   "Ешкімге"
+  ],
+  "r": 1
+ },
+ {
+  "s": 2,
+  "q": "Аға сатушы ауысымда жоқ, дүкен бір күнде ештеңе жібермеді. Ұпай кімге беріледі?",
+  "o": [
+   "Ауысымдағы әрбір сатушыға",
+   "Аға сатушыға",
+   "SMM-менеджерге",
+   "Ешкімге"
+  ],
+  "r": 0
+ },
+ {
+  "s": 2,
+  "q": "Сенбіге белгі қою керек пе?",
+  "o": [
+   "Иә, жұмыс күндеріндегідей",
+   "Жоқ: демалыс және мереке күндері дүкендердің стористері шықпайды",
+   "Дүкен сторис жіберсе ғана",
+   "Тек контент-жоспар бойынша"
+  ],
+  "r": 1
+ },
+ {
+  "s": 3,
+  "q": "Апталық контент-жоспарды қайда өзгертеді?",
+  "o": [
+   "Бағдарлама баптауларында",
+   "Басшымен чатта",
+   "«Дүкендердің стористері» блогында, «Апталық контент-жоспар» жолында",
+   "Google кестесінде"
+  ],
+  "r": 2
+ },
+ {
+  "s": 3,
+  "q": "Бір күнге екі сторис тақырыбын қалай жазуға болады?",
+  "o": [
+   "Нүктелі үтір арқылы",
+   "«және» сөзі арқылы",
+   "Болмайды, тек бір тақырып",
+   "Екіншісін - «пост» өрісіне"
+  ],
+  "r": 0
+ },
+ {
+  "s": 3,
+  "q": "Тақырыптың қай жазылуы дұрыс?",
+  "o": [
+   "«Сұр свитер, 39 900 теңге»",
+   "«Жаңа тауарлар»",
+   "«Көйлек 1254»",
+   "«Не болса, соны саламын»"
+  ],
+  "r": 1
+ },
+ {
+  "s": 3,
+  "q": "Жаңа контент-жоспарды сәрсенбіде сақтадыңыз. Ол қай күннен бастап қолданылады?",
+  "o": [
+   "Сәрсенбіден",
+   "Келесі дүйсенбіден",
+   "Расталғаннан кейін",
+   "Бейсенбіден"
+  ],
+  "r": 3
+ },
+ {
+  "s": 3,
+  "q": "Бір күнге неше сторис тақырыбын жазуға болады?",
+  "o": [
+   "Бір",
+   "5-ке дейін",
+   "20-ға дейін",
+   "Қалағаныңызша"
+  ],
+  "r": 1
+ },
+ {
+  "s": 3,
+  "q": "Контент-жоспардың әр күнінде қандай екі өріс бар?",
+  "o": [
+   "Сторис және пост",
+   "Рилс және сторис",
+   "Таңертеңгі және кешкі",
+   "Дүкен және тауар"
+  ],
+  "r": 0
+ }
+];
+
+  /* ─────────────────── состояние ─────────────────── */
+
+  var state = { step: 0, unlocked: 0, exam: null, answers: [], done: false, cert: null, name: "" };
+  var KEY = "fbsm-storis-smm-v1";
+  var lastReported = "";   // чтобы не слать результат на каждый набранный символ в поле Ф. И. О.
+  var reportTimer = 0;
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* приватное окно - просто не сохраняем */ }
+  }
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) {
+        var o = JSON.parse(raw);
+        if (o && typeof o.step === "number") {
+          // Экзамен, собранный до правки курса, хранит уже удалённые вопросы - и человек
+          // видел бы их снова. Если хоть одного нет в нынешнем банке, собираем экзамен заново.
+          if (o.exam && !o.exam.every(function (x) { return BANK.some(function (b) { return b.q === x.q; }); })) {
+            o.exam = null; o.answers = []; o.done = false; o.cert = null;
+          }
+          state = o;
+        }
+      }
+    } catch (e) { /* ничего страшного: начнём сначала */ }
+  }
+
+  /* ─────────────────── код сертификата ─────────────────── */
+
+  function hash(str, seed) {
+    var h = seed >>> 0;
+    for (var i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    return h >>> 0;
+  }
+  function chunk(n) {
+    var s = n.toString(36).toUpperCase();
+    while (s.length < 5) s = "0" + s;
+    return s.slice(-5);
+  }
+  function normName(s) {
+    return String(s || "").toLowerCase().replace(/ё/g, "е").replace(/[^a-zа-я]+/gi, " ").trim();
+  }
+  function makeCode(name, date, score, version) {
+    var base = normName(name) + "|" + date + "|" + score + "|" + (version || VERSION);
+    return "FBSM-" + chunk(hash(base, 0x811c9dc5)) + "-" + chunk(hash(base, 0x2f1e3b77));
+  }
+  function today() {
+    var d = new Date();
+    var p = function (n) { return (n < 10 ? "0" : "") + n; };
+    return p(d.getDate()) + "." + p(d.getMonth() + 1) + "." + d.getFullYear();
+  }
+
+  /* ─────────────────── отрисовка ─────────────────── */
+
+  var railEl = document.getElementById("rail");
+  var stageEl = document.getElementById("stage");
+
+  function drawRail() {
+    railEl.textContent = "";
+    var labels = STEPS.map(function (s) { return s.rail; }).concat(["Емтихан"]);
+    labels.forEach(function (label, i) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = label;
+      if (i === state.step) b.className = "now";
+      else if (i < state.unlocked) b.className = "done can";
+      else b.className = "";
+      if (i <= state.unlocked && i !== state.step) {
+        b.classList.add("can");
+        b.addEventListener("click", function () { state.step = i; save(); draw(); });
+      }
+      railEl.appendChild(b);
+    });
+  }
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  function drawStep() {
+    var step = STEPS[state.step];
+    var card = el("div", "card");
+    card.appendChild(el("div", "eyebrow", "Қадам " + (state.step + 1) + " / " + STEPS.length));
+    card.appendChild(el("h2", null, step.title));
+    var body = document.createElement("div");
+    body.innerHTML = step.html;
+    card.appendChild(body);
+
+    var passed = state.unlocked > state.step;
+    var check = el("div", "check");
+    check.appendChild(el("p", "q", step.check.q));
+    var opts = el("div", "opts");
+    var answered = passed;
+    step.check.opts.forEach(function (text, i) {
+      var b = el("button", "opt");
+      b.type = "button";
+      var mark = el("span", "mark", String.fromCharCode(1040 + i));
+      b.appendChild(mark);
+      b.appendChild(el("span", null, text));
+      if (passed && i === step.check.right) b.classList.add("right");
+      b.addEventListener("click", function () {
+        if (answered) return;
+        if (i === step.check.right) {
+          answered = true;
+          b.classList.add("right");
+          verdict.className = "verdict ok";
+          verdict.textContent = "Дұрыс. " + step.check.why;
+          if (state.unlocked === state.step) { state.unlocked = state.step + 1; save(); zaRaz++; }
+          drawRail();
+          next.disabled = !timeUp;
+        } else {
+          b.classList.add("wrong");
+          b.disabled = true;
+          verdict.className = "verdict no";
+          verdict.textContent = "Дұрыс емес. Қадамды қайта оқып, басқа нұсқаны таңдап көріңіз.";
+        }
+      });
+      opts.appendChild(b);
+    });
+    check.appendChild(opts);
+    var verdict = el("p", "verdict");
+    if (passed) { verdict.className = "verdict ok"; verdict.textContent = "Дұрыс. " + step.check.why; }
+    check.appendChild(verdict);
+    card.appendChild(check);
+
+    var foot = el("div", "foot");
+    var next = el("button", "btn");
+    next.type = "button";
+    next.textContent = state.step === STEPS.length - 1 ? "Емтиханға" : "Әрі қарай";
+    var hint = el("span", "hint");
+    var timeUp = passed;
+    next.disabled = !(passed && timeUp);
+    if (!passed) hint.textContent = "Әрі қарай өту үшін сұраққа жауап беріңіз";
+    if (!timeUp) {
+      var left = Math.ceil(DWELL / 1000);
+      hint.textContent = "Оқыңыз, батырма " + left + " секундтан кейін ашылады";
+      var tick = setInterval(function () {
+        left--;
+        if (left > 0) {
+          hint.textContent = answered ? "Батырма " + left + " секундтан кейін ашылады" : "Әрі қарай өту үшін сұраққа жауап беріңіз";
+        } else {
+          clearInterval(tick);
+          timeUp = true;
+          hint.textContent = answered ? "" : "Әрі қарай өту үшін сұраққа жауап беріңіз";
+          next.disabled = !answered;
+        }
+      }, 1000);
+    }
+    next.addEventListener("click", function () {
+      state.step = state.step + 1;
+      save();
+      if (zaRaz >= ZA_RAZ) { drawPauza(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+      draw();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    foot.appendChild(next);
+    foot.appendChild(hint);
+    card.appendChild(foot);
+
+    stageEl.textContent = "";
+    stageEl.appendChild(card);
+  }
+
+  /* Пауза после ZA_RAZ новых шагов подряд: совет, а не запрет - прогресс уже сохранён. */
+  var ZA_RAZ = 6, zaRaz = 0;
+  function drawPauza() {
+    var card = el("div", "card");
+    card.appendChild(el("div", "eyebrow", "Кідіріс"));
+    card.appendChild(el("h2", null, "Сіз өттіңіз " + zaRaz + " қадам қатарынан - жақсы үлес"));
+    card.appendChild(el("p", null, "Жақсы есте қалу үшін осында тоқтап, кейінірек - мысалы, ертең қайта келген дұрыс. " +
+      (state.step >= STEPS.length ? "Емтихан қиын: оны бөлек, басыңыз тынығып тұрғанда тапсырыңыз. " : "") +
+      "Прогресс сақталды: курсты «Обучение» бөлімінен қайта ашқанда, ол осы жерден жалғасады - тіпті басқа телефонда немесе компьютерде де."));
+    var foot = el("div", "foot");
+    var dalshe = el("button", "btn ghost");
+    dalshe.type = "button";
+    dalshe.textContent = state.step >= STEPS.length ? "Бәрібір емтиханға өту" : "Бәрібір жалғастыру";
+    dalshe.addEventListener("click", function () { zaRaz = 0; draw(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    foot.appendChild(dalshe);
+    card.appendChild(foot);
+    stageEl.textContent = "";
+    stageEl.appendChild(card);
+  }
+
+  function shuffle(a) {
+    var arr = a.slice();
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    return arr;
+  }
+
+  function buildExam() {
+    var gruppy = {};
+    shuffle(BANK).forEach(function (q) { (gruppy[q.s] = gruppy[q.s] || []).push(q); });
+    var kluchi = shuffle(Object.keys(gruppy));
+    var picked = [];
+    while (picked.length < EXAM_SIZE) {
+      var bylo = picked.length;
+      kluchi.forEach(function (k) { if (picked.length < EXAM_SIZE && gruppy[k].length) picked.push(gruppy[k].shift()); });
+      if (picked.length === bylo) break;
+    }
+    picked = shuffle(picked);
+    state.exam = picked.map(function (q) {
+      var order = shuffle(q.o.map(function (text, i) { return { text: text, right: i === q.r }; }));
+      return { s: q.s, q: q.q, o: order };
+    });
+    state.answers = new Array(EXAM_SIZE).fill(-1);
+    state.done = false;
+    state.cert = null;
+    save();
+  }
+
+  function drawExam() {
+    if (!state.exam) buildExam();
+    var card = el("div", "card");
+    card.appendChild(el("div", "eyebrow", "Емтихан"));
+    card.appendChild(el("h2", null, "Емтихан: 10 сұрақ"));
+    var p = el("p", null, "Тапсыру шегі - " + PASS + " / " + EXAM_SIZE + ", яғни ең көбі " + (EXAM_SIZE - PASS) + " қате. Сұрақтар курстың әр тақырыбынан алынады, әр жолы жаңа және басқа ретпен келеді. Егер тапсыра алмасаңыз - қай жерде қателескеніңізді көресіз, бірақ дұрыс жауаптар көрсетілмейді: сол қадамдарды қайта оқып шығып, қайтадан көріңіз.");
+    card.appendChild(p);
+
+    state.exam.forEach(function (q, qi) {
+      var box = el("div", "qbox");
+      box.appendChild(el("div", "qnum", "Сұрақ " + (qi + 1) + " / " + EXAM_SIZE));
+      box.appendChild(el("p", "q", q.q));
+      var opts = el("div", "opts");
+      q.o.forEach(function (o, oi) {
+        var b = el("button", "opt");
+        b.type = "button";
+        b.appendChild(el("span", "mark", String.fromCharCode(1040 + oi)));
+        b.appendChild(el("span", null, o.text));
+        if (state.done) {
+          var sdal = state.exam.filter(function (x, xi) { return x.o[state.answers[xi]] && x.o[state.answers[xi]].right; }).length >= PASS;
+          if (o.right && (sdal || state.answers[qi] === oi)) b.classList.add("right");
+          else if (state.answers[qi] === oi) b.classList.add("wrong");
+          b.disabled = true;
+        } else if (state.answers[qi] === oi) {
+          b.style.borderColor = "var(--stamp)";
+          b.style.background = "var(--stamp-soft)";
+        }
+        b.addEventListener("click", function () {
+          if (state.done) return;
+          state.answers[qi] = oi;
+          save();
+          drawExam();
+        });
+        opts.appendChild(b);
+      });
+      box.appendChild(opts);
+      card.appendChild(box);
+    });
+
+    if (!state.done) {
+      var foot = el("div", "foot");
+      var send = el("button", "btn");
+      send.type = "button";
+      send.textContent = "Жауаптарды тексеру";
+      var left = state.answers.filter(function (a) { return a < 0; }).length;
+      send.disabled = left > 0;
+      var hint = el("span", "hint", left > 0 ? "Жауап берілмеген сұрақтар: " + left : "");
+      send.addEventListener("click", function () {
+        state.done = true;
+        save();
+        draw();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+      foot.appendChild(send);
+      foot.appendChild(hint);
+      card.appendChild(foot);
+    } else {
+      var right = 0;
+      var wrongSteps = [];
+      state.exam.forEach(function (q, qi) {
+        if (q.o[state.answers[qi]] && q.o[state.answers[qi]].right) right++;
+        else if (wrongSteps.indexOf(q.s) < 0) wrongSteps.push(q.s);
+      });
+      var sc = el("div", "score");
+      var b = el("b", null, right + " / " + EXAM_SIZE);
+      sc.appendChild(b);
+      var word = el("div");
+      if (right >= PASS) {
+        word.appendChild(el("strong", null, "Сынақтан өтті."));
+        word.appendChild(document.createTextNode(" Сертификат төменде."));
+      } else {
+        word.appendChild(el("strong", null, "Жетпеді."));
+        word.appendChild(document.createTextNode(" Керегі - " + PASS + ". Мына қадамдарды қайта оқыңыз: " +
+          wrongSteps.sort().map(function (i) { return STEPS[i].rail; }).join(", ") + " - және қайтадан өтіңіз."));
+      }
+      sc.appendChild(word);
+      card.appendChild(sc);
+
+      var foot2 = el("div", "foot");
+      var again = el("button", "btn" + (right >= PASS ? " ghost" : ""));
+      again.type = "button";
+      again.textContent = "Емтиханды қайта тапсыру";
+      again.addEventListener("click", function () { buildExam(); draw(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+      foot2.appendChild(again);
+      card.appendChild(foot2);
+
+      if (right >= PASS) {
+        stageEl.textContent = "";
+        stageEl.appendChild(card);
+        stageEl.appendChild(drawCert(right));
+        return;
+      }
+    }
+
+    stageEl.textContent = "";
+    stageEl.appendChild(card);
+  }
+
+  function drawCert(right) {
+    var wrap = el("div", "cert");
+    wrap.style.marginTop = "18px";
+    wrap.appendChild(el("div", "eyebrow", "Оқуды растау"));
+    wrap.appendChild(el("h2", null, "Сертификат"));
+    wrap.appendChild(el("p", "hint", "Компанияда қалай білсе, тегіңіз мен атыңызды солай жазыңыз. Код солардан есептеледі - кейін түзетемін десеңіз, код сәйкес келмей қалады."));
+
+    var lab = el("label", "f");
+    lab.appendChild(el("span", null, "Аты-жөні"));
+    var inp = document.createElement("input");
+    inp.type = "text";
+    inp.autocomplete = "name";
+    inp.value = state.name || "";
+    inp.placeholder = "Ахметова Айгерім";
+    lab.appendChild(inp);
+    wrap.appendChild(lab);
+
+    var out = document.createElement("div");
+    wrap.appendChild(out);
+
+    function render() {
+      out.textContent = "";
+      var name = inp.value.trim();
+      if (name.length < 4) {
+        out.appendChild(el("p", "hint", "Код алу үшін тегіңіз бен атыңызды енгізіңіз."));
+        return;
+      }
+      state.name = name;
+      var date = today();
+      var score = right + "/" + EXAM_SIZE;
+      var code = makeCode(name, date, score);
+      state.cert = { name: name, date: date, score: score, code: code };
+      save();
+
+      // Когда страница открыта внутри Битрикса, оболочка подставляет сюда
+      // обработчик и записывает результат на портале. Вне Битрикса его нет,
+      // и курс работает как обычная страница с сертификатом.
+      // Ключа по имени тут мало: имя меняется с каждой набранной буквой, и на
+      // портал уходила запись на букву. Ждём, пока человек допишет.
+      if (typeof window.__onCourseDone === "function") {
+        clearTimeout(reportTimer);
+        reportTimer = setTimeout(function () {
+          if (lastReported === name + score) return;
+          lastReported = name + score;
+          try { window.__onCourseDone({ name: name, right: right, total: EXAM_SIZE, code: code, date: date }); }
+          catch (e) { /* оболочка сломалась - курс всё равно должен дорисоваться */ }
+        }, 1200);
+      }
+
+      out.appendChild(el("div", "who", name));
+      var grid = el("div", "grid");
+      [["Бағдарлама", CERT_PODPIS + ", " + VERSION.split(" · ")[0]],
+       ["Күні", date],
+       ["Нәтиже", score]].forEach(function (pair) {
+        var d = document.createElement("div");
+        d.appendChild(el("span", null, pair[0]));
+        d.appendChild(el("b", null, pair[1]));
+        grid.appendChild(d);
+      });
+      out.appendChild(grid);
+
+      var cv = document.createElement("canvas");
+      cv.className = "certimg";
+      cv.width = CERT_W; cv.height = CERT_H;
+      cv.setAttribute("aria-label", "Оқу туралы куәлік: " + name);
+      out.appendChild(cv);
+      certRisovat(cv, { name: name, podpis: CERT_PODPIS, kurs: KURS_NAZV,
+        date: date, score: score, code: code });
+
+      out.appendChild(el("div", "codebox", code));
+      out.appendChild(el("p", "hint", "Кодты тексеруге болады: ол тегінен, күннен және нәтижеден есептеледі."));
+
+      var text = "«Дүкендердің стористері және апталық контент-жоспар» оқуы өтілді.\n" +
+        "Аты-жөні: " + name + "\n" +
+        "Бағдарлама: Астана дүкендерінің стористері, белгілер және апталық контент-жоспар, " + VERSION + "\n" +
+        "Күні: " + date + "\n" +
+        "Нәтиже: " + score + "\n" +
+        "Код: " + code;
+
+      // Одна кнопка «Отправить в WhatsApp» - и она шлёт КАРТИНКУ. Раньше первой
+      // стояла старая кнопка с текстом, и руководителю уходила строчка с кодом
+      // вместо свидетельства (Айсулу Досмагамбет, 1 октября 2026).
+      var foot = el("div", "foot");
+      // имена переменных нарочно длинные: короткое save затеняло функцию save()
+      // курса, и сертификат падал с «save is not a function»
+      var knopkaOtpravit = el("button", "wa");
+      knopkaOtpravit.type = "button";
+      knopkaOtpravit.style.cursor = "pointer";
+      knopkaOtpravit.textContent = "📲 WhatsApp-қа жіберу";
+      knopkaOtpravit.addEventListener("click", function () { certOtpravit(cv, name, text, PHONE); });
+      foot.appendChild(knopkaOtpravit);
+
+      var knopkaSkachat = el("button", "btn ghost");
+      knopkaSkachat.type = "button";
+      knopkaSkachat.textContent = "⬇️ Суретті сақтау";
+      knopkaSkachat.addEventListener("click", function () { certSkachat(cv, name); });
+      foot.appendChild(knopkaSkachat);
+      out.appendChild(foot);
+    }
+
+    inp.addEventListener("input", render);
+    render();
+    return wrap;
+  }
+
+  /* ─────────────────── сертификат картинкой ─────────────────── */
+  // Раньше в конце курса был только текст с кодом, а картинку рисовал лишь
+  // тренажёр программы: одни курсы давали «свидетельство», другие - строчку
+  // с кодом. Теперь картинка одинаковая у всех курсов (решение Андрея 24.09.2026).
+  var CERT_W = 1000, CERT_H = 660;
+
+  function certStroki(c, text, maxW) {
+    var slova = String(text).split(/\s+/), stroki = [], cur = "";
+    for (var i = 0; i < slova.length; i++) {
+      var proba = cur ? cur + " " + slova[i] : slova[i];
+      if (c.measureText(proba).width > maxW && cur) { stroki.push(cur); cur = slova[i]; }
+      else cur = proba;
+    }
+    if (cur) stroki.push(cur);
+    return stroki;
+  }
+
+  function certRisovat(cv, o) {
+    var c = cv.getContext("2d"), W = cv.width, H = cv.height, cx = W / 2;
+    c.fillStyle = "#0f2b4a"; c.fillRect(0, 0, W, H);
+    c.strokeStyle = "rgba(255,255,255,.18)"; c.lineWidth = 2; c.strokeRect(28, 28, W - 56, H - 56);
+    c.textAlign = "center";
+    c.fillStyle = "#7fb4e8"; c.font = "600 26px system-ui,sans-serif";
+    c.fillText("FBSM · ОҚЫТУ", cx, 96);
+    c.fillStyle = "#fff"; c.font = "700 54px system-ui,sans-serif";
+    c.fillText("Оқу аяқталды", cx, 172);
+    c.fillStyle = "#9db9d6"; c.font = "400 24px system-ui,sans-serif";
+    c.fillText("бағдарламаны меңгергенін растаймыз", cx, 228);
+    var r = 62; c.font = "700 " + r + "px system-ui,sans-serif";
+    while (c.measureText(o.name).width > W - 160 && r > 26) { r -= 3; c.font = "700 " + r + "px system-ui,sans-serif"; }
+    c.fillStyle = "#fff"; c.fillText(o.name, cx, 312);
+    c.strokeStyle = "#2f5f92"; c.lineWidth = 3;
+    c.beginPath(); c.moveTo(cx - 190, 340); c.lineTo(cx + 190, 340); c.stroke();
+    // Крупно - за что аттестован (как должность в тренажёре программы),
+    // мельче - полное название курса: длинное имя в крупном кегле ломалось
+    // на две строки и съедало середину картинки.
+    c.fillStyle = "#7fb4e8"; c.font = "600 34px system-ui,sans-serif";
+    var y = 392;
+    certStroki(c, o.podpis, W - 180).forEach(function (s) { c.fillText(s, cx, y); y += 42; });
+    c.fillStyle = "#9db9d6"; c.font = "400 21px system-ui,sans-serif";
+    certStroki(c, o.kurs, W - 200).forEach(function (s) { c.fillText(s, cx, y + 4); y += 30; });
+    c.fillStyle = "#9db9d6"; c.font = "400 22px system-ui,sans-serif";
+    c.fillText(o.date + (o.score ? "  ·  нәтиже " + o.score : ""), cx, y + 22);
+    c.fillStyle = "#6f8dae"; c.font = "400 19px system-ui,sans-serif";
+    c.fillText("Емтихан тапсырылды, курстың барлық қадамы өтілді", cx, H - 116);
+    c.fillText("Бұл суретті басшыңызға жіберіңіз", cx, H - 88);
+    c.fillStyle = "#5d7ea3"; c.font = "600 21px ui-monospace,Consolas,monospace";
+    c.fillText(o.code, cx, H - 46);
+  }
+
+  // Картинку в WhatsApp отдаёт только системное «Поделиться»: ссылка wa.me
+  // умеет нести один текст. Где «Поделиться» нет (обычно на компьютере) -
+  // сохраняем файл и открываем переписку с готовой подписью.
+  function certOtpravit(cv, imya, podpis, phone) {
+    var fname = "FBSM-oqytu-" + String(imya).replace(/\s+/g, "-") + ".png";
+    function zapasnoy() {
+      certSkachat(cv, imya);
+      window.open("https://wa.me/" + phone + "?text=" + encodeURIComponent(podpis), "_blank", "noopener");
+    }
+    if (!cv.toBlob || !navigator.share) { zapasnoy(); return; }
+    cv.toBlob(function (blob) {
+      if (!blob) { zapasnoy(); return; }
+      var file = new File([blob], fname, { type: "image/png" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], text: podpis }).catch(function () { /* передумал - это не ошибка */ });
+      } else zapasnoy();
+    }, "image/png");
+  }
+
+  function certSkachat(cv, imya) {
+    var a = document.createElement("a");
+    a.download = "FBSM-oqytu-" + String(imya).replace(/\s+/g, "-") + ".png";
+    a.href = cv.toDataURL("image/png");
+    a.click();
+  }
+
+  function draw() {
+    drawRail();
+    if (state.step >= STEPS.length) drawExam();
+    else drawStep();
+  }
+
+  /* ─── панель сверки ─── */
+  document.getElementById("vBtn").addEventListener("click", function () {
+    var name = document.getElementById("vName").value.trim();
+    var date = document.getElementById("vDate").value.trim();
+    var score = document.getElementById("vScore").value.trim().replace(/\s+/g, "");
+    var code = document.getElementById("vCode").value.trim().toUpperCase();
+    var out = document.getElementById("vOut");
+    if (!name || !date || !score || !code) {
+      out.className = "verdict";
+      out.textContent = "Төрт өрістің бәрін толтырыңыз.";
+      return;
+    }
+    if (makeCode(name, date, score) === code || VERSION_PREV.some(function (v) { return makeCode(name, date, score, v) === code; })) {
+      out.className = "verdict ok";
+      out.textContent = "Код сәйкес: оқу өтілді - " + date + ", нәтиже: " + score + ".";
+    } else {
+      out.className = "verdict no";
+      out.textContent = "Код сәйкес келмейді. Тегі, күні және нәтижесі сертификаттан сөзбе-сөз көшірілгенін тексеріңіз.";
+    }
+  });
+
+  load();
+  if (state.step > STEPS.length) state.step = STEPS.length;
+  draw();
+})();
+</script>
+
+</body>
+</html>

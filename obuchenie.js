@@ -100,7 +100,7 @@ const MOB_BAR = {
   accountant:['pgPayroll','pgOtchet','pgVychety','pgKassa','pgSchedule'],
   aho:['pgSchedule','pgOtchet','pgProverka','pgMoiList','pgVychety'],
   hr:['pgOtchet','pgVakansii','pgMoiList','pgAntireiting','pgAchivki'],
-  smm:['pgOtchet','pgMoiList','pgAntireiting','pgAchivki'],
+  smm:['pgOtchet','pgSchedule','pgMoiList','pgAntireiting','pgAchivki'],
 };
 
 function setupMobile(items){
@@ -172,9 +172,9 @@ function menyu(){
     {g:'Магазин'}, GRAF, ANTI, ACH,
     {g:'Моё'}, LIST]
   :CU.role==='smm'
-  ?[{g:'Моя работа'}, {ic:'📝',l:'Отчёт за день',fn:'pgOtchet'}, LIST, ANTI, ACH]
+  ?[{g:'Моя работа'}, {ic:'📝',l:'Отчёт за день',fn:'pgOtchet'}, GRAF, LIST, ANTI, ACH]
   :CU.role==='hr'
-  ?[{g:'Моя работа'}, {ic:'📝',l:'Отчёт за день',fn:'pgOtchet'},
+  ?[{g:'Моя работа'}, {ic:'📝',l:'Отчёт за день',fn:'pgOtchet'}, GRAF,
     {ic:'🧑‍💼',l:'Вакансии',fn:'pgVakansii'}, LIST, ANTI, ACH]
   :CU.role==='aho'
   ?[{g:'Графики'}, GRAF, {ic:'📝',l:'Отчёт за день',fn:'pgOtchet'}, {ic:'🔎',l:'Проверка точки',fn:'pgProverka'}, {ic:'🧰',l:'Заявки на хоз. нужды',fn:'pgHozZayavki'},
@@ -422,7 +422,7 @@ window.pgRating = function(){
 // ── график с настоящей кистью ──
 const G_DNEY = 14;
 let _grafik = {}, _kist = null;
-// С 17.12.2026 вид дня «Удалённая работа» - синий «Уд» (как в боевой: SCH_TYPES code 'remote'); кистью ставит руководитель, сам сотрудник - в «Отчёте за день».
+// Вид дня «Удалённая работа» - синий «Уд» (в боевой SCH_TYPES code 'remote'): руководитель ставит кистью, сотрудник себе - в «Графике» кнопкой или нажатием на свой день (с 21.12.2026 только здесь).
 let _kistVid = 'full';
 const UD_SINIY = '#2563EB';
 const udZnachok = () => '<span aria-hidden="true" style="display:inline-block;min-width:26px;height:22px;padding:0 4px;border-radius:4px;color:#fff;font-size:11px;font-weight:600;line-height:22px;text-align:center;margin-right:8px;vertical-align:middle;background:'+UD_SINIY+'">Уд</span>';
@@ -431,7 +431,10 @@ window.pgSchedule = function(){
   nav('pgSchedule'); setTitle('График смен'); setBadge('');
   const mozhet = CU.role==='admin' || CU.role==='manager' || CU.role==='aho';
   const vseTochki = CU.role==='admin' || CU.role==='aho';   // АХО и админ видят все точки
-  const lyudi = USERS.filter(u=>['seller','streamer','streammgr'].indexOf(u.role)>=0)
+  const ofis = CU.role==='hr' || CU.role==='smm';   // в графике с 21.12.2026: видят строки офиса, ставят себе только удалёнку
+  const svoya = u => u.id==='me' || u.id==='aho1';
+  const lyudi = USERS.filter(u=>!ofis && ['seller','streamer','streammgr'].indexOf(u.role)>=0)
+    .concat(CU.role!=='aho' && CU.role!=='admin' ? [{id:'me', name:CU.name+' (вы)', role:CU.role}] : [])
     .concat(CU.role==='aho' ? [{id:'aho1', name:CU.name+' (вы)', role:'aho'}] : [])
     .concat(_gost ? [{id:'gost', name:'Абдуолимов Абдуллах (гость с Манаса)', role:'seller'}] : [])
     .concat(mozhet ? [{id:'run1', name:'Раннер Ерлан', role:'runner'}] : []);
@@ -441,7 +444,8 @@ window.pgSchedule = function(){
       ? '<select class="fc" style="width:auto" id="uch-tochka" onchange="uchTochka()">'
         + ['Все точки','Республика','Манаса','Асфендиярова','Склад Пушкина'].map(x=>'<option>'+x+'</option>').join('')
         + '</select>'
-      : '<b style="font-size:15px">'+esc(MAG)+'</b>')
+      : '<b style="font-size:15px">'+esc(ofis && CU.shop || MAG)+'</b>')
+    + (CU.role!=='admin' ? '<button class="btn bsm" id="uch-udal" style="min-height:44px" onclick="uchUdalOkno()">Отметить удалённую работу</button>' : '')
     + (CU.role==='aho'
       ? '<button class="btn bsm" id="uch-gost" onclick="uchGost()">👤 Поставить гостя</button>'
         + '<button class="btn bsm'+(_podpis?'':' bp')+'" id="uch-podpis" onclick="uchPodpis()">'
@@ -482,10 +486,11 @@ window.pgSchedule = function(){
   lyudi.forEach(u=>{
     let pl=0, row='';
     for(let d=1; d<=G_DNEY; d++){
-      const k=u.id+'|'+d, chasy=u.id==='run1'?RUN_CHASY[d]:null, est=!!_grafik[k]||!!chasy, ud=_grafik[k]==='remote';
+      const k=u.id+'|'+d, chasy=u.id==='run1'?RUN_CHASY[d]:null, den='2026-09-'+String(d).padStart(2,'0'),
+        ud=svoya(u)&&_udal[den] ? true : _grafik[k]==='remote', est=!!_grafik[k]||!!chasy||ud;
       if(est) pl++;
       row += '<td class="sch-day"><div class="sch-cell'+(est?'':' noplan')+'" '
-          + (mozhet?('onclick="uchKletka(\''+u.id+'\','+d+')"'):'')
+          + (mozhet?('onclick="uchKletka(\''+u.id+'\','+d+')"'):svoya(u)?('onclick="uchUdalOkno(\''+den+'\')"'):'')
           + '><div class="sch-p" style="'+(est?'background:'+(ud?UD_SINIY:'#A32D2D')+';color:#fff':'color:var(--muted)')
           + (chasy?';font-size:11px'+(chasy.t[0]==='⏳'?';box-shadow:inset 0 0 0 2px #F5B700':''):'')+'">'
           // У смены по кнопке в клетке только часы, без кода точки: точку видно по цвету.
@@ -503,9 +508,11 @@ window.pgSchedule = function(){
         +'«⏳8:15» — ждёт решения; «✎9:00» — время указал руководитель. Точку видно по цвету клетки. '
         +'Нажмите на такой день — увидите, как смена прошла по кнопке.'
         +'<br>Синий «Уд» - удалённая работа: человек работает не в магазине и не в офисе. Ставится кистью «Удалённая работа», '
-        +'сотрудник может поставить и сам. Подтверждается как обычный день его должности, в зарплате - полная смена, '
+        +'сотрудник отмечает её себе сам кнопкой «Отметить удалённую работу». Подтверждается как обычный день его должности, в зарплате - полная смена, '
         +'точку магазина такой день не получает.'
-      : 'Синий «Уд» - удалённый день: его можно поставить себе самим в «Отчёте за день», на экране «Смена» или в «Моей карточке». '
+      : ofis ? 'Синий «Уд» - удалённая работа. Отметьте её себе кнопкой «Отметить удалённую работу» или нажмите на свой день. '
+        +'Остальное в графике ставит руководитель.'
+      : 'Синий «Уд» - удалённая работа. Отметьте её себе кнопкой «Отметить удалённую работу» или нажмите на свой день. '
         +'График ставит управляющий. Если вас нет в графике на день, вы не сможете '
         +'подтвердить за него продажи — это защита от того, чтобы чужие продажи '
         +'записались на вас.')+'</div></div>';
@@ -698,7 +705,7 @@ window.pgSverka = function(){
 let _otcU = false;
 window.pgOtchet = function(){
   nav('pgOtchet'); setTitle('Отчёт за день'); setBadge('');
-  setContent(`
+  setContent(`${CU.role==='smm'?smmBlokUch():''}
   <div class="card" style="max-width:620px">
     <div class="ct">Отчёт за 12 сентября, пятница ${_otcU?'<span class="tag ts">засчитан</span>':''}</div>
     <div class="fg"><label class="fl">Что сделано за день *</label>
@@ -710,6 +717,7 @@ window.pgOtchet = function(){
     <div class="fg"><label class="fl">Проблемы / нужна помощь <span style="color:var(--muted)">— по желанию</span></label>
       <textarea class="fc" rows="2" style="font-family:inherit;font-size:16px"
         placeholder="Если что-то мешает работе — напишите. Это поле читают в первую очередь."></textarea></div>
+    <div id="uch-otc-msg" role="status"></div>
     <button class="btn bp bbl" id="uch-otc-btn" style="min-height:44px" onclick="uchOtc()" ${_otcU?'':'disabled'}>${_otcU?'Сохранить изменения':'✓ Сдать отчёт'}</button>
     <div class="rnote">Отчёт сразу уходит руководству в Telegram. Без отчёта рабочий день не засчитывается в зарплату,
       а у тех, кто отмечается кнопкой, без него не завершить смену. Забыли сдать - отчёт можно сдать за любой из последних 40 дней:
@@ -719,38 +727,123 @@ window.pgOtchet = function(){
   <div class="card" style="max-width:620px"><div class="fl">Сдать отчёт за другой день</div>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input type="date" class="fc" style="max-width:200px" min="2026-08-03" max="2026-09-12" value="2026-09-11">
       <button class="btn bsm" onclick="zhToast('В обучении за другой день не сдаём')">Открыть</button></div>
-    <div class="rnote">За прошедший день отчёт уходит руководителю на проверку - засчитать день или нет.</div></div>
-  ${udalenkaBlokUch()}`);
+    <div class="rnote">За прошедший день отчёт уходит руководителю на проверку - засчитать день или нет.</div></div>`);
+  if(CU.role==='smm') smmRisuyUch();
 };
-window.uchOtc = function(){ _otcU = true; tr.sobytie('act:otchet_ofisa'); pgOtchet(); };
-// Удалённая работа (с 17.12.2026, «Система учёта и зарплата»): блок как udalenkaBlok боевой - в «Отчёте за день», на экране «Смена» и в «Моей карточке».
-// Себе - сегодня и до двух месяцев вперёд; отменить можно только свой и пока нет отметки выхода; поставленный руководителем отменяет руководитель.
-let _udal = {seg:false, dni:['2026-09-15']};   // 15.09 - поставил руководитель, отменить нельзя
-const UD_DNI = {'2026-09-12':'12 сентября, пятница', '2026-09-15':'15 сентября, вторник'};
-const udDen = d => UD_DNI[d] || (+d.slice(8))+' '+['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'][+d.slice(5,7)-1];
-function udalenkaBlokUch(){
-  const kn = (on, t, id) => `<button class="btn bsm" ${id?'id="'+id+'"':''} style="min-height:44px" onclick="${on}">${t}</button>`;
-  let h = `<div class="card" style="max-width:620px" id="uch-udal"><div class="ct">${udZnachok()}Удалённая работа</div>
-    <div style="font-size:13px;color:var(--muted)">Работаете не в магазине и не в офисе - отметьте день. Он засчитывается как обычный рабочий: сдайте отчёт за день, как всегда. Когда день подтверждён, руководству приходит сообщение.</div>`;
-  h += _udal.seg
-    ? `<div class="zpr" style="margin-top:.5rem"><span>Сегодня вы работаете удалённо${_otcU?' <span style="color:var(--muted)">- засчитан</span>':''}</span>${_otcU?'':kn("uchUdal(false)",'Отменить','uch-udal-otm')}</div>`
-    : `<div style="margin-top:.75rem">${kn("uchUdal(true)",'Сегодня работаю удалённо','uch-udal-seg')}</div>`;
-  h += `<div class="fl" style="margin-top:.75rem">Удалённые дни впереди</div>`
-    + _udal.dni.map(d=>`<div class="zpr"><span>${udDen(d)}${d==='2026-09-15'?' <span style="color:var(--muted)">- поставил руководитель</span>':''}</span>${d==='2026-09-15'?'':kn("uchUdalSnyat('"+d+"')",'Отменить')}</div>`).join('');
-  h += `<div class="fl" style="margin-top:.75rem"><label for="uch-udal-den">Другой день</label></div>
-    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input type="date" class="fc" id="uch-udal-den" style="max-width:200px" min="2026-09-12" max="2026-11-13">
-    ${kn("uchUdalDen()",'Поставить')}</div><div id="uch-udal-msg" role="status" style="margin-top:8px"></div></div>`;
-  return h;
+window.uchOtc = function(){
+  // У SMM отчёт без отметок не сдаётся - сообщение то же, что отдаёт боевая (api/smm_storis.ts, chegoNeHvataet).
+  const net = CU.role==='smm' ? smmNeHvataetUch() : '';
+  if(net){ document.getElementById('uch-otc-msg').innerHTML = '<div class="alert ae" style="display:block;margin-bottom:.6rem">'+esc(net)+'</div>'; return; }
+  _otcU = true; tr.sobytie('act:otchet_ofisa'); pgOtchet();
+};
+
+// ── Сторис магазинов Астаны и сетка SMM (с 21.12.2026, «Отчёты магазинов и офиса») ──
+// Копия smmBlok / smmRisuyDen / smmSetkaHtml боевой на выдуманных данных: отметка сохраняется сразу,
+// отчёт без отметок не сдаётся, сетка меняется со следующего дня. Правила сервера - api/smm_storis.ts.
+const SMM_ST_U = [['vovremya','вовремя','green','gl'],['pozzhe','позже','amber','al'],['net','не прислал','red','rl']];
+const SMM_DNI_U = ['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'];
+const SMM_VID_U = {storis:'сторис', post:'пост'};
+const _smmU = {
+  magaziny:[{vremya:'11:00',shop:'Манаса',status:null},{vremya:'13:00',shop:'Республика',status:null},{vremya:'15:00',shop:'Асфендиярова',status:null}],
+  temy:[{vid:'storis',tema:'Новинки',sdelano:null},{vid:'storis',tema:'Низкая цена',sdelano:null},{vid:'post',tema:'Образ дня',sdelano:null}],
+  setka:{'1-storis':'Новинки','1-post':'Карусель с товаром','2-storis':'Низкая цена','2-post':'','3-storis':'Образ дня','3-post':'Развлекательный пост',
+    '4-storis':'Акция','4-post':'','5-storis':'Новинки; Низкая цена','5-post':'Образ дня','6-storis':'','6-post':'','7-storis':'','7-post':''},
+};
+const smmKnU = (vybrana,podp,cv,fon,klik,id) => '<button type="button" class="btn bsm" id="'+id+'" aria-pressed="'+!!vybrana+'" style="min-height:44px;'
+  +(vybrana?'background:var(--'+fon+');color:var(--'+cv+');border-color:var(--'+cv+');font-weight:700':'')+'" onclick="'+klik+'">'
+  +(vybrana?'<span aria-hidden="true">✓</span>':'')+'<span>'+podp+'</span></button>';
+const smmStrU = (zag,knopki) => '<div style="border-top:1px solid var(--border);padding:8px 0;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap">'
+  +'<div style="font-size:14px">'+zag+'</div><div role="group" style="display:flex;gap:6px;flex-wrap:wrap">'+knopki+'</div></div>';
+const smmOstU = () => _smmU.magaziny.filter(x=>!x.status).length + _smmU.temy.filter(x=>x.sdelano===null).length;
+function smmNeHvataetUch(){
+  const m = _smmU.magaziny.filter(x=>!x.status).map(x=>x.shop), t = _smmU.temy.filter(x=>x.sdelano===null).map(x=>SMM_VID_U[x.vid]+' «'+x.tema+'»');
+  if(!m.length && !t.length) return '';
+  return (m.length?'Отметьте, прислали ли сторис: '+m.join(', ')+'. ':'')+(t.length?'Отметьте, что сделано по сетке: '+t.join(', ')+'. ':'')
+    +'Отметки - в этом же отчёте, в блоке «Сторис магазинов». Не видите его - обновите страницу.';
 }
-window.uchUdal = function(da){ _udal.seg = da; tr.sobytie(da?'act:udalenka':'act:udalenka_otmena'); zhToast(da?'Удалённая работа: 12 сентября, пятница - в графике':'Удалённый день 12 сентября, пятница отменён'); pgOtchet(); };
-window.uchUdalSnyat = function(d){ _udal.dni = _udal.dni.filter(x=>x!==d); tr.sobytie('act:udalenka_otmena'); zhToast('Удалённый день '+udDen(d)+' отменён'); pgOtchet(); };
-window.uchUdalDen = function(){
-  const v = (document.getElementById('uch-udal-den')||{}).value;
-  const m = document.getElementById('uch-udal-msg');
-  if(!v){ if(m) m.innerHTML = '<div class="alert ae">Выберите день.</div>'; return; }
-  if(v === '2026-09-12'){ uchUdal(true); return; }
-  if(_udal.dni.indexOf(v) < 0) _udal.dni.push(v), _udal.dni.sort();
-  tr.sobytie('act:udalenka'); zhToast('Удалённая работа: '+udDen(v)+' - в графике'); pgOtchet();
+function smmBlokUch(){
+  return '<div class="card" style="max-width:620px" id="uch-smm"><div class="ct"><span>Сторис магазинов</span> <span style="font-weight:400;color:var(--muted)">12 сентября, пятница</span></div><div id="uch-smm-den"></div>'
+    +'<details style="border-top:1px solid var(--border);padding-top:8px;margin-top:4px" id="uch-smm-det"><summary id="uch-smm-sum" style="cursor:pointer;min-height:32px"><span>Сетка недели</span></summary>'
+    +'<div class="rnote" style="margin-bottom:.5rem">Темы без названий товаров. Несколько тем в один день - через точку с запятой.</div><div class="rnote" style="margin:0 0 .5rem">Изменения действуют со следующего дня.</div>'
+    +SMM_DNI_U.map((n,i)=>'<div style="padding:6px 0"><div style="font-size:13px;font-weight:600;margin-bottom:4px">'+n+'</div><div class="fr">'
+      +['storis','post'].map(vid=>'<div><label class="fl" for="uch-smm-'+vid+(i+1)+'">'+SMM_VID_U[vid]+'</label>'
+        +'<input class="fc" id="uch-smm-'+vid+(i+1)+'" maxlength="420" value="'+esc(_smmU.setka[(i+1)+'-'+vid])+'"></div>').join('')+'</div></div>').join('')
+    +'<button type="button" class="btn bp bsm" id="uch-smm-sohr" style="min-height:44px;margin-top:6px" onclick="uchSmmSetka()">Сохранить сетку</button>'
+    +'<div id="uch-smm-msg" role="status" style="margin-top:8px"></div></details></div>';
+}
+function smmRisuyUch(){
+  const el = document.getElementById('uch-smm-den'); if(!el) return;
+  const ost = smmOstU();
+  el.innerHTML = '<div style="font-size:13px;color:var(--muted);margin-bottom:8px"><span>Отметьте, прислал ли магазин сторис до 11:00. Время слева - когда выкладывать.</span> <span>Без отметок отчёт не сдаётся.</span></div>'
+    +_smmU.magaziny.map((x,i)=>smmStrU('<b>'+x.vremya+'</b> <span>'+esc(x.shop)+'</span>',
+        SMM_ST_U.map(s=>smmKnU(x.status===s[0],s[1],s[2],s[3],"uchSmm('m',"+i+",'"+s[0]+"')",'uch-smm-m'+i+'-'+s[0])).join(''))).join('')
+    +'<div class="fl" style="margin-top:.75rem">По сетке на этот день</div>'
+    +_smmU.temy.map((x,i)=>smmStrU('<span style="color:var(--muted)">'+SMM_VID_U[x.vid]+'</span> <span>'+esc(x.tema)+'</span>',
+        smmKnU(x.sdelano===true,'Сделано','green','gl',"uchSmm('t',"+i+",true)",'uch-smm-t'+i+'-da')
+        +smmKnU(x.sdelano===false,'Не сделано','red','rl',"uchSmm('t',"+i+",false)",'uch-smm-t'+i+'-net'))).join('')
+    +'<div class="rnote">'+(ost?'<span>Осталось отметить:</span> <b>'+ost+'</b>':'<span>Всё отмечено</span> ✓')+'</div>';
+}
+window.uchSmm = function(chto,i,znach){
+  if(chto==='m') _smmU.magaziny[i].status = znach; else _smmU.temy[i].sdelano = znach;
+  smmRisuyUch();
+  if(!smmOstU()){ const m = document.getElementById('uch-otc-msg'); if(m) m.innerHTML=''; tr.sobytie('act:smm_otmetki'); }
+};
+window.uchSmmSetka = function(){
+  let pusto = true;
+  const nov = {}, msg = document.getElementById('uch-smm-msg');
+  for(const k of Object.keys(_smmU.setka)){
+    const [d,vid] = k.split('-');
+    const temy = String((document.getElementById('uch-smm-'+vid+d)||{}).value||'').split(';').map(x=>x.trim()).filter(Boolean);
+    if(temy.length) pusto = false;
+    if(temy.length>5){ msg.innerHTML='<div class="alert ae">Не больше 5 тем на один день</div>'; return; }
+    nov[k] = temy.join('; ');
+  }
+  if(pusto){ msg.innerHTML='<div class="alert ae">Сетка пустая - впишите хотя бы одну тему</div>'; return; }
+  _smmU.setka = nov; msg.innerHTML=''; zhToast('Сетка сохранена ✓'); tr.sobytie('act:smm_setka');
+};
+
+// Удалённая работа: окно udalenkaDen боевой (с 21.12.2026 отметка только в «Графике»; блоки в «Отчёте за день», на «Смене» и в «Моей карточке» убраны).
+// Себе - сегодня, три прошедших дня и два месяца вперёд; отменить можно свою и пока день не засчитан; поставленную руководителем меняет руководитель.
+const UD_SEG = '2026-09-12', UD_MIN = '2026-09-09', UD_MAX = '2026-11-13';
+let _udal = {'2026-09-14':'ruk'};   // день -> кто поставил: ruk - руководитель, sam - сотрудник
+const udDen = d => (+d.slice(8))+' '+['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'][+d.slice(5,7)-1];
+const udFakt = d => d===UD_SEG && !krProdaetU(CU.role) && CU.role!=='manager' && (isClockRole(CU.role) ? _uhod : _otcU);
+function udKak(){
+  if(krProdaetU(CU.role)) return 'День засчитается, когда вы подтвердите продажи.';
+  if(CU.role==='manager') return 'День засчитается, когда вы сдадите отчёт магазина. Отчёт другого управляющего ваш удалённый день не засчитает.';
+  if(isClockRole(CU.role) || CU.role==='streammgr') return 'День засчитается, когда вы начнёте и завершите смену кнопкой.';
+  return 'День засчитается, когда вы сдадите отчёт за день. Если это ваш выходной, решит руководитель.';
+}
+window.uchUdalOkno = function(d){
+  const st = document.getElementById('uch-udal-ov'); if(st) st.remove();
+  const ov = document.createElement('div'); ov.className = 'ov'; ov.id = 'uch-udal-ov';
+  ov.innerHTML = '<div class="ovc" role="dialog" aria-modal="true" style="max-width:430px">'
+    + '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:1rem"><b>'+udZnachok()+'<span>Удалённая работа</span></b>'
+    + '<button class="btn bsm" style="min-height:44px;min-width:44px;justify-content:center" aria-label="Закрыть" onclick="this.closest(\'.ov\').remove()">✕</button></div>'
+    + '<div class="fg"><label class="fl" for="uch-udal-den">День</label>'
+    + '<input type="date" class="fc" id="uch-udal-den" style="min-height:44px" min="'+UD_MIN+'" max="'+UD_MAX+'" value="'+(d||UD_SEG)+'" onchange="uchUdalRis()"></div>'
+    + '<div id="uch-udal-telo"></div></div>';
+  document.body.appendChild(ov); uchUdalRis();
+};
+window.uchUdalRis = function(){
+  const telo = document.getElementById('uch-udal-telo'), el = document.getElementById('uch-udal-den'); if(!telo || !el) return;
+  const d = el.value, kto = _udal[d];
+  const p = x => '<p style="margin:0 0 .75rem">'+x+'</p>', tiho = x => '<p style="margin:0 0 .75rem;font-size:13px;color:var(--muted)">'+x+'</p>';
+  const kn = (t, da) => '<button class="btn '+(da?'bp':'')+'" id="uch-udal-kn" style="min-height:44px" onclick="uchUdalPostavit(\''+d+'\','+da+')">'+t+'</button>';
+  const kak = tiho(udKak()) + (d<UD_SEG ? tiho('Если это уже не сделать, попросите руководителя засчитать выход.') : '')
+    + tiho('Если за три дня день не подтверждён, это прогул - 10 баллов.');
+  telo.innerHTML = !d || d<UD_MIN || d>UD_MAX ? p('Себе можно отметить сегодня, три прошедших дня и два месяца вперёд. Другие дни меняет руководитель.')
+    : kto && udFakt(d) ? p('Удалённая работа отмечена, день засчитан.')
+    : kto==='ruk' ? p('Удалённую работу на этот день поставил руководитель. Изменить может он.') + kak
+    : kto ? p('Удалённая работа отмечена.') + kak + kn('Отменить отметку', false)
+    : p('Отметьте день, если работаете не в магазине и не в офисе.') + (udFakt(d) ? tiho('День уже засчитан - это не изменится.') : kak) + kn('Отметить удалённую работу', true);
+};
+window.uchUdalPostavit = function(d, da){
+  if(da) _udal[d] = 'sam'; else delete _udal[d];
+  const ov = document.getElementById('uch-udal-ov'); if(ov) ov.remove();
+  tr.sobytie(da ? 'act:udalenka' : 'act:udalenka_otmena');
+  zhToast((da ? 'Удалённая работа отмечена: ' : 'Отметка снята: ') + udDen(d));
+  if(_page==='pgSchedule') pgSchedule();
 };
 
 // Список под формой заявки — как в боевой (08.10.2026): каждая строка — позиция.
@@ -6208,9 +6301,9 @@ KURSY.immgr = [
 
 KURSY.hr = [
  {t:'Ваш экран — «Вакансии»', otkryt:'pgVakansii', cel:'page:pgVakansii',
-  txt:['Вы HR-менеджер. Программа открывается сразу на «Вакансиях»: меню короткое — «Отчёт за день», «Вакансии», '
+  txt:['Вы HR-менеджер. Программа открывается сразу на «Вакансиях»: меню короткое — «Отчёт за день», «График», «Вакансии», '
       +'«Моя карточка», «Мой расчётный лист», «Антирейтинг» и «Достижения». Учёт продаж вас не касается, а зарплата считается здесь же.',
-       'Графика и отметок у вас нет: рабочий день засчитывается по сданному «Отчёту за день» — '
+       'Отмечать приход и уход не нужно: рабочий день засчитывается по сданному «Отчёту за день» — '
       +'день без отчёта не учитывается в зарплате. Оклад — 300 000 ₸ за месяц.'],
   zad:'Откройте «Вакансии».', tyk:'#n-pgVakansii,#m-pgVakansii,#s-pgVakansii'},
  {t:'Отчёт за день', cel:'page:pgOtchet',
@@ -6222,6 +6315,12 @@ KURSY.hr = [
   txt:['Обязательно только «Что сделано за день»: пишите конкретно — что сделано и чем закончилось. '
       +'Планы и проблемы — по желанию; проблемы руководство читает в первую очередь.'],
   zad:'Напишите, что сделано, и нажмите «Сдать отчёт».', tyk:'#uch-otc,#uch-otc-btn'},
+ {t:'Удалённая работа', otkryt:'pgSchedule', cel:'act:udalenka',
+  txt:['Работаете не в офисе - отметьте день в «Графике»: кнопка «Отметить удалённую работу» или нажатие на свой день. '
+      +'Себе можно отметить сегодня, три прошедших дня и два месяца вперёд.',
+       'Сама отметка день не засчитывает: сдайте «Отчёт за день», как всегда. Если это ваш выходной, решит руководитель. '
+      +'Другое в графике ставит руководитель.'],
+  zad:'Откройте «График», нажмите «Отметить удалённую работу» и подтвердите в окне.', tyk:'#uch-udal-kn,#uch-udal,#n-pgSchedule,#m-pgSchedule,#s-pgSchedule'},
  {t:'Что считается закрытой вакансией',
   txt:['Закрытая вакансия — карточка воронки найма, которая в этом месяце впервые перешла на стадию «В штате». '
       +'Карточки программа берёт из Битрикса сама, руками их сюда никто не вносит: закрыли человека в найме — '
@@ -6303,9 +6402,9 @@ KURSY.hr = [
 
 KURSY.smm = [
  {t:'Ваш экран — «Мой расчётный лист»', otkryt:'pgMoiList', cel:'page:pgMoiList',
-  txt:['Вы SMM-менеджер. В программе учёта продаж у вас пять пунктов: «Отчёт за день», «Моя карточка», «Мой расчётный лист», '
-      +'«Антирейтинг» и «Достижения». Продажи, графики и кассы вас не касаются — программа открывается сразу на вашем листе.',
-       'Графика и отметок у вас нет: рабочий день засчитывается по сданному «Отчёту за день» — '
+  txt:['Вы SMM-менеджер. В программе учёта продаж у вас шесть пунктов: «Отчёт за день», «График», «Моя карточка», «Мой расчётный лист», '
+      +'«Антирейтинг» и «Достижения». Продажи и касса вас не касаются — программа открывается сразу на вашем листе.',
+       'Отмечать приход и уход не нужно: рабочий день засчитывается по сданному «Отчёту за день» — '
       +'день без отчёта не учитывается в зарплате. Оклад — 200 000 ₸ за месяц.'],
   zad:'Откройте «Мой расчётный лист».', tyk:'#n-pgMoiList,#m-pgMoiList,#s-pgMoiList'},
  {t:'Отчёт за день', cel:'page:pgOtchet',
@@ -6313,10 +6412,30 @@ KURSY.smm = [
        'Без отчёта рабочий день не засчитывается в зарплату. Забыли сдать - отчёт можно сдать за любой из последних 40 дней: '
       +'вверху список несданных дней, внизу выбор даты. Такой отчёт придёт руководителю на проверку, и день засчитает он.'],
   zad:'Откройте «Отчёт за день».', tyk:'#n-pgOtchet,#m-pgOtchet,#s-pgOtchet'},
+ {t:'Отметьте сторис магазинов', otkryt:'pgOtchet', cel:'act:smm_otmetki',
+  txt:['Над формой отчёта - блок «Сторис магазинов». По каждому магазину Астаны нажмите «вовремя», «позже» или «не прислал». '
+      +'Время слева - когда выкладывать: 11:00, 13:00 и 15:00, порядок магазинов каждый рабочий день меняется.',
+       'Ниже темы сетки на этот день: «Сделано» или «Не сделано». Каждая отметка сохраняется сразу. '
+      +'За сегодня отмечают с 10:00, до 11:00 программа принимает только «вовремя».',
+       '«Не прислал» - это балл антирейтинга старшему продавцу или смене магазина, «позже» - без балла. Ошиблись - нажмите другую кнопку: '
+      +'поправить можно до 4:20 ближайшей ночи.'],
+  zad:'Отметьте все три магазина и все темы дня.', tyk:'#uch-smm-den'},
  {t:'Сдайте отчёт', cel:'act:otchet_ofisa',
   txt:['Обязательно только «Что сделано за день»: пишите конкретно — что сделано и чем закончилось. '
-      +'Планы и проблемы — по желанию; проблемы руководство читает в первую очередь.'],
+      +'Планы и проблемы — по желанию; проблемы руководство читает в первую очередь.',
+       'С 22 декабря 2026 года отчёт за будний день не сдаётся, пока отмечены не все магазины и темы: программа напишет, чего не хватает.'],
   zad:'Напишите, что сделано, и нажмите «Сдать отчёт».', tyk:'#uch-otc,#uch-otc-btn'},
+ {t:'Сетка недели', otkryt:'pgOtchet', cel:'act:smm_setka',
+  txt:['Контент-план по дням - в том же блоке, строка «Сетка недели». У каждого дня два поля: сторис и пост. '
+      +'Несколько тем в один день пишите через точку с запятой, без названий товаров.',
+       'Сетку меняете вы сами. Изменения действуют со следующего дня: сегодняшний день отмечаете по прежней сетке.'],
+  zad:'Раскройте «Сетка недели», впишите тему в любой день и нажмите «Сохранить сетку».', tyk:'#uch-smm-sohr,#uch-smm-sum'},
+ {t:'Удалённая работа', otkryt:'pgSchedule', cel:'act:udalenka',
+  txt:['Работаете не в офисе - отметьте день в «Графике»: кнопка «Отметить удалённую работу» или нажатие на свой день. '
+      +'Себе можно отметить сегодня, три прошедших дня и два месяца вперёд.',
+       'Сама отметка день не засчитывает: сдайте «Отчёт за день», как всегда. Если это ваш выходной, решит руководитель. '
+      +'Другое в графике ставит руководитель.'],
+  zad:'Откройте «График», нажмите «Отметить удалённую работу» и подтвердите в окне.', tyk:'#uch-udal-kn,#uch-udal,#n-pgSchedule,#m-pgSchedule,#s-pgSchedule'},
  {t:'Откройте сам лист', otkryt:'pgMoiList', cel:'act:moilist',
   txt:['В листе одна строка начисления — «Оклад за месяц», и итог к выплате. Ни смен, ни нормы месяца там нет: '
       +'это и значит свободное посещение.',
