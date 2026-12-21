@@ -182,12 +182,16 @@ class LiveOrders extends LiveOrdersReal
             'stage' => 'sent_out', 'issued_at' => strtotime(DEMO_DATE . ' 12:10'), 'issued_by' => 'Аида'];
         return $r;
     }
-    /** «Трек-коды»: выгрузка уже загружена. */
+    /** Повторных отправок состава на стенде нет: каждая отправка - сама себе первая (21.12.2026). */
+    function sendRootsFor(array $ids): array { $ids = array_filter(array_map('intval', $ids)); return array_combine($ids, $ids); }
+    /** «Трек-коды»: сверху трек с вкладки «Бланки» (появился сам, сегодня), ниже - из загруженного раньше Excel. */
     function parcels(int $days = 14): array
     {
         $p = static fn($tr, $n, $tail, $ph, $a) => ['track' => $tr, 'name' => $n, 'tail' => $tail, 'phone' => $ph, 'addr' => $a,
             'loaded_at' => strtotime(DEMO_DATE . ' 18:00'), 'sent_at' => null, 'sent_by' => null, 'sent_to' => null, 'error' => null];
         return [
+            'AP000009566KZ' => ['loaded_at' => time(), 'send_id' => 43]
+                + $p('AP000009566KZ', 'Роза Ибраева', '9566', '77010009566', 'ул. Учебная, 4, г. Астана, Қазақстан, 010000'),
             'AP000008809KZ' => $p('AP000008809KZ', 'Мадина Ахметова', '8809', '77080008809', 'Казахстан, г. Шымкент, ул. Тауке хана, 5'),
             'AP000008800KZ' => $p('AP000008800KZ', 'Нурила Оспанова', '8809', '', 'Казахстан, г. Караганда, ул. Ерубаева, 8'),
             'AP000006666KZ' => $p('AP000006666KZ', 'Ольга Ким', '6666', '77770006666', 'Казахстан, г. Павлодар, ул. Ленина, 1'),

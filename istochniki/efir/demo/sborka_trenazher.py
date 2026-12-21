@@ -10,7 +10,7 @@
 Нужен Docker (образ php:8.3-cli).
 """
 import io, json, os, re, shutil, subprocess, sys
-from urllib.parse import parse_qs, urlsplit, unquote
+from urllib.parse import parse_qs, quote, urlsplit, unquote
 import html as H
 
 ZDES = os.path.dirname(os.path.abspath(__file__))
@@ -21,7 +21,11 @@ FILTERS = ['wait', 'kaspi', 'halyk', 'nobank', 'correct', 'attention', 'notmine'
            'shipped', 'shipped_pickup', 'shipped_post', 'shipped_nodlv', 'hold',
            'st_ready', 'st_multi', 'st_check', 'st_nowa', 'st_sent', 'st_changed', 'failed', 'st_deleted']
 D = '2026-10-14'
-urls = {'list': f'?d={D}&s=*', 'open': '?d=open&s=*', 'holds': '?v=holds', 'tracks': '?v=tracks', 'pickup': '?v=pickup'}
+urls = {'list': f'?d={D}&s=*', 'open': '?d=open&s=*', 'holds': '?v=holds', 'tracks': '?v=tracks', 'pickup': '?v=pickup',
+        # «🏷 Бланки» (21.12): партия до создания бланков и после
+        'blanks': '?v=blanks&b=12&m=%s', 'blanks-ok': '?v=blanks&b=12&ok=1&m=%s'}
+urls['blanks'] %= quote('Добавлено строк: 2. Проверьте адреса и нажмите «Создать бланки».')
+urls['blanks-ok'] %= quote('Создано бланков: 1.')
 urls.update({'f-' + f: f'?d={D}&s=*&f={f}' for f in FILTERS})
 # «Из чата, нет в 1С» (14.12): окно догружает блок отдельным запросом - снимаем его и вставляем в страницы.
 urls['chats'] = f'?d={D}&s=*&chats=1'
@@ -77,6 +81,10 @@ def target(q):
         return 'chek.svg'
     if 'export' in p or 'join' in p:
         return ''
+    if p.get('v') == 'blanks':
+        if 'pdf' in p or 'one' in p:
+            return '#pdf'
+        return '' if 'xl' in p or 'b' in p else 'blanks.html'
     if p.get('v') in ('holds', 'tracks', 'pickup'):
         return p['v'] + '.html'
     if p.get('d') == 'open':
@@ -93,6 +101,8 @@ def fix(page, h):
     def href(m):
         q = H.unescape(m.group(1))
         t = target(q)
+        if t == '#pdf':
+            return 'href="#" data-tren="pdf"'
         return 'href="%s"' % t if t else 'href="#" data-tren="none"'
     h = re.sub(r'href="(\?[^"]*)"', href, h)
     # переписка в Битриксе и ссылки «диалог» — в тренажёре не открываются
@@ -105,6 +115,13 @@ def fix(page, h):
     h = h.replace('}, 120000);', '}, 864000000);')
     # файл для post-blank: в тренажёре скачивать нечего, остальная проверка кнопки настоящая
     h = h.replace("location.href = u.toString();\n});\n['dlvpick'", "alert('Здесь в настоящем окне начнётся загрузка файла для post-blank.');\n});\n['dlvpick'")
+    if page.startswith('blanks'):
+        # подключение к Казпочте видит только полный доступ - ученику оно не нужно
+        h, n = re.subn(r'<details class="filters"[^>]*>\s*<summary>⚙ Подключение к Казпочте.*?</details>', '', h, flags=re.S)
+        assert n == 1, 'настройки Казпочты не вырезались'
+        a = 'location.replace(u.toString());\n    }\n    (function step()'
+        assert h.count(a) == 1, 'переход после создания бланков не найден'
+        h = h.replace(a, a.replace('u.toString()', "'blanks-ok.html' + location.search"))
     inj = '<link rel="stylesheet" href="tren.css">\n'
     h = h.replace('</head>', inj + '</head>', 1)
     h = h.replace('</body>', '<script>window.TREN_PAGE=%s;</script>\n<script src="tren.js"></script>\n</body>'

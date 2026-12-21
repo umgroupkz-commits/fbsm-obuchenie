@@ -36,6 +36,10 @@
   function on(page, el, nav) { return PAGE === page ? el() : nav(); }
   function has(e, t) { return (e.orders || []).join(',').indexOf(t) >= 0; }
   function keyHas(e, tail) { return (e.keys || []).join(',').indexOf('t' + tail) >= 0; }
+  function blVoid(tail) {
+    return Array.prototype.slice.call(document.querySelectorAll('tr[data-id] button.blvoid'))
+      .filter(function (x) { return x.closest('tr').dataset.label.indexOf(tail) === 0; })[0] || null;
+  }
   function inside(e, sel) { return e.t === 'click' && e.el.closest && e.el.closest(sel); }
 
   // ── задания: шаг курса → цепочка ──
@@ -170,10 +174,30 @@
         ok: function (e) { return e.t === 'input' && e.el.id === 'calc' && e.el.value.replace(/\s/g, '').indexOf('7395+2000') >= 0; } }
     ],
     '8': [
-      { zad: 'Выгрузка накладных уже загружена. Нажмите «☑ отметить все уверенные» — посылки, где совпал номер телефона.',
+      { zad: 'Бланки Казпочты (с 21.12.2026): отметьте галочками 9566 и 9011 - у них готов адрес - и нажмите вверху «🏷 Бланки Казпочты».',
+        tyk: function () {
+          return on('list', function () {
+            var a = inRow('9566', '.pick'), b = inRow('9011', '.pick');
+            return a && !a.checked ? a : (b && !b.checked ? b : $('#blgo'));
+          }, function () { return tab('list.html'); });
+        },
+        ok: function (e) { return e.t === 'post' && e.act === 'bl_cards' && keyHas(e, '9566') && keyHas(e, '9011'); } },
+      { zad: 'Проверьте адреса. У 9011 оранжевая строка: на этот номер и индекс бланк уже был, посылка ей уже ушла. Нажмите у неё «✕ убрать» и подтвердите.',
+        tyk: function () { return on('blanks', function () { return blVoid('9011'); }, function () { return tab('blanks.html'); }); },
+        ok: function (e) { return e.t === 'post' && e.act === 'bl_void' && e.id === '122'; } },
+      { zad: 'Адрес 9566 верный. Нажмите «Создать бланки» и не закрывайте страницу: в работе один бланк готовится около 13 секунд.',
+        tyk: function () { return on('blanks', function () { return $('#blmake'); }, function () { return tab('blanks.html'); }); },
+        ok: function (e) { return e.t === 'page' && e.page === 'blanks-ok'; } },
+      { zad: 'Бланк готов, у клиентки есть трек-код. Нажмите «🖨 PDF для печати».',
+        tyk: function () { return on('blanks-ok', function () { return $('#blbar a[data-tren="pdf"]'); }, function () { return tab('blanks.html'); }); },
+        ok: function (e) { return inside(e, 'a[data-tren="pdf"]'); } },
+      { zad: 'Клиентке трек-код ещё не ушёл. Нажмите «📮 Отправить трек-коды клиентам».',
+        tyk: function () { return on('blanks-ok', function () { return $('#blbar a[href^="tracks.html"]'); }, function () { return tab('tracks.html'); }); },
+        ok: function (e) { return e.t === 'page' && e.page === 'tracks'; } },
+      { zad: 'Трек-код 9566 уже здесь: он появился сам, файл загружать не нужно. Нажмите «☑ отметить уверенные из сегодняшней загрузки».',
         tyk: function () { return on('tracks', function () { return $('#pickok'); }, function () { return tab('tracks.html'); }); },
         ok: function (e) { return inside(e, '#pickok'); } },
-      { zad: 'У посылки AP000008800KZ две подходящие карточки: выберите кружком, чья она, и отметьте её галочкой слева.',
+      { zad: 'Ниже посылки из прежнего файла Excel. У AP000008800KZ две подходящие карточки: выберите кружком, чья она, и отметьте её галочкой слева.',
         tyk: function () {
           var r = $('input[name="to[AP000008800KZ]"]:checked');
           return r ? $('input[name="sel[AP000008800KZ]"]') : $('input[name="to[AP000008800KZ]"]');
@@ -278,6 +302,39 @@
   // В тренажёре паузы между сообщениями не нужны: клиентам ничего не уходит.
   window.pause = function () { return 250; };
 
+  // ── «🏷 Бланки»: окно переходит на свою страницу формой - ведём по страницам тренажёра ──
+  function idi(file) { location.href = file + (Z !== '' ? '?z=' + encodeURIComponent(Z) : ''); }
+  window.postForm = function (url, fields) {
+    var act = '', id = '', keys = [];
+    fields.forEach(function (p) {
+      if (p[0] === 'act') act = p[1];
+      if (p[0] === 'id') id = String(p[1]);
+      if (p[0] === 'k[]') keys.push(p[1]);
+    });
+    if (act === 'bl_cards') {
+      var t0 = cur();
+      event({ t: 'post', act: act, keys: keys });
+      if (t0 && t0 === cur()) { var bg = $('#blgo'); if (bg) bg.disabled = false; note('В задании отметьте 9566 и 9011.'); return; }
+      idi('blanks.html');
+      return;
+    }
+    if (act === 'bl_void') {
+      var tr = $('tr[data-id="' + id + '"]');
+      if (PAGE === 'blanks' && id !== '122') { note('Рано: у этой строки адрес верный, бланк ей нужен.'); return; }
+      if (PAGE === 'blanks-ok') { note('Тренажёр: бланк и трек-код были бы убраны. В задании этот бланк нужен.'); return; }
+      if (tr) tr.remove();
+      var mk = $('#blmake'); if (mk) mk.textContent = 'Создать бланки (1)';
+      note('Тренажёр: строка убрана, бланка по ней не будет.');
+      event({ t: 'post', act: act, id: id, keys: [] });
+    }
+  };
+  // Второй бланк той же посылке - лишний трек: сначала убрать строку, потом создавать.
+  document.addEventListener('click', function (ev) {
+    if (ev.target.id !== 'blmake' || !blVoid('9011')) return;
+    ev.preventDefault(); ev.stopImmediatePropagation();
+    note('Рано: у 9011 бланк уже был. Сначала уберите эту строку - «✕ убрать».');
+  }, true);
+
   // ── ссылки: страницы тренажёра — с номером шага; остальное — подсказка ──
   document.addEventListener('click', function (ev) {
     var el = ev.target;
@@ -286,6 +343,7 @@
     if (!a) return;
     var tren = a.getAttribute('data-tren');
     if (tren === 'dialog') { ev.preventDefault(); note('В тренажёре чат не открывается. В работе здесь откроется переписка с клиентом в Битриксе.'); return; }
+    if (tren === 'pdf') { ev.preventDefault(); note('В работе откроется PDF со всеми бланками партии: распечатайте и наклейте на посылки.'); return; }
     if (tren === 'none') { ev.preventDefault(); note('В тренажёре эта ссылка не открывается.'); return; }
     var href = a.getAttribute('href') || '';
     if (/^[a-z0-9_-]+\.html/i.test(href) && Z !== '') {
@@ -347,6 +405,10 @@
         msg: 'Рано: заказа в 1С нет, и клиент ждёт ответа. Сначала заведите заказ в 1С или ответьте в чате - строка уйдёт сама.' });
       setTimeout(function () { event({ t: 'fetch', act: act, tail: tl, keys: [], orders: [] }); }, 0);
       return reply({ ok: true, msg: 'Убрано из списка.' });
+    }
+    if (act === 'bl_make') {
+      return new Promise(function (r) { setTimeout(function () { r({ json: function () {
+        return Promise.resolve({ ok: true, msg: '', track: 'AP000009566KZ', stop: false, busy: false }); } }); }, 900); });
     }
     if (act === 'assign') {
       var ph = String(body.get('phone') || '');

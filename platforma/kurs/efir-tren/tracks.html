@@ -120,7 +120,7 @@
 </style>
 <link rel="stylesheet" href="tren.css">
 </head>
-<body data-at="12:08" data-poll="20000">
+<body data-at="13:09" data-poll="20000">
 <div class="wrap" id="top">
 <div id="upd" hidden><span id="updTxt">Есть изменения: новые заказы или ответы.</span>
   <button type="button" id="updNow">Обновить</button></div>
@@ -140,12 +140,12 @@
   <a class="" href="holds.html" id="tabHolds">📦 Отложки: 1</a>
   <a class="on" href="tracks.html">📮 Трек-коды</a>
   <a class="" href="pickup.html">🏬 Самовывоз</a>
-  <span class="hint" id="fresh">данные на 12:08</span>
+  <a class="" href="blanks.html">🏷 Бланки</a>  <span class="hint" id="fresh">данные на 13:09</span>
 </div>
 
 
 <!-- ======================= Трек-коды ======================= -->
-<p class="hint">Загрузите выгрузку накладных с post-blank.com (Excel). Бот уверен, только когда номер телефона
+<p class="hint">Бланки с вкладки «🏷 Бланки» попадают сюда сами. Загрузите выгрузку накладных с post-blank.com (Excel). Бот уверен, только когда номер телефона
 из накладной совпал с номером карточки. Совпали одни 4 цифры — это лишь подсказка: проверьте и выберите карточку
 кружком сами (в сообщении ФИО и адрес получателя — чужому их отправлять нельзя). Где клиентов несколько или не
 найден никто — тоже выберите сами. После отправки трек-кода карточка становится «отправлено».</p>
@@ -172,8 +172,9 @@
     <button type="submit" name="act" value="track_send" class="primary">Отправить трек-коды отмеченным</button>
     <label class="hint" style="display:block;margin-top:4px"><input type="checkbox" name="close_after" value="1" checked>
       и завершить их чаты в Битриксе</label>
-    <a href="#" class="hint" id="pickok">☑ отметить уверенные из сегодняшней загрузки (0)</a>
-    <div class="hint" id="n">Отмечено: 0</div>
+    <a href="#" class="hint" id="pickok">☑ отметить уверенные из сегодняшней загрузки (1)</a>
+            <a href="#" class="hint" id="pickrecent" style="display:block">☑ отметить уверенные неотправленные за 3 дня (1)</a>
+        <div class="hint" id="n">Отмечено: 0</div>
   </div>
 </div>
 <!-- Поиск по трек-коду, 4 цифрам или номеру (8.12, Света): тот же скрипт, что в «Отложках». -->
@@ -184,7 +185,7 @@
 <!-- Где посылка по Казпочте (Наталья 15.12): фильтр работает вместе с поиском. -->
 <div class="bar" id="pf">
   <span class="hint">Где посылка (Казпочта):</span>
-      <button type="button" class="pfb on" data-kinds="*">все (3)</button>
+      <button type="button" class="pfb on" data-kinds="*">все (4)</button>
       <button type="button" class="pfb" data-kinds="none_old">⚠ почта не принимала (1)</button>
       <button type="button" class="pfb" data-kinds="expiring">⏳ кончается хранение (1)</button>
       <button type="button" class="pfb" data-kinds="waiting expiring">📬 ждут в отделении (1)</button>
@@ -192,13 +193,32 @@
   </div>
 <table>
 <tr><th></th><th>Посылка</th><th>Где посылка</th><th>Получатель</th><th>Чья посылка</th></tr>
+<tr class="" data-label="AP000009566KZ" data-find="AP000009566KZ 9566 77010009566" data-post="none">
+  <td><input type="checkbox" name="sel[AP000009566KZ]" value="1" class="pick"
+      data-ok="1"
+      data-recent="1"></td>
+  <td><b>AP000009566KZ</b><div class="hint">загружено 21.12 13:09</div>
+    <button type="button" class="trdel hint" data-track="AP000009566KZ">🗑 убрать трек</button></td>
+  <td class="post"><span class="st" style="color:#868e96">почта ещё не приняла</span>
+    <div class="hint"><a href="https://post.kz/services/postal/AP000009566KZ" target="_blank" rel="noopener">на post.kz</a> · проверено 21.12 12:39</div></td>
+  <td>Роза Ибраева<div class="hint">9566 · +7 701 000 95 66</div>
+    <div class="hint">ул. Учебная, 4, г. Астана, Қазақстан, 010000</div></td>
+  <td>
+          <div class="st" style="color:#2f9e44">бланк создан из этой карточки</div>
+              <label style="display:block"><input type="radio" name="to[AP000009566KZ]" value="2026-10-14/t9566|бектемирова аида сырымбетовна"
+          checked> эфир 14.10 · 9566 · +7 701 000 95 66 · Роза · подтвердили — Kaspi · 9 990 ₸</label>
+                    <label style="display:block" class="hint"><input type="radio" name="to[AP000009566KZ]" value="phone">
+          на номер из накладной +7 701 000 95 66 — без карточки</label>
+                  </td>
+</tr>
 <tr class="" data-label="AP000008809KZ" data-find="AP000008809KZ 8809 77080008809" data-post="expiring">
   <td><input type="checkbox" name="sel[AP000008809KZ]" value="1" class="pick"
-      data-ok="0"></td>
+      data-ok="0"
+      data-recent="0"></td>
   <td><b>AP000008809KZ</b><div class="hint">загружено 14.10 18:00</div>
     <button type="button" class="trdel hint" data-track="AP000008809KZ">🗑 убрать трек</button></td>
-  <td class="post"><span class="st" style="color:#c92a2a">📬 ждёт клиента: Шымкент, отделение 160011, с 03.12, хранение до 18.12 - осталось 3 дн., напомните клиенту</span>
-    <div class="hint"><a href="https://post.kz/services/postal/AP000008809KZ" target="_blank" rel="noopener">на post.kz</a> · проверено 15.12 11:38</div></td>
+  <td class="post"><span class="st" style="color:#c92a2a">📬 ждёт клиента: Шымкент, отделение 160011, с 09.12, хранение до 24.12 - осталось 3 дн., напомните клиенту</span>
+    <div class="hint"><a href="https://post.kz/services/postal/AP000008809KZ" target="_blank" rel="noopener">на post.kz</a> · проверено 21.12 12:39</div></td>
   <td>Мадина Ахметова<div class="hint">8809 · +7 708 000 88 09</div>
     <div class="hint">Казахстан, г. Шымкент, ул. Тауке хана, 5</div></td>
   <td>
@@ -213,11 +233,12 @@
 </tr>
 <tr class="" data-label="AP000008800KZ" data-find="AP000008800KZ 8809 " data-post="none_old">
   <td><input type="checkbox" name="sel[AP000008800KZ]" value="1" class="pick"
-      data-ok="0"></td>
+      data-ok="0"
+      data-recent="0"></td>
   <td><b>AP000008800KZ</b><div class="hint">загружено 14.10 18:00</div>
     <button type="button" class="trdel hint" data-track="AP000008800KZ">🗑 убрать трек</button></td>
-  <td class="post"><span class="st" style="color:#c92a2a">⚠ почта не принимала: накладная от 14.10, 61 дн.</span>
-    <div class="hint"><a href="https://post.kz/services/postal/AP000008800KZ" target="_blank" rel="noopener">на post.kz</a> · проверено 15.12 11:38</div></td>
+  <td class="post"><span class="st" style="color:#c92a2a">⚠ почта не принимала: накладная от 14.10, 67 дн.</span>
+    <div class="hint"><a href="https://post.kz/services/postal/AP000008800KZ" target="_blank" rel="noopener">на post.kz</a> · проверено 21.12 12:39</div></td>
   <td>Нурила Оспанова<div class="hint">8809 · </div>
     <div class="hint">Казахстан, г. Караганда, ул. Ерубаева, 8</div></td>
   <td>
@@ -230,11 +251,12 @@
 </tr>
 <tr class="" data-label="AP000006666KZ" data-find="AP000006666KZ 6666 77770006666" data-post="transit">
   <td><input type="checkbox" name="sel[AP000006666KZ]" value="1" class="pick"
-      data-ok="0"></td>
+      data-ok="0"
+      data-recent="0"></td>
   <td><b>AP000006666KZ</b><div class="hint">загружено 14.10 18:00</div>
     <button type="button" class="trdel hint" data-track="AP000006666KZ">🗑 убрать трек</button></td>
-  <td class="post"><span class="st" style="color:#495057">🚚 в пути: Павлодар, сортировочный центр, 14.12 12:08</span>
-    <div class="hint"><a href="https://post.kz/services/postal/AP000006666KZ" target="_blank" rel="noopener">на post.kz</a> · проверено 15.12 11:38</div></td>
+  <td class="post"><span class="st" style="color:#495057">🚚 в пути: Павлодар, сортировочный центр, 20.12 13:09</span>
+    <div class="hint"><a href="https://post.kz/services/postal/AP000006666KZ" target="_blank" rel="noopener">на post.kz</a> · проверено 21.12 12:39</div></td>
   <td>Ольга Ким<div class="hint">6666 · +7 777 000 66 66</div>
     <div class="hint">Казахстан, г. Павлодар, ул. Ленина, 1</div></td>
   <td>
@@ -365,12 +387,19 @@ function sendQueue(f, act, doneLabel) {
   var base = new FormData(f);
   list.forEach(function (c) { base.delete(c.name); });
   base.set('act', act); base.set('ajax', '1');
-  var sent = 0, bad = [], i = 0, lost = '';
+  var sent = 0, bad = [], open = [], i = 0, lost = '', tries = 0, skipped = [], streak = 0;
   var label = function (c) { var tr = c.closest('tr'); return (tr && tr.dataset.label) || c.name; };
   f.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
   function finish() {
     // «На ком оборвалось» — первым: длинный список причин раньше отрезал его (сверка 17.10, Д3).
-    var head = (lost ? lost.trim() + ' ' : '') + doneLabel + sent + '.';
+    var head = (lost ? lost.trim() + ' ' : '')
+      // Пропущенные из-за 1С - тоже первыми, по именам: их надо отметить и отправить ещё раз (Андрей 18.12).
+      + (skipped.length ? 'Не ушли (' + skipped.length + '): ' + skipped.join(', ')
+        + ' - 1С не ответила за 3 попытки; отметьте и нажмите «Отправить» ещё раз. ' : '')
+      + doneLabel + sent + '.';
+    // Ушло, но чат открыт - не «не отправлено» (Алина, 17.12); текст - как LiveOrders::openChatsNote.
+    if (open.length) head += ' Чаты не завершены (' + open.length + '): ' + open.join(', ')
+      + ' - сообщение клиенту ушло, а чат остался открытым; завершите сами, если нужно.';
     var saved = false;
     try { sessionStorage.setItem('liveMsg', head + (bad.length ? ' Не отправлено: ' + bad.join('; ') : '')); saved = true; } catch (x) {}
     var u = new URL(location.href); u.searchParams.set('m', shortMsg(head, bad, saved)); location.replace(u.toString());
@@ -385,8 +414,33 @@ function sendQueue(f, act, doneLabel) {
     fetch(location.pathname + location.search, { method: 'POST', body: fd, credentials: 'same-origin' })
       .then(function (r) { return r.json(); })
       .then(function (j) {
-        if (!j.ok) { bad.push(j.msg || 'ошибка'); i = list.length; step(); return; }
-        sent += j.sent || 0; bad = bad.concat(j.bad || []); i++;
+        if (!j.ok) {
+          // 1С не ответила - тот же клиент ещё раз через паузу (17.12: очередь встала на 10-м из ~30).
+          if (j.retry && tries < 2) {
+            tries++;
+            progress(f, '1С не ответила, повторяю через 15 с (попытка ' + (tries + 1) + ' из 3)… не закрывайте окно');
+            setTimeout(step, 15000);
+            return;
+          }
+          if (j.retry) {
+            // 3 попытки не помогли - этого пропускаем и идём дальше, в итоге назовём (Андрей 18.12).
+            tries = 0; streak++; skipped.push('«' + label(c) + '»');
+            if (streak < 2) { i++; step(); return; }
+            // Два подряд - 1С лежит: не ждать по 3 минуты на каждого, встать и сказать, скольким не ушло.
+            lost = 'Остановилось: 1С не отвечает - два трека подряд не ушли за 3 попытки. Им и остальным'
+              + ' не отправлялось всего ' + (skipped.length + list.length - i - 1)
+              + ' - нажмите «Отправить» ещё раз позже; кому уже ушло, окно второй раз не отправит.';
+            skipped = [];
+            i = list.length; step(); return;
+          }
+          // Встала - так и пишем: на ком и скольким не ушло (17.12: «Не отправлено: 1С» читали как «не ушёл один»).
+          var left = list.length - i;
+          lost = 'Остановилось на «' + label(c) + '»: ' + (j.msg || 'ошибка') + '. Ему и остальным (всего ' + left
+            + ') не отправлялось - нажмите «Отправить» ещё раз; кому уже ушло, окно второй раз не отправит.';
+          i = list.length; step(); return;
+        }
+        tries = 0; streak = 0;
+        sent += j.sent || 0; bad = bad.concat(j.bad || []); open = open.concat(j.open || []); i++;
         if (j.sent) setTimeout(step, pause()); else step();
       })
       .catch(function () {
@@ -481,6 +535,13 @@ var pok = document.getElementById('pickok');
 if (pok) pok.addEventListener('click', function (e) {
   e.preventDefault();
   picks().forEach(function (c) { if (c.dataset.ok === '1') c.checked = true; });
+  upd();
+});
+// То же за 3 дня: вчерашние, которые не дослали (18.12, Аида).
+var prc = document.getElementById('pickrecent');
+if (prc) prc.addEventListener('click', function (e) {
+  e.preventDefault();
+  picks().forEach(function (c) { if (c.dataset.recent === '1') c.checked = true; });
   upd();
 });
 var tf = document.getElementById('tf');
@@ -754,20 +815,102 @@ document.querySelectorAll('.dlvbox').forEach(function (box) {
     });
   });
 });
-// Excel для post-blank: отмеченные клиенты с Казпочтой из формы доставки (27.10).
-var pbx = document.getElementById('pbx');
-if (pbx) pbx.addEventListener('click', function () {
+/** Скрытая форма: отправить поля и перейти на страницу ответа. */
+function postForm(url, fields) {
+  var f = document.createElement('form');
+  f.method = 'post'; f.action = url;
+  fields.forEach(function (p) {
+    var i = document.createElement('input'); i.type = 'hidden'; i.name = p[0]; i.value = p[1]; f.appendChild(i);
+  });
+  document.body.appendChild(f);
+  f.submit();
+}
+/** Отмеченные клиенты с готовым адресом Казпочты; кто не войдёт и почему - сразу. null - передумали. */
+function postReady(what, ask) {
   var keys = Array.prototype.map.call(document.querySelectorAll('.pick:checked'), function (c) { return c.closest('tr').dataset.key; });
-  if (!keys.length) { alert('Отметьте клиентов галочками.'); return; }
-  // Кто не войдёт в файл и почему - сразу, а не пустым бланком и пропавшими посылками.
+  if (!keys.length) { alert('Отметьте клиентов галочками.'); return null; }
   var out = [];
   var ready = Array.prototype.filter.call(document.querySelectorAll('.pick:checked'), function (c) {
     var tr = c.closest('tr');
     if (tr.dataset.pb) { out.push(tr.dataset.label + ' - ' + tr.dataset.pb); }
     return !tr.dataset.pb;
   }).length;
-  if (!ready) { alert('В файл некого включить. Причины:\n' + out.join('\n')); return; }
-  if (out.length && !confirm('В файл войдут: ' + ready + '. Не войдут:\n' + out.join('\n') + '\n\nСкачать файл?')) { return; }
+  if (!ready) { alert(what + ' делать некому. Причины:\n' + out.join('\n')); return null; }
+  if (out.length && !confirm('Войдут: ' + ready + '. Не войдут:\n' + out.join('\n') + '\n\n' + ask)) { return null; }
+  return keys;
+}
+// Бланки Казпочты прямо из окна (21.12): строки уходят на вкладку «Бланки», там их проверяют и создают.
+var blgo = document.getElementById('blgo');
+if (blgo) blgo.addEventListener('click', function () {
+  var w = document.getElementById('who');
+  if (!w || !w.value.trim()) { alert('Впишите сверху, кто делает бланки.'); if (w) w.focus(); return; }
+  var keys = postReady('Бланки', 'Перейти к бланкам?');
+  if (!keys) { return; }
+  blgo.disabled = true;
+  postForm('?v=blanks', [['csrf', blgo.dataset.csrf], ['v', 'blanks'], ['act', 'bl_cards'], ['who', w.value.trim()],
+    ['d', document.querySelector('[name=d][type=hidden]').value]].concat(keys.map(function (k) { return ['k[]', k]; })));
+});
+// Вкладка «Бланки»: создание по одному, чтобы обрыв касался одного бланка; второй раз сервер бланк не создаст.
+var blbar = document.getElementById('blbar');
+if (blbar) (function () {
+  var wEl = document.getElementById('who'), make = document.getElementById('blmake');
+  function name() {
+    if (!wEl || !wEl.value.trim()) { alert('Впишите сверху, кто делает бланки.'); if (wEl) wEl.focus(); return ''; }
+    return wEl.value.trim();
+  }
+  document.querySelectorAll('button.blvoid').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var n = name();
+      if (!n) return;
+      if (!confirm(b.dataset.track ? 'Убрать бланк ' + b.dataset.track + '? Трек уйдёт и с вкладки «Трек-коды». Напечатанный бланк выбросьте.'
+        : 'Убрать строку из партии?')) return;
+      postForm('?v=blanks', [['csrf', blbar.dataset.csrf], ['v', 'blanks'], ['act', 'bl_void'], ['who', n], ['b', blbar.dataset.b], ['id', b.dataset.id]]);
+    });
+  });
+  if (make) make.addEventListener('click', function () {
+    var n = name();
+    if (!n) return;
+    var rows = Array.prototype.slice.call(document.querySelectorAll('tr[data-todo="1"]')), i = 0, ok = 0, bad = 0, stop = '';
+    document.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
+    window.liveBusy = true;
+    var ask = function (e) { e.preventDefault(); e.returnValue = ''; };
+    window.addEventListener('beforeunload', ask);
+    function finish() {
+      window.removeEventListener('beforeunload', ask);
+      var u = new URL(location.href);
+      u.searchParams.set('v', 'blanks'); u.searchParams.set('b', blbar.dataset.b);
+      u.searchParams.set('m', (stop || bad ? '⚠ ' : '') + (stop ? 'Остановилось: ' + stop + ' ' : '') + 'Создано бланков: ' + ok + '.'
+        + (bad ? ' Не создано: ' + bad + ' - причина в строке.' : '') + (stop && rows.length > i ? ' Осталось: ' + (rows.length - i) + '.' : ''));
+      location.replace(u.toString());
+    }
+    (function step() {
+      if (stop || i >= rows.length) { finish(); return; }
+      var tr = rows[i], cell = tr.querySelector('.blst'), fd = new FormData();
+      [['csrf', blbar.dataset.csrf], ['v', 'blanks'], ['act', 'bl_make'], ['ajax', '1'], ['who', n], ['id', tr.dataset.id]]
+        .forEach(function (p) { fd.append(p[0], p[1]); });
+      make.textContent = 'Создаю: ' + (i + 1) + ' из ' + rows.length + '… не закрывайте окно';
+      cell.textContent = 'создаётся…';
+      fetch('?v=blanks', { method: 'POST', body: fd, credentials: 'same-origin' })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          cell.textContent = j.ok ? j.track : (j.msg || 'ошибка');
+          if (j.ok) { ok++; i++; }
+          else if (j.stop || j.track === undefined) { stop = j.msg || 'ошибка.'; }   // ключ или устаревшая страница: дальше будет то же
+          else { bad++; i++; }
+          step();
+        })
+        .catch(function () {
+          stop = 'нет связи на «' + tr.dataset.label + '». Нажмите «Создать бланки» ещё раз: второй бланк тому же клиенту не появится.';
+          step();
+        });
+    })();
+  });
+})();
+// Excel для post-blank: отмеченные клиенты с Казпочтой из формы доставки (27.10).
+var pbx = document.getElementById('pbx');
+if (pbx) pbx.addEventListener('click', function () {
+  var keys = postReady('Файл', 'Скачать файл?');
+  if (!keys) { return; }
   var u = new URL(location.href);
   ['m', 'join', 'export', 'stamp', 'k[]'].forEach(function (k) { u.searchParams.delete(k); });
   u.searchParams.set('postblank', '1');

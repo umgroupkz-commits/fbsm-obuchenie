@@ -120,7 +120,7 @@
 </style>
 <link rel="stylesheet" href="tren.css">
 </head>
-<body data-at="12:08" data-poll="20000">
+<body data-at="13:10" data-poll="20000">
 <div class="wrap" id="top">
 <div id="upd" hidden><span id="updTxt">Есть изменения: новые заказы или ответы.</span>
   <button type="button" id="updNow">Обновить</button></div>
@@ -140,7 +140,7 @@
   <a class="" href="holds.html" id="tabHolds">📦 Отложки: 1</a>
   <a class="" href="tracks.html">📮 Трек-коды</a>
   <a class="" href="pickup.html">🏬 Самовывоз</a>
-  <span class="hint" id="fresh">данные на 12:08</span>
+  <a class="" href="blanks.html">🏷 Бланки</a>  <span class="hint" id="fresh">данные на 13:10</span>
 </div>
 
 
@@ -301,7 +301,7 @@
   <button type="button" class="dlvbtn" id="dlvpost">📮 Доставка</button>
   <button type="button" class="dlvbtn" id="dlvclr" title="Снять самовывоз и доставку у отмеченных">✕ Убрать способ</button>
   <button type="button" class="dlvbtn" id="pbx" title="Файл по шаблону post-blank.com: отмеченные клиенты с готовым адресом Казпочты. Кто не вошёл - кнопка скажет">⬇ Excel для post-blank</button>
-  <button type="submit" name="act" value="close_chats" title="Диалог в Битриксе завершится, чат и история останутся">✅ Завершить чаты</button>
+  <button type="button" class="dlvbtn" id="blgo" data-csrf="09b7d6d4cbe36db173f87ea45bd9135666b442a10f3c633922d3cac27d942c0f" title="Бланки с трек-кодами для отмеченных клиентов с готовым адресом Казпочты">🏷 Бланки Казпочты</button>  <button type="submit" name="act" value="close_chats" title="Диалог в Битриксе завершится, чат и история останутся">✅ Завершить чаты</button>
   <a href="#" class="hint" id="pickready" title="Поставить галочки всем, кому сообщение ещё не уходило и номер найден">☑ выбрать всех, кому можно отправить (3)</a>
   <span class="hint" id="n">Выбрано: 0</span>
   <span class="calc" title="Как в WhatsApp Business: наберите 7395+2000 — сумма посчитается, «копировать» даст строку для клиента">
@@ -641,12 +641,19 @@ function sendQueue(f, act, doneLabel) {
   var base = new FormData(f);
   list.forEach(function (c) { base.delete(c.name); });
   base.set('act', act); base.set('ajax', '1');
-  var sent = 0, bad = [], i = 0, lost = '';
+  var sent = 0, bad = [], open = [], i = 0, lost = '', tries = 0, skipped = [], streak = 0;
   var label = function (c) { var tr = c.closest('tr'); return (tr && tr.dataset.label) || c.name; };
   f.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
   function finish() {
     // «На ком оборвалось» — первым: длинный список причин раньше отрезал его (сверка 17.10, Д3).
-    var head = (lost ? lost.trim() + ' ' : '') + doneLabel + sent + '.';
+    var head = (lost ? lost.trim() + ' ' : '')
+      // Пропущенные из-за 1С - тоже первыми, по именам: их надо отметить и отправить ещё раз (Андрей 18.12).
+      + (skipped.length ? 'Не ушли (' + skipped.length + '): ' + skipped.join(', ')
+        + ' - 1С не ответила за 3 попытки; отметьте и нажмите «Отправить» ещё раз. ' : '')
+      + doneLabel + sent + '.';
+    // Ушло, но чат открыт - не «не отправлено» (Алина, 17.12); текст - как LiveOrders::openChatsNote.
+    if (open.length) head += ' Чаты не завершены (' + open.length + '): ' + open.join(', ')
+      + ' - сообщение клиенту ушло, а чат остался открытым; завершите сами, если нужно.';
     var saved = false;
     try { sessionStorage.setItem('liveMsg', head + (bad.length ? ' Не отправлено: ' + bad.join('; ') : '')); saved = true; } catch (x) {}
     var u = new URL(location.href); u.searchParams.set('m', shortMsg(head, bad, saved)); location.replace(u.toString());
@@ -661,8 +668,33 @@ function sendQueue(f, act, doneLabel) {
     fetch(location.pathname + location.search, { method: 'POST', body: fd, credentials: 'same-origin' })
       .then(function (r) { return r.json(); })
       .then(function (j) {
-        if (!j.ok) { bad.push(j.msg || 'ошибка'); i = list.length; step(); return; }
-        sent += j.sent || 0; bad = bad.concat(j.bad || []); i++;
+        if (!j.ok) {
+          // 1С не ответила - тот же клиент ещё раз через паузу (17.12: очередь встала на 10-м из ~30).
+          if (j.retry && tries < 2) {
+            tries++;
+            progress(f, '1С не ответила, повторяю через 15 с (попытка ' + (tries + 1) + ' из 3)… не закрывайте окно');
+            setTimeout(step, 15000);
+            return;
+          }
+          if (j.retry) {
+            // 3 попытки не помогли - этого пропускаем и идём дальше, в итоге назовём (Андрей 18.12).
+            tries = 0; streak++; skipped.push('«' + label(c) + '»');
+            if (streak < 2) { i++; step(); return; }
+            // Два подряд - 1С лежит: не ждать по 3 минуты на каждого, встать и сказать, скольким не ушло.
+            lost = 'Остановилось: 1С не отвечает - два трека подряд не ушли за 3 попытки. Им и остальным'
+              + ' не отправлялось всего ' + (skipped.length + list.length - i - 1)
+              + ' - нажмите «Отправить» ещё раз позже; кому уже ушло, окно второй раз не отправит.';
+            skipped = [];
+            i = list.length; step(); return;
+          }
+          // Встала - так и пишем: на ком и скольким не ушло (17.12: «Не отправлено: 1С» читали как «не ушёл один»).
+          var left = list.length - i;
+          lost = 'Остановилось на «' + label(c) + '»: ' + (j.msg || 'ошибка') + '. Ему и остальным (всего ' + left
+            + ') не отправлялось - нажмите «Отправить» ещё раз; кому уже ушло, окно второй раз не отправит.';
+          i = list.length; step(); return;
+        }
+        tries = 0; streak = 0;
+        sent += j.sent || 0; bad = bad.concat(j.bad || []); open = open.concat(j.open || []); i++;
         if (j.sent) setTimeout(step, pause()); else step();
       })
       .catch(function () {
@@ -757,6 +789,13 @@ var pok = document.getElementById('pickok');
 if (pok) pok.addEventListener('click', function (e) {
   e.preventDefault();
   picks().forEach(function (c) { if (c.dataset.ok === '1') c.checked = true; });
+  upd();
+});
+// То же за 3 дня: вчерашние, которые не дослали (18.12, Аида).
+var prc = document.getElementById('pickrecent');
+if (prc) prc.addEventListener('click', function (e) {
+  e.preventDefault();
+  picks().forEach(function (c) { if (c.dataset.recent === '1') c.checked = true; });
   upd();
 });
 var tf = document.getElementById('tf');
@@ -1030,20 +1069,102 @@ document.querySelectorAll('.dlvbox').forEach(function (box) {
     });
   });
 });
-// Excel для post-blank: отмеченные клиенты с Казпочтой из формы доставки (27.10).
-var pbx = document.getElementById('pbx');
-if (pbx) pbx.addEventListener('click', function () {
+/** Скрытая форма: отправить поля и перейти на страницу ответа. */
+function postForm(url, fields) {
+  var f = document.createElement('form');
+  f.method = 'post'; f.action = url;
+  fields.forEach(function (p) {
+    var i = document.createElement('input'); i.type = 'hidden'; i.name = p[0]; i.value = p[1]; f.appendChild(i);
+  });
+  document.body.appendChild(f);
+  f.submit();
+}
+/** Отмеченные клиенты с готовым адресом Казпочты; кто не войдёт и почему - сразу. null - передумали. */
+function postReady(what, ask) {
   var keys = Array.prototype.map.call(document.querySelectorAll('.pick:checked'), function (c) { return c.closest('tr').dataset.key; });
-  if (!keys.length) { alert('Отметьте клиентов галочками.'); return; }
-  // Кто не войдёт в файл и почему - сразу, а не пустым бланком и пропавшими посылками.
+  if (!keys.length) { alert('Отметьте клиентов галочками.'); return null; }
   var out = [];
   var ready = Array.prototype.filter.call(document.querySelectorAll('.pick:checked'), function (c) {
     var tr = c.closest('tr');
     if (tr.dataset.pb) { out.push(tr.dataset.label + ' - ' + tr.dataset.pb); }
     return !tr.dataset.pb;
   }).length;
-  if (!ready) { alert('В файл некого включить. Причины:\n' + out.join('\n')); return; }
-  if (out.length && !confirm('В файл войдут: ' + ready + '. Не войдут:\n' + out.join('\n') + '\n\nСкачать файл?')) { return; }
+  if (!ready) { alert(what + ' делать некому. Причины:\n' + out.join('\n')); return null; }
+  if (out.length && !confirm('Войдут: ' + ready + '. Не войдут:\n' + out.join('\n') + '\n\n' + ask)) { return null; }
+  return keys;
+}
+// Бланки Казпочты прямо из окна (21.12): строки уходят на вкладку «Бланки», там их проверяют и создают.
+var blgo = document.getElementById('blgo');
+if (blgo) blgo.addEventListener('click', function () {
+  var w = document.getElementById('who');
+  if (!w || !w.value.trim()) { alert('Впишите сверху, кто делает бланки.'); if (w) w.focus(); return; }
+  var keys = postReady('Бланки', 'Перейти к бланкам?');
+  if (!keys) { return; }
+  blgo.disabled = true;
+  postForm('?v=blanks', [['csrf', blgo.dataset.csrf], ['v', 'blanks'], ['act', 'bl_cards'], ['who', w.value.trim()],
+    ['d', document.querySelector('[name=d][type=hidden]').value]].concat(keys.map(function (k) { return ['k[]', k]; })));
+});
+// Вкладка «Бланки»: создание по одному, чтобы обрыв касался одного бланка; второй раз сервер бланк не создаст.
+var blbar = document.getElementById('blbar');
+if (blbar) (function () {
+  var wEl = document.getElementById('who'), make = document.getElementById('blmake');
+  function name() {
+    if (!wEl || !wEl.value.trim()) { alert('Впишите сверху, кто делает бланки.'); if (wEl) wEl.focus(); return ''; }
+    return wEl.value.trim();
+  }
+  document.querySelectorAll('button.blvoid').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var n = name();
+      if (!n) return;
+      if (!confirm(b.dataset.track ? 'Убрать бланк ' + b.dataset.track + '? Трек уйдёт и с вкладки «Трек-коды». Напечатанный бланк выбросьте.'
+        : 'Убрать строку из партии?')) return;
+      postForm('?v=blanks', [['csrf', blbar.dataset.csrf], ['v', 'blanks'], ['act', 'bl_void'], ['who', n], ['b', blbar.dataset.b], ['id', b.dataset.id]]);
+    });
+  });
+  if (make) make.addEventListener('click', function () {
+    var n = name();
+    if (!n) return;
+    var rows = Array.prototype.slice.call(document.querySelectorAll('tr[data-todo="1"]')), i = 0, ok = 0, bad = 0, stop = '';
+    document.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
+    window.liveBusy = true;
+    var ask = function (e) { e.preventDefault(); e.returnValue = ''; };
+    window.addEventListener('beforeunload', ask);
+    function finish() {
+      window.removeEventListener('beforeunload', ask);
+      var u = new URL(location.href);
+      u.searchParams.set('v', 'blanks'); u.searchParams.set('b', blbar.dataset.b);
+      u.searchParams.set('m', (stop || bad ? '⚠ ' : '') + (stop ? 'Остановилось: ' + stop + ' ' : '') + 'Создано бланков: ' + ok + '.'
+        + (bad ? ' Не создано: ' + bad + ' - причина в строке.' : '') + (stop && rows.length > i ? ' Осталось: ' + (rows.length - i) + '.' : ''));
+      location.replace(u.toString());
+    }
+    (function step() {
+      if (stop || i >= rows.length) { finish(); return; }
+      var tr = rows[i], cell = tr.querySelector('.blst'), fd = new FormData();
+      [['csrf', blbar.dataset.csrf], ['v', 'blanks'], ['act', 'bl_make'], ['ajax', '1'], ['who', n], ['id', tr.dataset.id]]
+        .forEach(function (p) { fd.append(p[0], p[1]); });
+      make.textContent = 'Создаю: ' + (i + 1) + ' из ' + rows.length + '… не закрывайте окно';
+      cell.textContent = 'создаётся…';
+      fetch('?v=blanks', { method: 'POST', body: fd, credentials: 'same-origin' })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          cell.textContent = j.ok ? j.track : (j.msg || 'ошибка');
+          if (j.ok) { ok++; i++; }
+          else if (j.stop || j.track === undefined) { stop = j.msg || 'ошибка.'; }   // ключ или устаревшая страница: дальше будет то же
+          else { bad++; i++; }
+          step();
+        })
+        .catch(function () {
+          stop = 'нет связи на «' + tr.dataset.label + '». Нажмите «Создать бланки» ещё раз: второй бланк тому же клиенту не появится.';
+          step();
+        });
+    })();
+  });
+})();
+// Excel для post-blank: отмеченные клиенты с Казпочтой из формы доставки (27.10).
+var pbx = document.getElementById('pbx');
+if (pbx) pbx.addEventListener('click', function () {
+  var keys = postReady('Файл', 'Скачать файл?');
+  if (!keys) { return; }
   var u = new URL(location.href);
   ['m', 'join', 'export', 'stamp', 'k[]'].forEach(function (k) { u.searchParams.delete(k); });
   u.searchParams.set('postblank', '1');
