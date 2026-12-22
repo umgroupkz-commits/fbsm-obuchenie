@@ -426,6 +426,14 @@ let _grafik = {}, _kist = null;
 let _kistVid = 'full';
 const UD_SINIY = '#2563EB';
 const udZnachok = () => '<span aria-hidden="true" style="display:inline-block;min-width:26px;height:22px;padding:0 4px;border-radius:4px;color:#fff;font-size:11px;font-weight:600;line-height:22px;text-align:center;margin-right:8px;vertical-align:middle;background:'+UD_SINIY+'">Уд</span>';
+// Время смены (боевая SCH_VREMYA, 22.12.2026): полоска с буквой сверху клетки. Только метка: вид дня, заливка и зарплата не меняются, 12 часов - обычная полная смена.
+const UCH_VREMYA = [
+  {code:'den',btn:'Дн',bukva:'Д',name:'дневная смена',bg:'#F2C200',col:'#3A2C00'},
+  {code:'vecher',btn:'Веч',bukva:'В',name:'вечерняя смена',bg:'#1F5FD6',col:'#fff'},
+  {code:'12ch',btn:'12ч',bukva:'12',name:'смена 12 часов',bg:'#C62828',col:'#fff'}];
+let _vremya = {}, _kistVr = '';   // время по клеткам и выбранное в кисти ('' - не выбрано: мазок время не трогает)
+const uchVr = c => UCH_VREMYA.find(v=>v.code===c)||null;
+const uchVrZnachok = v => '<span class="sch-vdot" style="background:'+v.bg+';color:'+v.col+'">'+v.bukva+'</span>';
 let _gost = false, _podpis = false;   // гость в графике и подпись графика — у руководителя АХО
 window.pgSchedule = function(){
   nav('pgSchedule'); setTitle('График смен'); setBadge('');
@@ -473,7 +481,11 @@ window.pgSchedule = function(){
         + '<button class="sch-opt'+(_kistVid==='full'?' sel':'')+'" onclick="uchKistVid(\'full\')">Полная смена</button>'
         + '<button class="sch-opt">Полсмены</button>'
         + '<button class="sch-opt'+(_kistVid==='remote'?' sel':'')+'" id="uch-kist-ud" onclick="uchKistVid(\'remote\')"><span class="sch-dot" style="background:'+UD_SINIY+'"></span>Удалённая работа</button>'
-        + '<button class="sch-opt">🧽 Стереть день</button></div>';
+        + '<button class="sch-opt">🧽 Стереть день</button></div>'
+        + '<div class="fl">Время смены</div><div class="sch-opts">'
+        + UCH_VREMYA.concat([{code:'net',btn:'Без времени'}]).map(v=>'<button class="sch-opt'+(_kistVr===v.code?' sel':'')+'" id="uch-vr-'+v.code+'" '
+          + 'onclick="uchKistVr(\''+v.code+'\')">'+(v.bg?uchVrZnachok(v):'')+v.btn+'</button>').join('')
+        + '</div>';
     }
   }
   h += '<div class="sch-wrap"><table class="sch"><thead><tr><th class="sch-name">Сотрудник</th>';
@@ -489,9 +501,11 @@ window.pgSchedule = function(){
       const k=u.id+'|'+d, chasy=u.id==='run1'?RUN_CHASY[d]:null, den='2026-09-'+String(d).padStart(2,'0'),
         ud=svoya(u)&&_udal[den] ? true : _grafik[k]==='remote', est=!!_grafik[k]||!!chasy||ud;
       if(est) pl++;
-      row += '<td class="sch-day"><div class="sch-cell'+(est?'':' noplan')+'" '
+      const vr = est && !ud && !chasy ? uchVr(_vremya[k]) : null;
+      row += '<td class="sch-day"><div class="sch-cell'+(est?'':' noplan')+(vr?' sch-sv':'')+'" '
           + (mozhet?('onclick="uchKletka(\''+u.id+'\','+d+')"'):svoya(u)?('onclick="uchUdalOkno(\''+den+'\')"'):'')
-          + '><div class="sch-p" style="'+(est?'background:'+(ud?UD_SINIY:'#A32D2D')+';color:#fff':'color:var(--muted)')
+          + '>'+(vr?'<div class="sch-v" title="'+vr.name+'" style="background:'+vr.bg+';color:'+vr.col+'">'+vr.bukva+'</div>':'')
+          + '<div class="sch-p" style="'+(est?'background:'+(ud?UD_SINIY:'#A32D2D')+';color:#fff':'color:var(--muted)')
           + (chasy?';font-size:11px'+(chasy.t[0]==='⏳'?';box-shadow:inset 0 0 0 2px #F5B700':''):'')+'">'
           // У смены по кнопке в клетке только часы, без кода точки: точку видно по цвету.
           + (chasy?chasy.t:(est?(ud?'Уд':'АТ'):''))+'</div><div class="sch-f"></div></div></td>';
@@ -510,6 +524,10 @@ window.pgSchedule = function(){
         +'<br>Синий «Уд» - удалённая работа: человек работает не в магазине и не в офисе. Ставится кистью «Удалённая работа», '
         +'сотрудник отмечает её себе сам кнопкой «Отметить удалённую работу». Подтверждается как обычный день его должности, в зарплате - полная смена, '
         +'точку магазина такой день не получает.'
+        +'<br>Время смены - полоска с буквой сверху клетки. Ставится в кисти, блок «Время смены», или в окне дня; снять - «Без времени». '
+        +'Это только метка: вид дня и зарплата не меняются, 12 часов оплачиваются как обычная полная смена.'
+        // каждое название - отдельным узлом: казахский слой берёт его из kk.json боевой
+        +'<br>'+UCH_VREMYA.map(v=>'<span style="display:inline-block;margin:4px 12px 0 0">'+uchVrZnachok(v)+'<span>'+v.name+'</span></span>').join('')
       : ofis ? 'Синий «Уд» - удалённая работа. Отметьте её себе кнопкой «Отметить удалённую работу» или нажмите на свой день. '
         +'Остальное в графике ставит руководитель.'
       : 'Синий «Уд» - удалённая работа. Отметьте её себе кнопкой «Отметить удалённую работу» или нажмите на свой день. '
@@ -520,6 +538,8 @@ window.pgSchedule = function(){
 };
 window.uchKist = function(){ _kist = !_kist; tr.sobytie('act:kist'); pgSchedule(); };
 window.uchKistVid = function(v){ _kistVid = v; pgSchedule(); };
+// Повторное нажатие на выбранное время снимает выбор, как в боевой.
+window.uchKistVr = function(v){ _kistVr = _kistVr===v ? '' : v; pgSchedule(); };
 window.uchTochka = function(){ tr.sobytie('act:tochka'); };
 window.uchGost = function(){ _gost = true; tr.sobytie('act:gost'); pgSchedule(); };
 window.uchPodpis = function(){ _podpis = true; tr.sobytie('act:podpis'); pgSchedule(); };
@@ -551,6 +571,11 @@ window.uchKletka = function(uid,d){
     return;
   }
   _grafik[uid+'|'+d] = _kistVid==='remote' ? 'remote' : true;
+  // Время пишем, только когда его выбрали в кисти; у удалённого дня его не ставим.
+  if(_kistVr && _kistVid!=='remote'){
+    if(_kistVr==='net') delete _vremya[uid+'|'+d];
+    else { _vremya[uid+'|'+d] = _kistVr; tr.sobytie('act:vremya_smeny'); }
+  }
   if(_kistVid==='remote') tr.sobytie('act:udalenka_kist');
   tr.sobytie('act:smena:'+Object.keys(_grafik).length);
   pgSchedule();
@@ -4473,6 +4498,11 @@ manager:[
   txt:['Клетка красится сразу, сохранение уходит фоном — поэтому сорок пять дней '
       +'ставятся быстро.'],
   zad:'Поставьте четыре смены — щёлкните по четырём дням.'},
+ {t:'Время смены', cel:'act:vremya_smeny',
+  txt:['У смены можно отметить время: «Дн» - дневная, «Веч» - вечерняя, «12ч» - 12 часов. '
+      +'В клетке появится полоска с буквой: жёлтая Д, синяя В, красная 12. Снять время - «Без времени».',
+       'Это только метка для глаз: вид дня и зарплата не меняются, 12 часов оплачиваются как обычная полная смена.'],
+  zad:'В кисти, в блоке «Время смены», выберите «Дн» и щёлкните по дню.', tyk:'#uch-vr-den'},
  {t:'Начисление', otkryt:'pgPayroll', cel:'page:pgPayroll',
   txt:['Здесь видно, из чего сложилась зарплата каждого. Две кнопки в строке: '
       +'💵 корректировка и 🖨️ квиток.',
