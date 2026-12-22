@@ -178,9 +178,11 @@ a.btn{text-decoration:none}
 .rolnaz{align-self:flex-start;font-family:var(--head);font-weight:700;font-size:17px;border:3px solid var(--print);border-radius:999px;padding:3px 12px 4px;margin:4px 0 8px}
 #dlya{margin:2px 0 14px}
 .vremya{font-size:15px;margin:10px 0 0}
-.vybor{display:grid;gap:4px;margin:14px 0 0;padding-top:12px;border-top:2px dashed var(--print)}
-.vybor label{font-family:var(--head);font-weight:700;font-size:17px}
-.vybor select{box-sizing:border-box;width:100%;min-height:48px;border:3px solid var(--print);border-radius:12px;font:17px/1.2 var(--text);padding:0 12px;background:var(--bg);color:var(--ink)}
+/* выбор должности: только ссылка руководителя и главный администратор, стоит над каждым экраном */
+.vybor{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:8px 0 4px;padding-bottom:10px;border-bottom:2px dashed var(--print)}
+.vybor label{flex:none;font-family:var(--head);font-weight:700;font-size:17px}
+.vybor .zerr{flex:1 0 100%;font-size:15px}
+.vybor select{box-sizing:border-box;flex:1 1 180px;width:100%;min-height:48px;border:3px solid var(--print);border-radius:12px;font:17px/1.2 var(--text);padding:0 12px;background:var(--bg);color:var(--ink)}
 .vybor select:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -194,6 +196,8 @@ a.btn{text-decoration:none}
       <button type="button" data-lang="kk" aria-pressed="false">Қаз</button>
     </div>
   </div>
+
+  <div class="vybor" id="vybor" hidden><label for="vsel" data-t="vyborH"></label><select id="vsel"></select><p class="zerr" id="verr" role="alert" data-u="smenaNet" hidden></p></div>
 
   <section class="screen" id="s0">
     <h1 data-u="h"></h1>
@@ -256,7 +260,6 @@ a.btn{text-decoration:none}
     </div>
     <p class="vremya" data-t="s1.vremya"></p>
     <p class="kto" id="ktobox"><span id="kto"></span><button class="linkbtn" type="button" id="nevy" data-u="nevy"></button></p>
-    <div class="vybor" id="vybor" hidden><label for="vsel" data-t="vyborH"></label><select id="vsel"></select></div>
   </section>
 
   <section class="screen" id="s2" hidden>
@@ -448,7 +451,8 @@ var UI = {
     fail: "Знакомство не открылось. Нажмите «Войти» ещё раз.",
     kto: "Вы вошли как {imya}.", nevy: "Не вы? Войти другим", lang: "Язык",
     ssylkaNet: "Ссылка не работает: её заменили или скопировали не целиком. Попросите новую у того, кто её прислал.",
-    ssylkaSboy: "Знакомство не открылось. Проверьте интернет и нажмите «Открыть ещё раз».", eshche: "Открыть ещё раз"
+    ssylkaSboy: "Знакомство не открылось. Проверьте интернет и нажмите «Открыть ещё раз».", eshche: "Открыть ещё раз",
+    smenaNet: "Должность не переключилась. Проверьте интернет и выберите её ещё раз."
   },
   kk: {
     h: "FBSM-мен танысу", p: "FBSM бағдарламасындағы атыңызбен және құпиясөзіңізбен кіріңіз.",
@@ -461,7 +465,8 @@ var UI = {
     fail: "Танысу ашылмады. «Кіру» батырмасын қайта басыңыз.",
     kto: "Сіз {imya} ретінде кірдіңіз.", nevy: "Сіз емессіз бе? Басқа атпен кіру", lang: "Тіл",
     ssylkaNet: "Сілтеме жұмыс істемейді: ол ауыстырылған немесе толық көшірілмеген. Сілтемені жіберген адамнан жаңасын сұраңыз.",
-    ssylkaSboy: "Танысу ашылмады. Интернетті тексеріп, «Қайта ашу» батырмасын басыңыз.", eshche: "Қайта ашу"
+    ssylkaSboy: "Танысу ашылмады. Интернетті тексеріп, «Қайта ашу» батырмасын басыңыз.", eshche: "Қайта ашу",
+    smenaNet: "Лауазым ауыспады. Интернетті тексеріп, оны қайта таңдаңыз."
   }
 };
 var T = null, GR = null, TOK = null, KL = null, kstat = "", doshelOtpr = false, vhodIdet = false;
@@ -538,7 +543,7 @@ function vhodPokazat() {
   T = null; GR = null;
   $$(".screen").forEach(function (s) { s.hidden = true; });
   $("#s0").hidden = false;
-  $("#rail").hidden = true;
+  $("#rail").hidden = true; $("#vybor").hidden = true;
   vhodTexts();
   if (!$("#zname option[value]:not([value=''])")) imena();
   $("#zpass").value = "";
@@ -556,17 +561,16 @@ function voiti() {
     otkryt(r.token, false);
   }).catch(function () { zhdat(false); oshibka(ui("net")); });
 }
-function otkryt(token, tiho, nabor) {
+function otkryt(token, tiho) {
   zhdat(true, ui("opening"));
-  return post(API_ZNK, { token: token, d: "otkryt", nabor: nabor }, false).then(function (r) {
+  return post(API_ZNK, { token: token, d: "otkryt" }, false).then(function (r) {
     zhdat(false);
-    if (r && r.ok === true && r.T) { TOK = token; nachat(r, !!nabor); return; }
-    if (nabor) return;
+    if (r && r.ok === true && r.T) { TOK = token; nachat(r); return; }
     if (tiho) { vhodPokazat(); return; }
     if (r && r.parolNuzhen) { oshibka(ui("parol"), true); return; }
     if (r && r.vhod) { oshibka(ui("bad")); return; }
     oshibka(ui("fail"));
-  }).catch(function () { zhdat(false); if (nabor) return; if (tiho) vhodPokazat(); else oshibka(ui("net")); });
+  }).catch(function () { zhdat(false); if (tiho) vhodPokazat(); else oshibka(ui("net")); });
 }
 /* ссылка должности: ни имени, ни пароля; не открылась - говорим почему, на вход паролем не уводим */
 function poSsylke() {
@@ -578,15 +582,19 @@ function poSsylke() {
     $("#kretry").hidden = !!(r && r.ssylka); vhodTexts();
   }).catch(function () { kstat = "ssylkaSboy"; $("#kretry").hidden = false; vhodTexts(); });
 }
-function nachat(r, totZheYazyk) {
+/* smena - выбрали другую должность: язык и экран остаются, чтобы сравнивать одно и то же место */
+function nachat(r, smena) {
+  var bylo = smena ? order[cur] : "";
   GR = r; T = r.T;
-  if (!totZheYazyk && (r.yazyk === "kk" || r.yazyk === "ru")) lang = r.yazyk;
+  if (!smena && (r.yazyk === "kk" || r.yazyk === "ru")) lang = r.yazyk;
   at = 0; seen = 0; chatN = 1; chekN = 0; wxI = -1; pplI = 0; doshelOtpr = false;
   $("#s0").hidden = true; $("#rail").hidden = false;
   texts();
   cur = 0;
   $$(".screen").forEach(function (s) { s.hidden = true; });
-  show(0);
+  // Экранов работы у должностей разное число: нет такого же - первый экран работы.
+  var k = order.indexOf(bylo); if (k < 0 && bylo.charAt(0) === "r") k = order.indexOf("r1");
+  show(Math.max(0, k));
 }
 
 /* ─── общая часть ─── */
@@ -789,7 +797,7 @@ function roliDraw() {
   order = BAZA.concat(ek.map(function (e, i) { return "r" + (i + 1); })).concat(["s13"]);
 }
 
-/* первый экран: для какой должности; по паролю - кто вошёл, главному администратору - выбор любой должности */
+/* первый экран: для какой должности; по паролю - кто вошёл; ссылке руководителя и главному администратору - выбор любой */
 function nachaloDraw() {
   var r = R() || {}, v = $("#vybor"), sel = $("#vsel");
   $("#dlya").textContent = String(g("s1.dlya")).replace("{d}", r.dlya || "");
@@ -802,8 +810,12 @@ function nachaloDraw() {
   }).join("");
 }
 $("#vsel").addEventListener("change", function () {
-  var sel = this; sel.disabled = true;
-  otkryt(TOK, false, sel.value).then(function () { sel.disabled = false; if (GR) sel.value = GR.nabor; });
+  var sel = this, telo = { d: "otkryt", nabor: sel.value };
+  if (KL !== null) telo.k = KL; else telo.token = TOK;
+  sel.disabled = true; $("#verr").hidden = true;
+  post(API_ZNK, telo, false).then(function (r) {
+    if (r && r.ok === true && r.T) nachat(r, true); else $("#verr").hidden = false;
+  }).catch(function () { $("#verr").hidden = false; }).then(function () { sel.disabled = false; if (GR) sel.value = GR.nabor; });
 });
 /* конец: по ссылке - анкета и письмо Битрикс24, по паролю - с какого курса начать. Курс считает сервер по должности. */
 function konecDraw() {
