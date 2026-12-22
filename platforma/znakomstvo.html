@@ -52,6 +52,7 @@ p{margin:0 0 12px}
 .btn[disabled]{opacity:.4;cursor:default}
 .nav{display:grid;grid-template-columns:1fr 1.6fr;gap:10px;margin-top:auto;padding-top:14px}
 button:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+h1[tabindex="-1"]{outline:none} /* фокус на заголовок ставит скрипт для чтения вслух, рамка не нужна */
 
 /* бирка */
 .tag{all:unset;box-sizing:border-box;cursor:pointer;width:100%;overflow-wrap:break-word;border:3px dashed var(--ink);border-radius:8px 16px 16px 8px;padding:9px 12px 10px 30px;position:relative;display:block;background:var(--bg-deep);color:var(--ink)}
@@ -174,11 +175,13 @@ a.btn{text-decoration:none}
 .kto{font-size:15px;margin:12px 0 0;display:flex;flex-wrap:wrap;gap:0 8px;align-items:center}
 .linkbtn{all:unset;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 /* экраны должности */
-.rolnaz{align-self:flex-start;font-family:var(--head);font-weight:700;font-size:17px;border:3px solid var(--print);border-radius:999px;padding:3px 12px 4px;margin:4px 0 0}
-.vybor{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 2px}
-.vybor span{width:100%;font-size:15px}
-.vybor button{all:unset;cursor:pointer;box-sizing:border-box;min-height:44px;padding:0 12px;border:3px solid var(--ink);border-radius:10px;font-family:var(--head);font-weight:700;font-size:17px;display:inline-flex;align-items:center}
-.vybor button[aria-pressed="true"]{background:var(--now);color:var(--now-ink);border-color:var(--print)}
+.rolnaz{align-self:flex-start;font-family:var(--head);font-weight:700;font-size:17px;border:3px solid var(--print);border-radius:999px;padding:3px 12px 4px;margin:4px 0 8px}
+#dlya{margin:2px 0 14px}
+.vremya{font-size:15px;margin:10px 0 0}
+.vybor{display:grid;gap:4px;margin:14px 0 0;padding-top:12px;border-top:2px dashed var(--print)}
+.vybor label{font-family:var(--head);font-weight:700;font-size:17px}
+.vybor select{box-sizing:border-box;width:100%;min-height:48px;border:3px solid var(--print);border-radius:12px;font:17px/1.2 var(--text);padding:0 12px;background:var(--bg);color:var(--ink)}
+.vybor select:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -194,7 +197,11 @@ a.btn{text-decoration:none}
 
   <section class="screen" id="s0">
     <h1 data-u="h"></h1>
-    <p class="lead" data-u="p"></p>
+    <div id="kbox" hidden>
+      <p class="lead" id="kst" role="status"></p>
+      <button class="btn main" type="button" id="kretry" data-u="eshche" hidden></button>
+    </div>
+    <p class="lead" id="zlead" data-u="p"></p>
     <form class="zform" id="zform" novalidate>
       <label for="zname" data-u="name"></label>
       <select id="zname" autocomplete="username"><option value=""></option></select>
@@ -240,13 +247,16 @@ a.btn{text-decoration:none}
       </g>
     </svg>
     <h1 data-t="s1.h"></h1>
+    <p class="rolnaz" id="dlya"></p>
     <p class="lead" data-t="s1.p"></p>
     <p class="lead" data-t="s1.p2"></p>
     <div class="start">
       <button class="btn main" type="button" data-go="ru" data-t="s1.ru"></button>
       <button class="btn alt" type="button" data-go="kk" data-t="s1.kk"></button>
     </div>
-    <p class="kto"><span id="kto"></span><button class="linkbtn" type="button" id="nevy" data-u="nevy"></button></p>
+    <p class="vremya" data-t="s1.vremya"></p>
+    <p class="kto" id="ktobox"><span id="kto"></span><button class="linkbtn" type="button" id="nevy" data-u="nevy"></button></p>
+    <div class="vybor" id="vybor" hidden><label for="vsel" data-t="vyborH"></label><select id="vsel"></select></div>
   </section>
 
   <section class="screen" id="s2" hidden>
@@ -419,8 +429,10 @@ a.btn{text-decoration:none}
 <script>
 {
 /* Знакомство с FBSM. Оболочка без фактов: тексты и ссылку на видео отдаёт функция obuchenie
-   (/api/znakomstvo) только по токену программы FBSM. Вход - тем же именем и паролем, что в программе:
-   api getUsers и login, токен - в sessionStorage этой вкладки (как без «Запомнить меня» в программе). */
+   (/api/znakomstvo), и только один набор - своей должности. Два входа:
+   ?k=<ключ> - ссылка должности: без пароля и имени, её новичок открывает до того, как его завели в программу;
+   без ключа - имя и пароль программы FBSM: api getUsers и login, токен - в sessionStorage этой вкладки
+   (как без «Запомнить меня» в программе), набор сервер берёт по роли. */
 var API_PROG = "https://qeehxcnnuzuwskznhdyg.supabase.co/functions/v1/api?forceFunctionRegion=ap-northeast-2";
 var API_ZNK = "https://qeehxcnnuzuwskznhdyg.supabase.co/functions/v1/obuchenie/api/znakomstvo?forceFunctionRegion=ap-northeast-2";
 var ANON = "sb_publishable_YPJerpA53QDpCgt69qB1Iw_3Ay0CaRY";
@@ -431,10 +443,12 @@ var UI = {
     load: "Загружаем список сотрудников…", noname: "Выберите своё имя в списке.", nopass: "Введите пароль.",
     bad: "Неверное имя или пароль.", net: "Нет связи с сервером. Проверьте интернет и нажмите «Войти» ещё раз.",
     netlist: "Список сотрудников не загрузился. Проверьте интернет и нажмите «Обновить».", retry: "Обновить",
-    parol: "Сначала придумайте свой пароль в программе FBSM: с паролем 1234 знакомство не открывается.", prog: "Открыть программу FBSM",
+    parol: "Сначала придумайте свой пароль в программе FBSM: с временным паролем знакомство не открывается.", prog: "Открыть программу FBSM",
     forgot: "Забыли пароль - напишите директору по развитию.", opening: "Открываем…",
     fail: "Знакомство не открылось. Нажмите «Войти» ещё раз.",
-    kto: "Вы вошли как {imya}.", nevy: "Не вы? Войти другим", lang: "Язык"
+    kto: "Вы вошли как {imya}.", nevy: "Не вы? Войти другим", lang: "Язык",
+    ssylkaNet: "Ссылка не работает: её заменили или скопировали не целиком. Попросите новую у того, кто её прислал.",
+    ssylkaSboy: "Знакомство не открылось. Проверьте интернет и нажмите «Открыть ещё раз».", eshche: "Открыть ещё раз"
   },
   kk: {
     h: "FBSM-мен танысу", p: "FBSM бағдарламасындағы атыңызбен және құпиясөзіңізбен кіріңіз.",
@@ -442,13 +456,15 @@ var UI = {
     load: "Қызметкерлер тізімі жүктеліп жатыр…", noname: "Тізімнен өз атыңызды таңдаңыз.", nopass: "Құпиясөзді енгізіңіз.",
     bad: "Атыңыз немесе құпиясөзіңіз қате.", net: "Сервермен байланыс жоқ. Интернетті тексеріп, «Кіру» батырмасын қайта басыңыз.",
     netlist: "Қызметкерлер тізімі жүктелмеді. Интернетті тексеріп, «Жаңарту» батырмасын басыңыз.", retry: "Жаңарту",
-    parol: "Алдымен FBSM бағдарламасында өз құпиясөзіңізді ойлап табыңыз: 1234 құпиясөзімен танысу ашылмайды.", prog: "FBSM бағдарламасын ашу",
+    parol: "Алдымен FBSM бағдарламасында өз құпиясөзіңізді ойлап табыңыз: уақытша құпиясөзбен танысу ашылмайды.", prog: "FBSM бағдарламасын ашу",
     forgot: "Құпиясөзді ұмытсаңыз, даму жөніндегі директорға жазыңыз.", opening: "Ашып жатырмыз…",
     fail: "Танысу ашылмады. «Кіру» батырмасын қайта басыңыз.",
-    kto: "Сіз {imya} ретінде кірдіңіз.", nevy: "Сіз емессіз бе? Басқа атпен кіру", lang: "Тіл"
+    kto: "Сіз {imya} ретінде кірдіңіз.", nevy: "Сіз емессіз бе? Басқа атпен кіру", lang: "Тіл",
+    ssylkaNet: "Сілтеме жұмыс істемейді: ол ауыстырылған немесе толық көшірілмеген. Сілтемені жіберген адамнан жаңасын сұраңыз.",
+    ssylkaSboy: "Танысу ашылмады. Интернетті тексеріп, «Қайта ашу» батырмасын басыңыз.", eshche: "Қайта ашу"
   }
 };
-var T = null, GR = null, TOK = null, gruppa = "", doshelOtpr = false, vhodIdet = false;
+var T = null, GR = null, TOK = null, KL = null, kstat = "", doshelOtpr = false, vhodIdet = false;
 var lang = "ru", cur = 0, at = 0, seen = 0, chatN = 1, chekN = 0, wxI = -1, pplI = 0;
 var BAZA = ["s1","s2","s3","s4","s5","s6","s7","s8","s9","s10","s11","s12"];
 var order = BAZA.concat(["s13"]);
@@ -466,7 +482,7 @@ function g(path) {
 }
 function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 function rich(s) { return esc(s).replace(/\[\[(.+?)\]\]/g, '<span class="price">$1</span>').replace(/\{\{(.+?)\}\}/g, '<span class="balls">$1</span>'); }
-function R() { return g("roli." + gruppa) || null; }
+function R() { return g("rol") || null; }
 
 /* ─── вход ─── */
 function tokLoad() {
@@ -483,6 +499,7 @@ function vhodTexts() {
   var o = $("#zname option[value='']"); if (o) o.textContent = ui("pick");
   $$(".lang button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.lang === lang); });
   $(".lang").setAttribute("aria-label", ui("lang"));
+  if (KL !== null) $("#kst").textContent = kstat ? ui(kstat) : "";
 }
 function oshibka(t, sProg) {
   var e = $("#zerr");
@@ -539,20 +556,31 @@ function voiti() {
     otkryt(r.token, false);
   }).catch(function () { zhdat(false); oshibka(ui("net")); });
 }
-function otkryt(token, tiho) {
+function otkryt(token, tiho, nabor) {
   zhdat(true, ui("opening"));
-  post(API_ZNK, { token: token, d: "otkryt" }, false).then(function (r) {
+  return post(API_ZNK, { token: token, d: "otkryt", nabor: nabor }, false).then(function (r) {
     zhdat(false);
-    if (r && r.ok === true && r.T) { TOK = token; nachat(r); return; }
+    if (r && r.ok === true && r.T) { TOK = token; nachat(r, !!nabor); return; }
+    if (nabor) return;
     if (tiho) { vhodPokazat(); return; }
     if (r && r.parolNuzhen) { oshibka(ui("parol"), true); return; }
     if (r && r.vhod) { oshibka(ui("bad")); return; }
     oshibka(ui("fail"));
-  }).catch(function () { zhdat(false); if (tiho) vhodPokazat(); else oshibka(ui("net")); });
+  }).catch(function () { zhdat(false); if (nabor) return; if (tiho) vhodPokazat(); else oshibka(ui("net")); });
 }
-function nachat(r) {
-  GR = r; T = r.T; gruppa = r.gruppa || "";
-  if (r.yazyk === "kk" || r.yazyk === "ru") lang = r.yazyk;
+/* ссылка должности: ни имени, ни пароля; не открылась - говорим почему, на вход паролем не уводим */
+function poSsylke() {
+  $("#zform").hidden = true; $("#zlead").hidden = true; $("#kbox").hidden = false; $("#kretry").hidden = true;
+  kstat = "opening"; vhodTexts();
+  post(API_ZNK, { k: KL, d: "otkryt" }, false).then(function (r) {
+    if (r && r.ok === true && r.T) { nachat(r); return; }
+    kstat = r && r.ssylka ? "ssylkaNet" : "ssylkaSboy";
+    $("#kretry").hidden = !!(r && r.ssylka); vhodTexts();
+  }).catch(function () { kstat = "ssylkaSboy"; $("#kretry").hidden = false; vhodTexts(); });
+}
+function nachat(r, totZheYazyk) {
+  GR = r; T = r.T;
+  if (!totZheYazyk && (r.yazyk === "kk" || r.yazyk === "ru")) lang = r.yazyk;
   at = 0; seen = 0; chatN = 1; chekN = 0; wxI = -1; pplI = 0; doshelOtpr = false;
   $("#s0").hidden = true; $("#rail").hidden = false;
   texts();
@@ -588,7 +616,7 @@ function lists() {
     items.forEach(function (it, i) {
       var cls = "";
       if (key === "s11.items") cls = it[2] === "m" ? " m" : " p";
-      var you = key === "s4.items" && (zdes !== null ? i === zdes : it[2] === "you");
+      var you = key === "s4.items" && i === zdes;
       h += (you ? '<li class="you">' : "<li>") + tagHtml(it, i, cls) + "</li>";
     });
     ul.innerHTML = h;
@@ -751,25 +779,45 @@ function roliDraw() {
   var box = $("#roli"), r = R(), ek = (r && r.ekrany) || [], h = "";
   ek.forEach(function (e, i) {
     h += '<section class="screen" id="r' + (i + 1) + '" hidden>';
-    if (i === 0) {
-      h += '<p class="rolnaz">' + esc(r.nazv || "") + "</p>";
-      if (GR && GR.vybor) {
-        var im = g("gruppy") || {};
-        h += '<div class="vybor" role="group" aria-label="' + esc(g("vyborH")) + '"><span>' + esc(g("vyborH")) + "</span>" + (GR.gruppy || []).map(function (k) {
-          return '<button type="button" data-gr="' + esc(k) + '" aria-pressed="' + (k === gruppa) + '">' + esc(im[k] || k) + "</button>";
-        }).join("") + "</div>";
-      }
-    }
+    if (i === 0 && r.nazv) h += '<p class="rolnaz">' + esc(r.nazv) + "</p>";
     h += '<h1 class="mid">' + esc(e.h) + "</h1>" + (e.hint ? '<p class="hint">' + rich(e.hint) + "</p>" : "") + ekranTelo(e) +
       (e.note ? '<p class="note">' + rich(e.note) + "</p>" : "") +
       '<div class="nav"><button class="btn alt" type="button" data-nav="-1">' + esc(g("back")) + '</button><button class="btn main" type="button" data-nav="1">' + esc(g("next")) + "</button></div></section>";
   });
   box.innerHTML = h;
   flipBind(box, null);
-  box.querySelectorAll("[data-gr]").forEach(function (b) {
-    b.addEventListener("click", function () { gruppa = b.dataset.gr; texts(); show(order.indexOf("r1")); });
-  });
   order = BAZA.concat(ek.map(function (e, i) { return "r" + (i + 1); })).concat(["s13"]);
+}
+
+/* первый экран: для какой должности; по паролю - кто вошёл, главному администратору - выбор любой должности */
+function nachaloDraw() {
+  var r = R() || {}, v = $("#vybor"), sel = $("#vsel");
+  $("#dlya").textContent = String(g("s1.dlya")).replace("{d}", r.dlya || "");
+  $("#kto").textContent = KL !== null ? g("s1.neta") : ui("kto").replace("{imya}", (GR && GR.imya) || "");
+  $("#nevy").hidden = KL !== null;
+  v.hidden = !(GR && GR.vybor);
+  if (v.hidden) return;
+  sel.innerHTML = (GR.nabory || []).map(function (n) {
+    return '<option value="' + esc(n.id) + '"' + (n.id === GR.nabor ? " selected" : "") + ">" + esc(n[lang] || n.ru) + "</option>";
+  }).join("");
+}
+$("#vsel").addEventListener("change", function () {
+  var sel = this; sel.disabled = true;
+  otkryt(TOK, false, sel.value).then(function () { sel.disabled = false; if (GR) sel.value = GR.nabor; });
+});
+/* конец: по ссылке - анкета и письмо Битрикс24, по паролю - с какого курса начать. Курс считает сервер по должности. */
+function konecDraw() {
+  var kurs = (GR && GR.kurs) || "", ch, cp;
+  if (KL !== null) {
+    ch = g("s13.chKl");
+    cp = kurs ? String(g("s13.cpKl")).replace("{kurs}", kurs) : g("s13.cpKlBez");
+    $("[data-t='s13.ask']").textContent = g("s13.askKl");
+  } else {
+    ch = kurs ? String(g("s13.ch")).replace("{kurs}", kurs) : g("s13.chBez");
+    cp = kurs ? g("s13.trn") + " " + g("s13.cp") : g("s13.cp");
+  }
+  $("[data-t='s13.ch']").textContent = ch;
+  $("[data-t='s13.cp']").textContent = cp;
 }
 
 function texts() {
@@ -781,12 +829,7 @@ function texts() {
   $$(".lang button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.lang === lang); });
   $(".lang").setAttribute("aria-label", ui("lang"));
   roliDraw();
-  var r = R();
-  // Конец: с какого курса начать. Курс считает сервер по должности; админу - по выбранной группе.
-  var kurs = (GR && (GR.kurs || (GR.kursy && GR.kursy[gruppa]))) || "";
-  $("[data-t='s13.ch']").textContent = kurs ? String(g("s13.ch")).replace("{kurs}", kurs) : g("s13.chBez");
-  $("[data-t='s13.cp']").textContent = kurs ? g("s13.trn") + " " + g("s13.cp") : g("s13.cp");
-  $("#kto").textContent = ui("kto").replace("{imya}", (GR && GR.imya) || "");
+  konecDraw(); nachaloDraw();
   lists(); chatDraw(); stopsDraw(); pplDraw(); chekDraw(); wxDraw();
   var k = order.indexOf(was); cur = k < 0 ? Math.min(cur, order.length - 1) : k;
   var s = document.getElementById(order[cur]); if (s && $("#s0").hidden) s.hidden = false;
@@ -801,9 +844,9 @@ function show(k) {
   s.classList.remove("in"); void s.offsetWidth; s.classList.add("in");
   railDraw();
   if (order[cur] === "s5") update(false);
-  if (order[cur] === "s13" && !doshelOtpr && TOK) {
+  if (order[cur] === "s13" && !doshelOtpr && (KL !== null || TOK)) {
     doshelOtpr = true;
-    post(API_ZNK, { token: TOK, d: "doshel", yazyk: lang }, false).catch(function () { doshelOtpr = false; });
+    post(API_ZNK, KL !== null ? { k: KL, d: "doshel" } : { token: TOK, d: "doshel", yazyk: lang }, false).catch(function () { doshelOtpr = false; });
   }
   var h = s.querySelector("h1"); if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
   window.scrollTo(0, 0);
@@ -828,10 +871,15 @@ document.addEventListener("keydown", function (e) {
 $("#zform").addEventListener("submit", function (e) { e.preventDefault(); voiti(); });
 $("#zretry").addEventListener("click", imena);
 
-vhodTexts();
-var est = tokLoad();
-if (est) { $("#zload").hidden = true; otkryt(est, true); }
-else imena();
+$("#kretry").addEventListener("click", poSsylke);
+
+try { KL = new URLSearchParams(location.search).get("k"); } catch (e) {}
+if (KL !== null) poSsylke();
+else {
+  vhodTexts();
+  var est = tokLoad();
+  if (est) { $("#zload").hidden = true; otkryt(est, true); } else imena();
+}
 }
 </script>
 </body>
