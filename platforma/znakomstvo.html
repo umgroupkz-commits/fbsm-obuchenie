@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Знакомство с FBSM</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans+Extra+Condensed:wght@700;800&family=Golos+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --label:#FFFFFF; --print:#000000;
+  --price:#FFE81A; --live:#E0182D; --hudi:#2F5BEA;
+  --head:'Fira Sans Extra Condensed','Arial Narrow',sans-serif;
+  --text:'Golos Text',system-ui,sans-serif;
+  --line:3px solid var(--print);
+  --bg:#FFFFFF; --bg-deep:#ECECEA; --ink:#000000; --now:var(--hudi); --now-ink:#FFFFFF; --focus:var(--hudi);
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font-family:var(--text);font-size:17px;line-height:1.45;-webkit-font-smoothing:antialiased;overflow-x:clip}
+.app{max-width:440px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;gap:12px;min-height:44px}
+.rail{flex:1;position:relative;height:30px}
+.rail:before{content:"";position:absolute;left:0;right:0;top:6px;height:4px;background:var(--ink);border-radius:2px}
+.rail i{position:absolute;top:7px;width:10px;height:14px;margin-left:-5px;border:2.5px solid var(--ink);border-top:0;border-radius:0 0 6px 6px;background:var(--bg)}
+.rail i.done{background:var(--ink)}
+.rail i.now{background:var(--now);height:18px}
+.lang{display:flex;border:3px solid var(--ink);border-radius:10px;overflow:hidden}
+.lang button{all:unset;cursor:pointer;min-width:44px;min-height:44px;display:grid;place-items:center;font-family:var(--head);font-weight:700;font-size:17px;padding:0 6px}
+.lang button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.screen{flex:1;display:flex;flex-direction:column;padding-top:8px}
+.screen[hidden]{display:none}
+.screen.in{animation:in .22s ease-out}
+@keyframes in{from{opacity:0}to{opacity:1}}
+h1{font-family:var(--head);font-weight:800;font-size:44px;line-height:1;margin:6px 0 12px;letter-spacing:-.3px}
+h1.mid{font-size:38px}
+p{margin:0 0 12px}
+.lead{max-width:34ch}
+.hint{font-size:15px;margin:0 0 8px}
+.art{display:block;width:100%;height:auto;margin:0 0 6px}
+#hudiPop{transform-box:fill-box}
+.pop #hudiPop{animation:pop .7s cubic-bezier(.3,1.5,.5,1) .15s both}
+@keyframes pop{from{transform:translateY(70px)}to{transform:translateY(0)}}
+.start{margin-top:auto;display:grid;gap:10px;padding-top:8px}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;min-height:52px;border:3px solid var(--print);border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:var(--head);font-weight:700;font-size:21px;padding:0 18px;text-align:center}
+.btn.main{background:var(--print);color:var(--label)}
+.btn.alt{background:transparent;border-color:var(--ink);color:var(--ink)}
+.btn.small{min-height:44px;font-size:18px}
+.btn:active{transform:translateY(1px)}
+.btn[disabled]{opacity:.4;cursor:default}
+.nav{display:grid;grid-template-columns:1fr 1.6fr;gap:10px;margin-top:auto;padding-top:14px}
+button:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+
+/* бирка */
+.tag{all:unset;box-sizing:border-box;cursor:pointer;width:100%;overflow-wrap:break-word;border:3px dashed var(--ink);border-radius:8px 16px 16px 8px;padding:9px 12px 10px 30px;position:relative;display:block;background:var(--bg-deep);color:var(--ink)}
+.tag:before{content:"";position:absolute;left:9px;top:50%;width:9px;height:9px;margin-top:-6px;border:2.5px solid currentColor;border-radius:50%;background:var(--bg)}
+.tag b{display:block;font-family:var(--head);font-weight:700;font-size:21px;line-height:1.1}
+.tag .q{font-family:var(--head);font-weight:800;font-size:26px;line-height:1}
+.tag .t{display:none;font-size:15px;line-height:1.4;margin-top:3px}
+.tag.open{background:var(--label);border:3px solid var(--print);color:var(--print)}
+.tag.open .q{display:none}
+.tag.open .t{display:block}
+.tag.now{background:var(--now);color:var(--now-ink);border-color:var(--print)}
+.tag.flip{animation:flip .28s ease-out}
+@keyframes flip{0%{transform:rotateX(70deg)}100%{transform:rotateX(0)}}
+.tags{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:10px}
+
+/* экран 5: рельс месяца */
+.month{position:relative;display:grid;grid-template-columns:72px minmax(0,1fr);margin:4px 0 0}
+.pole{position:relative}
+.pole:before{content:"";position:absolute;left:28px;top:10px;bottom:10px;width:6px;background:var(--ink);border-radius:3px}
+.stops{list-style:none;margin:0;padding:0}
+.stop{min-height:104px;display:flex;align-items:center;padding:6px 0}
+.stop .tag{min-height:92px}
+.hanger{position:absolute;left:0;top:0;width:72px;touch-action:none;z-index:1;cursor:grab;border:0;background:none;padding:0}
+.hanger svg{width:66px;height:auto;display:block;margin:4px 0 0 -2px}
+.hanger.snap{transition:transform .25s ease-out}
+
+/* экран 2: видео */
+.video{all:unset;cursor:pointer;display:block;width:100%;position:relative}
+.video video{display:block;width:100%;border:var(--line);border-radius:14px;background:#000}
+.note{font-size:14px;border-left:4px solid var(--ink);padding:2px 0 2px 10px;margin:8px 0}
+
+/* экран 3: переписка */
+.chat{display:grid;gap:10px;margin:2px 0 10px}
+.bub{border:var(--line);border-radius:16px;padding:9px 13px 10px;max-width:88%;background:var(--label);color:var(--print);font-size:16px}
+.bub.q{justify-self:start;border-bottom-left-radius:4px}
+.bub.a{justify-self:end;background:var(--hudi);color:#fff;border-bottom-right-radius:4px}
+.bub small{display:block;font-family:var(--head);font-weight:700;font-size:15px;opacity:.85;margin-bottom:1px}
+.bub.in{animation:bub .25s ease-out}
+@keyframes bub{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+
+/* экран 4: путь короба */
+.route{list-style:none;margin:4px 0 0;padding:0;position:relative}
+.route:before{content:"";position:absolute;left:15px;top:22px;bottom:22px;width:6px;background:var(--ink);border-radius:3px}
+.route li{position:relative;padding:5px 0 5px 42px}
+.route li:before{content:"";position:absolute;left:6px;top:50%;width:18px;height:18px;margin-top:-12px;border:3px solid var(--ink);border-radius:50%;background:var(--bg)}
+.route li.you:before{background:var(--now)}
+.route .you-m{display:inline-block;font-family:var(--head);font-weight:700;font-size:14px;background:var(--now);color:var(--now-ink);border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+
+/* экран 6: первый день */
+.check .tag{padding-right:58px}
+.check .tag:after{content:"";position:absolute;right:12px;top:12px;width:28px;height:28px;border:3px solid currentColor;border-radius:6px;background:var(--label);display:grid;place-items:center;font:800 22px/1 var(--head);color:var(--label)}
+.check .tag.open:after{content:"✓";background:var(--print)}
+.count{font-family:var(--head);font-weight:700;font-size:19px;margin:10px 0 0}
+
+/* экран 7: люди */
+.rod{height:10px;border-top:5px solid var(--ink);border-radius:3px;margin:6px 4px 0}
+.ppl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ppl li{list-style:none;display:flex;flex-direction:column;align-items:center}
+.ppl li:before{content:"";width:3px;height:16px;background:var(--ink);margin-top:-10px}
+.ppl .tag{min-height:84px;padding:24px 7px 10px;text-align:center;border-radius:8px 8px 14px 14px}
+.ppl .tag:before{left:50%;top:9px;margin:0 0 0 -6px}
+.ppl .tag b{font-size:18px;hyphens:none;overflow-wrap:normal}
+.ppl ul{margin:0;padding:0}
+.card{border:var(--line);background:var(--label);color:var(--print);border-radius:8px 16px 16px 8px;padding:12px 14px;margin:12px 0 0;min-height:120px}
+.card b{display:block;font-family:var(--head);font-size:22px;line-height:1.1;margin-bottom:4px}
+.card p{margin:0 0 6px;font-size:15px}
+.card ul{margin:4px 0 0;padding-left:18px;font-size:15px}
+
+/* экран 8: печать */
+.stamp{align-self:flex-start;transform:rotate(-3deg);border:3px solid var(--ink);border-radius:8px;padding:6px 12px 7px;font:800 21px/1.1 var(--head);margin:14px 0 2px}
+
+/* экран 9: чек */
+.chek{background:var(--label);color:var(--print);border:var(--line);border-bottom:0;padding:12px 14px 10px;font-size:15px;margin:6px 0 0;position:relative}
+.chek:after{content:"";position:absolute;left:-3px;right:-3px;bottom:-12px;height:12px;background:linear-gradient(-45deg,transparent 8px,var(--label) 0) 0 0/16px 12px,linear-gradient(45deg,transparent 8px,var(--label) 0) 0 0/16px 12px}
+.chek h3{margin:0 0 4px;text-align:center;font:800 22px/1 var(--head);letter-spacing:2px}
+.chek .sub{text-align:center;font-size:13px;margin:0 0 8px}
+.ln{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;border-top:2px dotted #000;padding:7px 0}
+.ln b{font-family:var(--head);font-weight:700;font-size:18px;line-height:1.15}
+.ln em{font-style:normal;font-size:14px;grid-column:1/-1}
+.ln.in{animation:bub .25s ease-out}
+.price{display:inline-block;background:var(--price);border:3px solid var(--print);border-radius:6px 14px 14px 6px;padding:1px 10px 2px;font:800 21px/1.2 var(--head);color:var(--print);white-space:nowrap}
+.chekbtn{margin-top:22px}
+
+/* экран 10: погода */
+.wx{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:6px 0 4px}
+.wx button{all:unset;box-sizing:border-box;cursor:pointer;min-height:58px;border:3px solid var(--print);background:var(--label);border-radius:10px;display:grid;place-items:center;padding:4px 0}
+.wx button svg{width:100%;max-width:34px;height:auto}
+.wx button[aria-pressed="true"]{background:var(--now);border-color:var(--print)}
+.wxscale{display:flex;justify-content:space-between;font-size:13px;margin:0 2px 10px}
+.wxcard{min-height:150px}
+.balls{display:inline-block;background:var(--live);color:#fff;border:3px solid var(--print);border-radius:999px;padding:0 10px 1px;font:800 18px/1.3 var(--head);white-space:nowrap}
+
+/* экран 11: ценники ошибок */
+.cost{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;list-style:none;margin:4px 0 0;padding:0}
+.cost .tag{min-height:132px;padding:26px 10px 10px;border-radius:8px 8px 18px 18px}
+.cost .tag:before{left:50%;top:9px;margin:0 0 0 -6px}
+.cost .tag b{font-size:19px}
+.cost .tag .t{font-size:14px}
+.cost .tag.open.m{background:var(--price)}
+.cost .tag.open.p{background:var(--live);color:#fff}
+
+/* экран 12: монета */
+.coinrow{display:flex;align-items:center;gap:12px;margin:0 0 10px}
+.coinrow svg{width:64px;height:64px;flex:none}
+
+/* экран 13: финал */
+.go{margin-top:12px}
+a.btn{text-decoration:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* вход паролем программы FBSM */
+[hidden]{display:none!important}
+.lang{margin-left:auto}
+.zform{display:grid;gap:8px;margin-top:6px}
+.zform label{font-family:var(--head);font-weight:700;font-size:19px;margin-top:8px}
+.zform select,.zform input{box-sizing:border-box;width:100%;min-height:52px;border:3px solid var(--print);border-radius:12px;font:17px/1.2 var(--text);padding:0 14px;background:var(--bg);color:var(--ink)}
+.zform select:focus-visible,.zform input:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.zform .btn.main{margin-top:12px}
+.zerr{border:3px solid var(--print);border-radius:12px;background:var(--bg-deep);padding:10px 12px;margin:6px 0 0;font-weight:500}
+.zerr a{color:var(--ink);font-weight:600}
+.kto{font-size:15px;margin:12px 0 0;display:flex;flex-wrap:wrap;gap:0 8px;align-items:center}
+.linkbtn{all:unset;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+/* экраны должности */
+.rolnaz{align-self:flex-start;font-family:var(--head);font-weight:700;font-size:17px;border:3px solid var(--print);border-radius:999px;padding:3px 12px 4px;margin:4px 0 0}
+.vybor{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 2px}
+.vybor span{width:100%;font-size:15px}
+.vybor button{all:unset;cursor:pointer;box-sizing:border-box;min-height:44px;padding:0 12px;border:3px solid var(--ink);border-radius:10px;font-family:var(--head);font-weight:700;font-size:17px;display:inline-flex;align-items:center}
+.vybor button[aria-pressed="true"]{background:var(--now);color:var(--now-ink);border-color:var(--print)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div class="rail" id="rail" role="img" hidden></div>
+    <div class="lang" role="group" aria-label="Язык">
+      <button type="button" data-lang="ru" aria-pressed="true">Рус</button>
+      <button type="button" data-lang="kk" aria-pressed="false">Қаз</button>
+    </div>
+  </div>
+
+  <section class="screen" id="s0">
+    <h1 data-u="h"></h1>
+    <p class="lead" data-u="p"></p>
+    <form class="zform" id="zform" novalidate>
+      <label for="zname" data-u="name"></label>
+      <select id="zname" autocomplete="username"><option value=""></option></select>
+      <p class="hint" id="zload" data-u="load" role="status"></p>
+      <button class="btn alt small" type="button" id="zretry" data-u="retry" hidden></button>
+      <label for="zpass" data-u="pass"></label>
+      <input id="zpass" type="password" autocomplete="current-password">
+      <p class="zerr" id="zerr" role="alert" hidden></p>
+      <button class="btn main" type="submit" id="zbtn" data-u="btn"></button>
+      <p class="hint" data-u="forgot"></p>
+    </form>
+  </section>
+
+  <section class="screen pop" id="s1" hidden>
+    <svg class="art" viewBox="0 0 320 230" aria-hidden="true">
+      <g stroke="#000" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M62 120 L22 96 L104 96 L132 120 Z" fill="#C9A26F"/>
+        <path d="M258 120 L298 96 L216 96 L188 120 Z" fill="#C9A26F"/>
+        <g id="hudiPop">
+          <ellipse cx="160" cy="58" rx="34" ry="31" fill="#2F5BEA"/>
+          <path d="M131 84 Q160 95 189 84 L200 170 L120 170 Z" fill="#2F5BEA"/>
+          <path d="M134 90 L104 54 L94 64 L122 108 Z" fill="#2F5BEA"/>
+          <path d="M186 90 L214 124 L204 132 L184 112 Z" fill="#2F5BEA"/>
+          <ellipse cx="160" cy="60" rx="21" ry="19" fill="#fff"/>
+          <circle cx="152" cy="58" r="3" fill="#000" stroke="none"/>
+          <circle cx="168" cy="58" r="3" fill="#000" stroke="none"/>
+          <path d="M153 66 Q160 72 167 66" fill="none" stroke-width="2.5"/>
+          <path d="M151 86 L149 104 M169 86 L171 104" fill="none" stroke-width="2.5"/>
+          <path d="M209 128 L214 142" fill="none" stroke-width="2"/>
+          <path d="M204 142 L226 138 L230 160 L208 164 Z" fill="#FFE81A"/>
+          <circle cx="213" cy="147" r="2" fill="#000" stroke="none"/>
+        </g>
+        <rect x="62" y="120" width="196" height="98" fill="#D9B88A"/>
+        <g transform="rotate(-6 104 160)">
+          <rect x="78" y="146" width="66" height="30" rx="4" fill="none"/>
+          <text x="111" y="168" text-anchor="middle" font-family="Fira Sans Extra Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="22" fill="#000" stroke="none">FBSM</text>
+        </g>
+        <rect x="170" y="136" width="74" height="66" rx="3" fill="#fff"/>
+        <text x="207" y="154" text-anchor="middle" font-family="Fira Sans Extra Condensed,Arial Narrow,sans-serif" font-weight="700" font-size="13" fill="#000" stroke="none">KOREA</text>
+        <path d="M200 160 L214 160 M209 156 L214 160 L209 164" fill="none" stroke-width="2"/>
+        <text x="207" y="178" text-anchor="middle" font-family="Fira Sans Extra Condensed,Arial Narrow,sans-serif" font-weight="700" font-size="13" fill="#000" stroke="none">ASTANA</text>
+        <path d="M180 186 V196 M184 186 V196 M190 186 V196 M193 186 V196 M199 186 V196 M205 186 V196 M208 186 V196 M214 186 V196 M220 186 V196 M223 186 V196 M229 186 V196 M234 186 V196" stroke-width="2"/>
+      </g>
+    </svg>
+    <h1 data-t="s1.h"></h1>
+    <p class="lead" data-t="s1.p"></p>
+    <p class="lead" data-t="s1.p2"></p>
+    <div class="start">
+      <button class="btn main" type="button" data-go="ru" data-t="s1.ru"></button>
+      <button class="btn alt" type="button" data-go="kk" data-t="s1.kk"></button>
+    </div>
+    <p class="kto"><span id="kto"></span><button class="linkbtn" type="button" id="nevy" data-u="nevy"></button></p>
+  </section>
+
+  <section class="screen" id="s2" hidden>
+    <h1 class="mid" data-t="s2.h"></h1>
+    <button class="video" type="button" id="vbtn">
+      <svg class="art" viewBox="0 0 320 170" aria-hidden="true">
+        <g stroke="#000" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+          <rect x="34" y="14" width="252" height="146" rx="14" fill="#fff"/>
+          <rect x="48" y="28" width="224" height="104" rx="6" fill="#2F5BEA"/>
+          <path d="M146 58 L182 80 L146 102 Z" fill="#fff"/>
+          <path d="M60 146 L226 146" stroke-width="4"/>
+          <circle cx="104" cy="146" r="7" fill="#fff"/>
+          <rect x="234" y="137" width="42" height="19" rx="4" fill="#000" stroke="none"/>
+          <text x="255" y="151" text-anchor="middle" font-family="Fira Sans Extra Condensed,Arial Narrow,sans-serif" font-weight="700" font-size="13" fill="#fff" stroke="none" data-t="s2.min"></text>
+        </g>
+      </svg>
+      <span class="sr" data-t="s2.play"></span>
+    </button>
+    <p class="note" id="vnote" hidden data-t="s2.nofile"></p>
+    <p class="hint" data-t="s2.hint"></p>
+    <ul class="tags" data-list="s2.items"></ul>
+    <div class="nav"><button class="btn alt" type="button" data-nav="-1" data-t="back"></button><button class="btn main" type="button" data-nav="1" data-t="next"></button></div>
+  </section>
+
+  <section class="screen" id="s3" hidden>
+    <h1 class="mid" data-t="s3.h"></h1>
+    <p class="hint" data-t="s3.hint"></p>
+    <div class="chat" id="chat" aria-live="polite"></div>
+    <button class="btn alt small" type="button" id="chatbtn"></button>
+    <div class="nav"><button class="btn alt" type="button" data-nav="-1" data-t="back"></button><button class="btn main" type="button" data-nav="1" data-t="next"></button></div>
+  </section>
+
+  <section class="screen" id="s4" hidden>
+    <h1 class="mid" data-t="s4.h"></h1>
+    <p class="hint" data-t="s4.hint"></p>
+    <ol class="route" data-list="s4.items"></ol>
+    <p class="note" data-t="s4.note"></p>
+    <div class="nav"><button class="btn alt" type="button" data-nav="-1" data-t="back"></button><button class="btn main" type="button" data-nav="1" data-t="next"></button></div>
+  </section>
+
+  <section class="screen" id="s5" hidden>
+    <h1 class="mid" data-t="s5.h"></h1>
+    <p class="hint" data-t="s5.hint"></p>
+    <div class="month">
+      <div class="pole">
+        <button class="hanger" id="hanger" type="button">
+          <svg viewBox="0 0 70 92" aria-hidden="true">
+            <g stroke="#000" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+              <path d="M31 4 Q24 4 24 11 Q24 16 31 18" fill="none"/>
+              <path d="M31 18 L8 34 L54 34 Z" fill="none"/>
+              <ellipse cx="31" cy="40" rx="15" ry="13" fill="#2F5BEA"/>
+              <path d="M18 52 Q31 58 44 52 L50 88 L12 88 Z" fill="#2F5BEA"/>
+              <path d="M19 54 L6 76 L12 80 L22 66 Z" fill="#2F5BEA"/>
+              <path d="M43 54 L56 76 L50 80 L40 66 Z" fill="#2F5BEA"/>
+              <ellipse cx="31" cy="41" rx="9" ry="8" fill="#fff"/>
+              <circle cx="27.5" cy="40" r="1.6" fill="#000" stroke="none"/>
+              <circle cx="34.5" cy="40" r="1.6" fill="#000" stroke="none"/>
+              <path d="M28 44 Q31 46.5 34 44" fill="none" stroke-width="2"/>
+            </g>
+          </svg>
+        </button>
+      </div>
+      <ol class="stops" id="stops"></ol>
+    </div>
+    <p class="sr" id="live" aria-live="polite"></p>
+    <div class="nav"><button class="btn alt" type="button" data-nav="-1" data-t="back"></button><button class="btn main" type="button" data-nav="1" data-t="next"></button></div>
+  </section>
+
+  <section class="screen" id="s6" hidden>
+    <h1 class="mid" data-t="s6.h"></h1>
+    <p class="hint" data-t="s6.hint"></p>
+    <ul class="tags check" data-list="s6.items"></ul>
+    <p class="count" id="count" aria-live="polite"></p>
+    <div class="nav"><button class="btn alt" type="button" data-nav="-1" data-t="back"></button><button class="btn main" type="button" data-nav="1" data-t="next"></button></div>
+  </section>
+
+  <section class="screen" id="s7" hidden>
+    <h1 class="mid" data-t="s7.h"></h1>
+    <p class="hint" data-t="s7.hint"></p>
+    <div class="rod" aria-hidden="true"></div>
+    <ul class="ppl" id="ppl"></ul>
+    <div class="card" id="pcard" aria-live="polite"></div>
+    <div class="nav"><button class="btn alt" type="button" data-nav="-1" data-t="back"></button><button class="btn main" type="button" data-nav="1" data-t="next"></button></div>
+  </section>
+
+  <section class="screen" id="s8" hidden>
+    <h1 class="mid" data-t="s8.h"></h1>
+    <p class="hint" data-t="s8.hint"></p>
+    <ul class="tags" data-list="s8.items"></ul>
+    <p class="stamp" data-t="s8.stamp"></p>
+    <p class="hint" data-t="s8.why"></p>
+    <div class="nav"><button class="btn alt" type="button" data-nav="-1" data-t="back"></button><button class="btn main" type="button" data-nav="1" data-t="next"></button></div>
+  </section>
+
+  <section class="screen" id="s9" hidden>
+    <h1 class="mid" data-t="s9.h"></h1>
+    <p class="hint" data-t="s9.hint"></p>
+    <div class="chek">
+      <h3>FBSM</h3>
+      <p class="sub" data-t="s9.sub"></p>
+      <div id="lines" aria-live="polite"></div>
+    </div>
+    <button class="btn alt small chekbtn" type="button" id="chekbtn"></button>
+    <div class="nav"><button class="btn alt" type="button" data-nav="-1" data-t="back"></button><button class="btn main" type="button" data-nav="1" data-t="next"></button></div>
+  </section>
+
+  <section class="screen" id="s10" hidden>
+    <h1 class="mid" data-t="s10.h"></h1>
+    <p class="hint" data-t="s10.hint"></p>
+    <div class="wx" id="wx" role="group"></div>
+    <div class="wxscale"><span data-t="s10.good"></span><span data-t="s10.bad"></span></div>
+    <div class="card wxcard" id="wxcard" aria-live="polite"></div>
+    <div class="nav"><button class="btn alt" type="button" data-nav="-1" data-t="back"></button><button class="btn main" type="button" data-nav="1" data-t="next"></button></div>
+  </section>
+
+  <section class="screen" id="s11" hidden>
+    <h1 class="mid" data-t="s11.h"></h1>
+    <p class="hint" data-t="s11.hint"></p>
+    <ul class="cost" data-list="s11.items"></ul>
+    <p class="note" data-t="s11.note"></p>
+    <div class="nav"><button class="btn alt" type="button" data-nav="-1" data-t="back"></button><button class="btn main" type="button" data-nav="1" data-t="next"></button></div>
+  </section>
+
+  <section class="screen" id="s12" hidden>
+    <h1 class="mid" data-t="s12.h"></h1>
+    <div class="coinrow">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="#000" stroke-width="3"><circle cx="32" cy="32" r="27" fill="#FFE81A"/><circle cx="32" cy="32" r="19" fill="none" stroke-width="2"/><text x="32" y="42" text-anchor="middle" font-family="Fira Sans Extra Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="28" fill="#000" stroke="none">Ф</text></g></svg>
+      <p class="hint" data-t="s12.hint"></p>
+    </div>
+    <ul class="tags" data-list="s12.items"></ul>
+    <div class="nav"><button class="btn alt" type="button" data-nav="-1" data-t="back"></button><button class="btn main" type="button" data-nav="1" data-t="next"></button></div>
+  </section>
+
+  <div id="roli"></div>
+
+  <section class="screen" id="s13" hidden>
+    <svg class="art" viewBox="0 0 320 150" aria-hidden="true">
+      <g stroke="#000" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+        <rect x="20" y="10" width="280" height="134" rx="6" fill="#fff"/>
+        <path d="M20 34 H300" fill="none"/>
+        <text x="160" y="28" text-anchor="middle" font-family="Fira Sans Extra Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="17" fill="#000" stroke="none">FBSM OUTLET</text>
+        <path d="M40 56 H280" stroke-width="5" fill="none"/>
+        <g>
+          <path d="M160 56 Q153 56 153 62 Q153 67 160 69 L138 84 H182 Z" fill="none"/>
+          <ellipse cx="160" cy="92" rx="15" ry="13" fill="#2F5BEA"/>
+          <path d="M147 104 Q160 110 173 104 L179 140 L141 140 Z" fill="#2F5BEA"/>
+          <path d="M148 106 L132 84 L126 90 L142 114 Z" fill="#2F5BEA"/>
+          <path d="M172 106 L186 128 L180 132 L168 118 Z" fill="#2F5BEA"/>
+          <ellipse cx="160" cy="93" rx="9" ry="8" fill="#fff"/>
+          <circle cx="156.5" cy="92" r="1.6" fill="#000" stroke="none"/>
+          <circle cx="163.5" cy="92" r="1.6" fill="#000" stroke="none"/>
+          <path d="M157 96 Q160 98.5 163 96" fill="none" stroke-width="2"/>
+        </g>
+        <path d="M80 56 L80 72 M74 72 H86 L84 110 H76 Z" fill="#E7E7E7"/>
+        <path d="M240 56 L240 72 M234 72 H246 L244 110 H236 Z" fill="#E7E7E7"/>
+        <path d="M196 120 L218 116 L222 138 L200 142 Z" fill="#FFE81A"/>
+      </g>
+    </svg>
+    <h1 class="mid" data-t="s13.h"></h1>
+    <p class="lead" data-t="s13.p"></p>
+    <div class="card">
+      <b data-t="s13.ch"></b>
+      <p data-t="s13.cp"></p>
+    </div>
+    <p class="hint" data-t="s13.ask" style="margin-top:12px"></p>
+    <div class="nav"><button class="btn alt" type="button" data-nav="-1" data-t="back"></button><button class="btn main" type="button" data-restart data-t="again"></button></div>
+  </section>
+</div>
+
+<script>
+{
+/* Знакомство с FBSM. Оболочка без фактов: тексты и ссылку на видео отдаёт функция obuchenie
+   (/api/znakomstvo) только по токену программы FBSM. Вход - тем же именем и паролем, что в программе:
+   api getUsers и login, токен - в sessionStorage этой вкладки (как без «Запомнить меня» в программе). */
+var API_PROG = "https://qeehxcnnuzuwskznhdyg.supabase.co/functions/v1/api?forceFunctionRegion=ap-northeast-2";
+var API_ZNK = "https://qeehxcnnuzuwskznhdyg.supabase.co/functions/v1/obuchenie/api/znakomstvo?forceFunctionRegion=ap-northeast-2";
+var ANON = "sb_publishable_YPJerpA53QDpCgt69qB1Iw_3Ay0CaRY";
+var UI = {
+  ru: {
+    h: "Знакомство с FBSM", p: "Войдите тем же именем и паролем, что в программе FBSM.",
+    name: "Ваше имя", pick: "Выберите имя", pass: "Пароль программы FBSM", btn: "Войти", wait: "Входим…",
+    load: "Загружаем список сотрудников…", noname: "Выберите своё имя в списке.", nopass: "Введите пароль.",
+    bad: "Неверное имя или пароль.", net: "Нет связи с сервером. Проверьте интернет и нажмите «Войти» ещё раз.",
+    netlist: "Список сотрудников не загрузился. Проверьте интернет и нажмите «Обновить».", retry: "Обновить",
+    parol: "Сначала придумайте свой пароль в программе FBSM: с паролем 1234 знакомство не открывается.", prog: "Открыть программу FBSM",
+    forgot: "Забыли пароль - напишите директору по развитию.", opening: "Открываем…",
+    fail: "Знакомство не открылось. Нажмите «Войти» ещё раз.",
+    kto: "Вы вошли как {imya}.", nevy: "Не вы? Войти другим", lang: "Язык"
+  },
+  kk: {
+    h: "FBSM-мен танысу", p: "FBSM бағдарламасындағы атыңызбен және құпиясөзіңізбен кіріңіз.",
+    name: "Атыңыз", pick: "Атыңызды таңдаңыз", pass: "FBSM бағдарламасының құпиясөзі", btn: "Кіру", wait: "Кіріп жатырмыз…",
+    load: "Қызметкерлер тізімі жүктеліп жатыр…", noname: "Тізімнен өз атыңызды таңдаңыз.", nopass: "Құпиясөзді енгізіңіз.",
+    bad: "Атыңыз немесе құпиясөзіңіз қате.", net: "Сервермен байланыс жоқ. Интернетті тексеріп, «Кіру» батырмасын қайта басыңыз.",
+    netlist: "Қызметкерлер тізімі жүктелмеді. Интернетті тексеріп, «Жаңарту» батырмасын басыңыз.", retry: "Жаңарту",
+    parol: "Алдымен FBSM бағдарламасында өз құпиясөзіңізді ойлап табыңыз: 1234 құпиясөзімен танысу ашылмайды.", prog: "FBSM бағдарламасын ашу",
+    forgot: "Құпиясөзді ұмытсаңыз, даму жөніндегі директорға жазыңыз.", opening: "Ашып жатырмыз…",
+    fail: "Танысу ашылмады. «Кіру» батырмасын қайта басыңыз.",
+    kto: "Сіз {imya} ретінде кірдіңіз.", nevy: "Сіз емессіз бе? Басқа атпен кіру", lang: "Тіл"
+  }
+};
+var T = null, GR = null, TOK = null, gruppa = "", doshelOtpr = false, vhodIdet = false;
+var lang = "ru", cur = 0, at = 0, seen = 0, chatN = 1, chekN = 0, wxI = -1, pplI = 0;
+var BAZA = ["s1","s2","s3","s4","s5","s6","s7","s8","s9","s10","s11","s12"];
+var order = BAZA.concat(["s13"]);
+var $ = function (s) { return document.querySelector(s); };
+var $$ = function (s) { return [].slice.call(document.querySelectorAll(s)); };
+try { var yz = localStorage.getItem("fbsm.yazyk"); if (yz === "kk" || yz === "ru") lang = yz; } catch (e) {}
+
+function ui(k) { return (UI[lang] && UI[lang][k]) || UI.ru[k]; }
+function g(path) {
+  if (!T) return "";
+  var get = function (root) { return path.split(".").reduce(function (o, k) { return o == null ? o : o[k]; }, root); };
+  var v = get(T[lang]);
+  if (v == null) v = get(T.ru);
+  return v == null ? "" : v;
+}
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function rich(s) { return esc(s).replace(/\[\[(.+?)\]\]/g, '<span class="price">$1</span>').replace(/\{\{(.+?)\}\}/g, '<span class="balls">$1</span>'); }
+function R() { return g("roli." + gruppa) || null; }
+
+/* ─── вход ─── */
+function tokLoad() {
+  try { var s = sessionStorage.getItem("fbsm.tok"); if (s) return s; } catch (e) {}
+  // «Запомнить меня» в программе - тот же сайт, тот же токен. После «Не вы?» в этой вкладке его не берём,
+  // а сам токен не стираем: иначе человек вылетит из программы FBSM.
+  try { if (sessionStorage.getItem("znk.drugoy") === "1") return null; } catch (e) {}
+  try { var p = localStorage.getItem("fbsm.tok"); if (p) return p; } catch (e) {}
+  return null;
+}
+function vhodTexts() {
+  document.documentElement.lang = lang === "kk" ? "kk" : "ru";
+  $$("[data-u]").forEach(function (el) { el.textContent = ui(el.dataset.u); });
+  var o = $("#zname option[value='']"); if (o) o.textContent = ui("pick");
+  $$(".lang button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.lang === lang); });
+  $(".lang").setAttribute("aria-label", ui("lang"));
+}
+function oshibka(t, sProg) {
+  var e = $("#zerr");
+  e.innerHTML = esc(t) + (sProg ? ' <a href="https://umgroupkz-commits.github.io/fbsmsalemanagers/" target="_blank" rel="noopener">' + esc(ui("prog")) + "</a>" : "");
+  e.hidden = !t;
+}
+function zhdat(on, tekst) {
+  vhodIdet = on;
+  var b = $("#zbtn");
+  b.disabled = on;
+  b.textContent = on ? (tekst || ui("wait")) : ui("btn");
+}
+function post(url, body, prog) {
+  var h = prog ? { "Content-Type": "application/json", Authorization: "Bearer " + ANON, apikey: ANON } : { "Content-Type": "text/plain" };
+  var ac = typeof AbortController !== "undefined" ? new AbortController() : null;
+  var tm = ac ? setTimeout(function () { ac.abort(); }, 30000) : null;
+  return fetch(url, { method: "POST", headers: h, body: JSON.stringify(body), signal: ac ? ac.signal : undefined })
+    .then(function (r) { return r.json().catch(function () { return { ok: false, kod: r.status }; }).then(function (j) { j = j || {}; j._kod = r.status; return j; }); })
+    .finally(function () { if (tm) clearTimeout(tm); });
+}
+function imena() {
+  var sel = $("#zname");
+  $("#zload").hidden = false; $("#zretry").hidden = true; oshibka("");
+  post(API_PROG, { action: "getUsers", token: null }, true).then(function (list) {
+    if (!Array.isArray(list)) throw new Error("list");
+    var h = '<option value="">' + esc(ui("pick")) + "</option>";
+    list.slice().sort(function (a, b) { return String(a.name).localeCompare(String(b.name), "ru"); })
+      .forEach(function (u) { h += '<option value="' + esc(u.id) + '">' + esc(u.name) + "</option>"; });
+    sel.innerHTML = h;
+    $("#zload").hidden = true;
+  }).catch(function () {
+    $("#zload").hidden = true; $("#zretry").hidden = false; oshibka(ui("netlist"));
+  });
+}
+function vhodPokazat() {
+  T = null; GR = null;
+  $$(".screen").forEach(function (s) { s.hidden = true; });
+  $("#s0").hidden = false;
+  $("#rail").hidden = true;
+  vhodTexts();
+  if (!$("#zname option[value]:not([value=''])")) imena();
+  $("#zpass").value = "";
+}
+function voiti() {
+  if (vhodIdet) return;
+  var id = $("#zname").value, pass = $("#zpass").value;
+  if (!id) { oshibka(ui("noname")); $("#zname").focus(); return; }
+  if (!pass) { oshibka(ui("nopass")); $("#zpass").focus(); return; }
+  oshibka(""); zhdat(true);
+  post(API_PROG, { action: "login", token: null, id: id, pass: pass, remember: false }, true).then(function (r) {
+    if (!r || r.ok !== true || !r.token) { zhdat(false); oshibka((r && (r.reason || r.error)) || ui("bad")); return; }
+    try { sessionStorage.setItem("fbsm.tok", r.token); } catch (e) {}
+    $("#zpass").value = "";
+    otkryt(r.token, false);
+  }).catch(function () { zhdat(false); oshibka(ui("net")); });
+}
+function otkryt(token, tiho) {
+  zhdat(true, ui("opening"));
+  post(API_ZNK, { token: token, d: "otkryt" }, false).then(function (r) {
+    zhdat(false);
+    if (r && r.ok === true && r.T) { TOK = token; nachat(r); return; }
+    if (tiho) { vhodPokazat(); return; }
+    if (r && r.parolNuzhen) { oshibka(ui("parol"), true); return; }
+    if (r && r.vhod) { oshibka(ui("bad")); return; }
+    oshibka(ui("fail"));
+  }).catch(function () { zhdat(false); if (tiho) vhodPokazat(); else oshibka(ui("net")); });
+}
+function nachat(r) {
+  GR = r; T = r.T; gruppa = r.gruppa || "";
+  if (r.yazyk === "kk" || r.yazyk === "ru") lang = r.yazyk;
+  at = 0; seen = 0; chatN = 1; chekN = 0; wxI = -1; pplI = 0; doshelOtpr = false;
+  $("#s0").hidden = true; $("#rail").hidden = false;
+  texts();
+  cur = 0;
+  $$(".screen").forEach(function (s) { s.hidden = true; });
+  show(0);
+}
+
+/* ─── общая часть ─── */
+function railDraw() {
+  var n = order.length, pos = cur + 1, r = $("#rail"), h = "";
+  for (var i = 1; i <= n; i++) h += '<i class="' + (i < pos ? "done" : i === pos ? "now" : "") + '" style="left:' + (2 + (i - 1) * (94 / Math.max(1, n - 1))) + '%"></i>';
+  r.innerHTML = h;
+  r.setAttribute("aria-label", String(g("rail")).replace("{n}", pos).replace("{m}", n));
+}
+function tagHtml(it, i, extra) {
+  return '<button type="button" class="tag' + (extra || "") + '" data-i="' + i + '"><b>' + rich(it[0]) + '</b><span class="q" aria-hidden="true">?</span><span class="t">' + rich(it[1]) + '</span></button>';
+}
+function flipBind(root, onFlip) {
+  root.querySelectorAll(".tag").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var wasOpen = b.classList.contains("open");
+      b.classList.toggle("open");
+      if (!wasOpen) { b.classList.remove("flip"); void b.offsetWidth; b.classList.add("flip"); }
+      if (onFlip) onFlip();
+    });
+  });
+}
+function lists() {
+  var r = R(), zdes = r && typeof r.zdes === "number" ? r.zdes : null;
+  $$("[data-list]").forEach(function (ul) {
+    var items = g(ul.dataset.list) || [], key = ul.dataset.list, h = "";
+    items.forEach(function (it, i) {
+      var cls = "";
+      if (key === "s11.items") cls = it[2] === "m" ? " m" : " p";
+      var you = key === "s4.items" && (zdes !== null ? i === zdes : it[2] === "you");
+      h += (you ? '<li class="you">' : "<li>") + tagHtml(it, i, cls) + "</li>";
+    });
+    ul.innerHTML = h;
+    flipBind(ul, key === "s6.items" ? countDraw : null);
+  });
+  var y = $("#s4 .route li.you b");
+  if (y) y.insertAdjacentHTML("beforeend", ' <span class="you-m">' + esc(g("s4.you")) + "</span>");
+  countDraw();
+}
+function countDraw() {
+  var all = $$("#s6 .tag").length, on = $$("#s6 .tag.open").length;
+  $("#count").textContent = String(g("s6.count")).replace("{n}", on).replace("{m}", all);
+}
+
+/* экран 3: переписка */
+function chatDraw() {
+  var qa = g("s3.items") || [], h = "";
+  for (var i = 0; i < qa.length; i++) {
+    var step = i * 2;
+    if (chatN > step) h += '<p class="bub q' + (chatN === step + 1 ? " in" : "") + '"><small>' + esc(g("s3.buyer")) + "</small>" + esc(qa[i][0]) + "</p>";
+    if (chatN > step + 1) h += '<p class="bub a' + (chatN === step + 2 ? " in" : "") + '"><small>' + esc(g("s3.you")) + "</small>" + esc(qa[i][1]) + "</p>";
+  }
+  $("#chat").innerHTML = h;
+  var b = $("#chatbtn"), total = qa.length * 2;
+  b.textContent = chatN >= total ? g("s3.again") : chatN % 2 === 1 ? g("s3.answer") : g("s3.nextq");
+}
+$("#chatbtn").addEventListener("click", function () {
+  var total = (g("s3.items") || []).length * 2;
+  chatN = chatN >= total ? 1 : chatN + 1;
+  chatDraw();
+});
+
+/* экран 5: рельс */
+function stopsDraw() {
+  var ol = $("#stops"), h = "";
+  (g("s5.stops") || []).forEach(function (s, i) { h += '<li class="stop">' + tagHtml(s, i) + "</li>"; });
+  ol.innerHTML = h;
+  ol.querySelectorAll(".tag").forEach(function (b) { b.addEventListener("click", function () { moveTo(+b.dataset.i, true); }); });
+  update(false);
+}
+function ys() {
+  var hh = $("#hanger").offsetHeight || 92;
+  return $$("#stops .stop").map(function (li) { return li.offsetTop + li.offsetHeight / 2 - hh / 2; });
+}
+function nearest(y) { var p = ys(), k = 0; p.forEach(function (v, i) { if (Math.abs(v - y) < Math.abs(p[k] - y)) k = i; }); return k; }
+function place(y) { $("#hanger").style.transform = "translateY(" + Math.round(y) + "px)"; }
+function update(snap) {
+  var st = g("s5.stops") || [];
+  if (!st.length) return;
+  $$("#stops .tag").forEach(function (t, i) { t.classList.toggle("open", i <= seen); t.classList.toggle("now", i === at); });
+  var hg = $("#hanger");
+  hg.classList.toggle("snap", !!snap);
+  place(ys()[at] || 0);
+  hg.setAttribute("aria-label", String(g("s5.hanger")).replace("{l}", st[at][0]));
+}
+function opened(i) {
+  var t = $('#stops .tag[data-i="' + i + '"]');
+  t.classList.remove("flip"); void t.offsetWidth; t.classList.add("flip");
+  $("#live").textContent = g("s5.stops")[i][0] + ". " + g("s5.stops")[i][1];
+}
+function moveTo(i, snap) {
+  i = Math.max(0, Math.min((g("s5.stops") || []).length - 1, i));
+  var isNew = i > seen; at = i; if (isNew) seen = i;
+  update(snap); if (isNew) opened(i);
+}
+(function drag() {
+  var hg = $("#hanger"), y0 = 0, base = 0, on = false;
+  function clampY(e) { var p = ys(); return Math.max(p[0], Math.min(p[p.length - 1], base + e.clientY - y0)); }
+  hg.addEventListener("pointerdown", function (e) { on = true; y0 = e.clientY; base = ys()[at]; hg.classList.remove("snap"); hg.setPointerCapture(e.pointerId); });
+  hg.addEventListener("pointermove", function (e) {
+    if (!on) return;
+    var y = clampY(e), k = nearest(y);
+    if (k > seen) { seen = k; at = k; update(false); opened(k); }
+    place(y);
+  });
+  function up(e) { if (!on) return; on = false; moveTo(nearest(clampY(e)), true); }
+  hg.addEventListener("pointerup", up);
+  hg.addEventListener("pointercancel", up);
+  hg.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowDown") { e.preventDefault(); moveTo(at + 1, true); }
+    if (e.key === "ArrowUp") { e.preventDefault(); moveTo(at - 1, true); }
+  });
+  window.addEventListener("resize", function () { if (order[cur] === "s5") update(false); });
+})();
+
+/* экран 7: люди */
+function pplDraw() {
+  var ps = g("s7.items") || [], h = "";
+  if (!ps.length) return;
+  ps.forEach(function (p, i) { h += '<li><button type="button" class="tag' + (i === pplI ? " now" : "") + '" data-i="' + i + '" aria-pressed="' + (i === pplI) + '"><b>' + esc(p[0]) + "</b></button></li>"; });
+  $("#ppl").innerHTML = h;
+  $$("#ppl .tag").forEach(function (b) { b.addEventListener("click", function () { pplI = +b.dataset.i; pplDraw(); }); });
+  var p = ps[pplI];
+  $("#pcard").innerHTML = "<b>" + esc(p[0]) + "</b><p>" + rich(p[1]) + "</p><ul>" + p[2].map(function (x) { return "<li>" + rich(x) + "</li>"; }).join("") + "</ul>";
+}
+
+/* экран 9: чек */
+function lineHtml(l, nov) {
+  return '<div class="ln' + (nov ? " in" : "") + '"><b>' + esc(l[0]) + "</b>" + (l[2] ? '<span class="price">' + esc(l[2]) + "</span>" : "<span></span>") + "<em>" + rich(l[1]) + "</em></div>";
+}
+function chekDraw() {
+  var ls = g("s9.lines") || [], h = "";
+  for (var i = 0; i < chekN; i++) h += lineHtml(ls[i], i === chekN - 1);
+  $("#lines").innerHTML = h || '<div class="ln"><em>' + esc(g("s9.empty")) + "</em></div>";
+  $("#chekbtn").textContent = chekN >= ls.length ? g("s9.again") : g("s9.btn");
+}
+$("#chekbtn").addEventListener("click", function () { var n = (g("s9.lines") || []).length; chekN = chekN >= n ? 1 : chekN + 1; chekDraw(); });
+
+/* экран 10: погода */
+var ICON = {
+  sun: '<circle cx="20" cy="20" r="8" fill="#FFE81A"/><path d="M20 3V8M20 32V37M3 20H8M32 20H37M8 8L11.5 11.5M28.5 28.5L32 32M8 32L11.5 28.5M28.5 11.5L32 8" fill="none"/>',
+  suncl: '<circle cx="15" cy="15" r="7" fill="#FFE81A"/><path d="M12 33H31Q37 33 37 27Q37 21 31 21Q29 15 23 16Q17 17 17 23Q11 23 11 28Q11 33 16 33Z" fill="#fff"/>',
+  rain: '<path d="M9 24H30Q37 24 37 17Q37 10 30 10Q28 3 21 4Q14 5 14 12Q6 12 6 18Q6 24 12 24Z" fill="#fff"/><path d="M13 29L11 35M21 29L19 35M29 29L27 35" fill="none"/>',
+  storm: '<path d="M9 22H30Q37 22 37 15Q37 8 30 8Q28 1 21 2Q14 3 14 10Q6 10 6 16Q6 22 12 22Z" fill="#fff"/><path d="M22 24L16 31H22L18 38" fill="none"/>',
+  wind: '<path d="M4 14H26Q31 14 31 9Q31 5 27 5M4 21H34Q38 21 38 25Q38 29 34 29M4 28H20" fill="none"/>',
+  zont: '<path d="M5 21Q5 7 20 7Q35 7 35 21Q31 18 27.5 21Q24 18 20 21Q16 18 12.5 21Q9 18 5 21Z" fill="#fff"/><path d="M20 21V32Q20 35 23 35Q26 35 26 32" fill="none"/>',
+  flag: '<path d="M10 36V5" fill="none"/><path d="M10 6H32L27 13L32 20H10Z" fill="#E0182D"/>'
+};
+function wxDraw() {
+  var st = g("s10.items") || [], h = "";
+  st.forEach(function (s, i) {
+    h += '<button type="button" data-i="' + i + '" aria-pressed="' + (i === wxI) + '" aria-label="' + esc(s[1]) + '"><svg viewBox="0 0 40 40" aria-hidden="true"><g stroke="#000" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' + (ICON[s[0]] || "") + "</g></svg></button>";
+  });
+  $("#wx").innerHTML = h;
+  $("#wx").setAttribute("aria-label", g("s10.h"));
+  $$("#wx button").forEach(function (b) { b.addEventListener("click", function () { wxI = +b.dataset.i; wxDraw(); }); });
+  if (wxI < 0) { $("#wxcard").innerHTML = "<p>" + esc(g("s10.pick")) + "</p>"; return; }
+  var s = st[wxI];
+  $("#wxcard").innerHTML = "<b>" + esc(s[1]) + "</b><p>" + rich(s[2]) + "</p>";
+}
+
+/* видео основателя: временная ссылка из закрытого хранилища, живёт 6 часов */
+$("#vbtn").addEventListener("click", function () {
+  var b = $("#vbtn");
+  if (b.querySelector("video")) return;
+  if (!GR || !GR.video) { $("#vnote").hidden = false; return; }
+  var v = document.createElement("video");
+  v.controls = true; v.playsInline = true; v.preload = "metadata"; v.src = GR.video;
+  v.addEventListener("error", function () { v.remove(); b.querySelector("svg").style.display = ""; $("#vnote").hidden = false; }, { once: true });
+  b.querySelector("svg").style.display = "none";
+  b.appendChild(v);
+  var pr = v.play(); if (pr && pr.catch) pr.catch(function () {});
+});
+
+/* ─── экраны своей должности ─── */
+function ekranTelo(e) {
+  var it = e.items || [], h = "";
+  if (e.vid === "den") {
+    h = '<ol class="route">' + it.map(function (x, i) { return "<li>" + tagHtml(x, i) + "</li>"; }).join("") + "</ol>";
+  } else if (e.vid === "cost") {
+    h = '<ul class="cost">' + it.map(function (x, i) { return "<li>" + tagHtml(x, i, x[2] === "m" ? " m" : " p") + "</li>"; }).join("") + "</ul>";
+  } else if (e.vid === "chek") {
+    h = '<div class="chek"><h3>FBSM</h3><p class="sub">' + esc(e.sub || "") + "</p>" + it.map(function (l) { return lineHtml(l, false); }).join("") + "</div>";
+  } else {
+    h = '<ul class="tags">' + it.map(function (x, i) { return "<li>" + tagHtml(x, i) + "</li>"; }).join("") + "</ul>";
+  }
+  return h;
+}
+function roliDraw() {
+  var box = $("#roli"), r = R(), ek = (r && r.ekrany) || [], h = "";
+  ek.forEach(function (e, i) {
+    h += '<section class="screen" id="r' + (i + 1) + '" hidden>';
+    if (i === 0) {
+      h += '<p class="rolnaz">' + esc(r.nazv || "") + "</p>";
+      if (GR && GR.vybor) {
+        var im = g("gruppy") || {};
+        h += '<div class="vybor" role="group" aria-label="' + esc(g("vyborH")) + '"><span>' + esc(g("vyborH")) + "</span>" + (GR.gruppy || []).map(function (k) {
+          return '<button type="button" data-gr="' + esc(k) + '" aria-pressed="' + (k === gruppa) + '">' + esc(im[k] || k) + "</button>";
+        }).join("") + "</div>";
+      }
+    }
+    h += '<h1 class="mid">' + esc(e.h) + "</h1>" + (e.hint ? '<p class="hint">' + rich(e.hint) + "</p>" : "") + ekranTelo(e) +
+      (e.note ? '<p class="note">' + rich(e.note) + "</p>" : "") +
+      '<div class="nav"><button class="btn alt" type="button" data-nav="-1">' + esc(g("back")) + '</button><button class="btn main" type="button" data-nav="1">' + esc(g("next")) + "</button></div></section>";
+  });
+  box.innerHTML = h;
+  flipBind(box, null);
+  box.querySelectorAll("[data-gr]").forEach(function (b) {
+    b.addEventListener("click", function () { gruppa = b.dataset.gr; texts(); show(order.indexOf("r1")); });
+  });
+  order = BAZA.concat(ek.map(function (e, i) { return "r" + (i + 1); })).concat(["s13"]);
+}
+
+function texts() {
+  if (!T) { vhodTexts(); return; }
+  var was = order[cur];
+  document.documentElement.lang = lang === "kk" ? "kk" : "ru";
+  $$("[data-t]").forEach(function (el) { el.textContent = g(el.dataset.t); });
+  $$("[data-u]").forEach(function (el) { el.textContent = ui(el.dataset.u); });
+  $$(".lang button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.lang === lang); });
+  $(".lang").setAttribute("aria-label", ui("lang"));
+  roliDraw();
+  var r = R();
+  // Конец: с какого курса начать. Курс считает сервер по должности; админу - по выбранной группе.
+  var kurs = (GR && (GR.kurs || (GR.kursy && GR.kursy[gruppa]))) || "";
+  $("[data-t='s13.ch']").textContent = kurs ? String(g("s13.ch")).replace("{kurs}", kurs) : g("s13.chBez");
+  $("[data-t='s13.cp']").textContent = kurs ? g("s13.trn") + " " + g("s13.cp") : g("s13.cp");
+  $("#kto").textContent = ui("kto").replace("{imya}", (GR && GR.imya) || "");
+  lists(); chatDraw(); stopsDraw(); pplDraw(); chekDraw(); wxDraw();
+  var k = order.indexOf(was); cur = k < 0 ? Math.min(cur, order.length - 1) : k;
+  var s = document.getElementById(order[cur]); if (s && $("#s0").hidden) s.hidden = false;
+  railDraw();
+}
+function show(k) {
+  var was = document.getElementById(order[cur]);
+  cur = Math.max(0, Math.min(order.length - 1, k));
+  var s = document.getElementById(order[cur]);
+  if (was) was.hidden = true;
+  s.hidden = false;
+  s.classList.remove("in"); void s.offsetWidth; s.classList.add("in");
+  railDraw();
+  if (order[cur] === "s5") update(false);
+  if (order[cur] === "s13" && !doshelOtpr && TOK) {
+    doshelOtpr = true;
+    post(API_ZNK, { token: TOK, d: "doshel", yazyk: lang }, false).catch(function () { doshelOtpr = false; });
+  }
+  var h = s.querySelector("h1"); if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
+  window.scrollTo(0, 0);
+}
+$$(".lang button").forEach(function (b) { b.addEventListener("click", function () { lang = b.dataset.lang; texts(); }); });
+document.addEventListener("click", function (e) {
+  var t = e.target.closest ? e.target.closest("[data-nav],[data-go],[data-restart],#nevy") : null;
+  if (!t || !T) return;
+  if (t.id === "nevy") {
+    try { sessionStorage.removeItem("fbsm.tok"); sessionStorage.setItem("znk.drugoy", "1"); } catch (e) {}
+    TOK = null; vhodPokazat(); return;
+  }
+  if (t.hasAttribute("data-go")) { lang = t.dataset.go; texts(); show(1); return; }
+  if (t.hasAttribute("data-restart")) { at = 0; seen = 0; chatN = 1; chekN = 0; wxI = -1; pplI = 0; texts(); show(0); return; }
+  show(cur + (+t.dataset.nav));
+});
+document.addEventListener("keydown", function (e) {
+  if (!T || (e.target.closest && e.target.closest(".hanger, .wx, input, select"))) return;
+  if (cur > 0 && e.key === "ArrowRight") show(cur + 1);
+  if (cur > 0 && e.key === "ArrowLeft") show(cur - 1);
+});
+$("#zform").addEventListener("submit", function (e) { e.preventDefault(); voiti(); });
+$("#zretry").addEventListener("click", imena);
+
+vhodTexts();
+var est = tokLoad();
+if (est) { $("#zload").hidden = true; otkryt(est, true); }
+else imena();
+}
+</script>
+</body>
+</html>
