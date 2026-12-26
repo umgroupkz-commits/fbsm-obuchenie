@@ -279,7 +279,7 @@ def perevod(k):
                 return S.json_iz(S.platnyy(st, {'prompt': json.dumps([{'id': i, 'ru': kod[i], 'kk': gotovo[i]} for i in ids], ensure_ascii=False), 'system': SYS_KK2, 'provider': 'openai', 'model': 'gpt-5.6-sol',
                                                 'max_tokens': 8000, 'extra': {'reasoning_effort': 'low'}, 'note': 'Обучение FBSM: вычитка казахского конспекта, курс ' + k, 'project': 'FBSM'}, 'gpt-5.6-sol'))
             except Exception as e:
-                if 'no credits' in str(e) or 'дневной потолок' in str(e).lower():
+                if 'openai вернул 429' in str(e) or 'дневной потолок' in str(e).lower():
                     deneg_net.append(1); break
                 print('  вычитка, повтор:', str(e)[:100], flush=True); time.sleep(10 * (popytka + 1))
         ne_vychitano.extend(ids); return []
