@@ -5,5 +5,11 @@
  "loyalnost": ["ред.4"],
  "uvolnenie": ["ред.4"],
  "instrukcii-seller": ["ред.47"],
- "materialy": ["ред.5"]
+ "materialy": ["ред.5"],
+ "vozvraty": ["ред.3"],
+ "spisanie": ["ред.2"],
+ "standart": ["ред.7"],
+ "zhaloby": ["ред.9"],
+ "poyasa": ["ред.8"],
+ "zal-sklad": ["ред.5"]
 }

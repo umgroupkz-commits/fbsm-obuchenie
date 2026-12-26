@@ -16,15 +16,15 @@ function chrome() {
   return "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
 }
 (async () => {
-  const PORT = 9400 + Math.floor(Math.random() * 90);
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), "kurs-"));
   // Без этого файла браузер с новым профилем проверяет пустой пароль Windows: каждый запуск - неудачный вход, после 10 она закрывает вход (26.12.2026)
   fs.writeFileSync(path.join(profile, "Local State"), JSON.stringify({ password_manager: { os_password_blank: false,
     os_password_last_changed: String((BigInt(Date.now()) + 11644473600000n) * 1000n) } }));
-  const proc = spawn(chrome(), ["--headless=new", "--remote-debugging-port=" + PORT, "--user-data-dir=" + profile,
+  const proc = spawn(chrome(), ["--headless=new", "--remote-debugging-port=0", "--user-data-dir=" + profile,
     "--no-first-run", "--disable-gpu", "--no-sandbox", "about:blank"], { stdio: "ignore" });
   let ver = null;
-  for (let i = 0; i < 60 && !ver; i++) { await sleep(500); try { ver = await (await fetch(`http://127.0.0.1:${PORT}/json/version`)).json(); } catch (e) {} }
+  // порт выбирает сам браузер и пишет в профиль: одновременные проверки не занимают порт друг друга
+  for (let i = 0; i < 240 && !ver; i++) { await sleep(250); try { const port = fs.readFileSync(path.join(profile, "DevToolsActivePort"), "utf8").split("\n")[0].trim(); ver = await (await fetch(`http://127.0.0.1:${port}/json/version`)).json(); } catch (e) {} }
   const ws = new WebSocket(ver.webSocketDebuggerUrl);
   await new Promise((r) => ws.addEventListener("open", r));
   let id = 0; const waiting = new Map(); const oshibki = [];

@@ -10,7 +10,7 @@
   python podacha.py redakciya <курс> …       - поднять редакцию (дата сегодня), прежнюю - в список прежних, отметить «только подача» в oformlenie.json
 
 «Было» - страница из git: последний коммит, где в шагах ещё нет блоков конспекта."""
-import collections, difflib, functools, http.server, importlib.util, io, json, os, re, subprocess, sys, tempfile, threading, time
+import collections, difflib, functools, glob, http.server, importlib.util, io, json, os, re, subprocess, sys, tempfile, threading, time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 
@@ -271,14 +271,18 @@ def perevod(k):
                 gotovo.update({i: S_NB(v) for i, v in r.items() if collections.Counter(teg(v)) == collections.Counter(teg(kod[i])) or krug == 2})
     chisla = [i for i in gotovo if collections.Counter(teg(gotovo[i])) != collections.Counter(teg(kod[i]))]
 
+    ne_vychitano, deneg_net = [], []
+
     def vychitka(ids):
-        for popytka in range(4):
+        for popytka in range(0 if deneg_net else 4):
             try:
                 return S.json_iz(S.platnyy(st, {'prompt': json.dumps([{'id': i, 'ru': kod[i], 'kk': gotovo[i]} for i in ids], ensure_ascii=False), 'system': SYS_KK2, 'provider': 'openai', 'model': 'gpt-5.6-sol',
                                                 'max_tokens': 8000, 'extra': {'reasoning_effort': 'low'}, 'note': 'Обучение FBSM: вычитка казахского конспекта, курс ' + k, 'project': 'FBSM'}, 'gpt-5.6-sol'))
             except Exception as e:
+                if 'no credits' in str(e) or 'дневной потолок' in str(e).lower():
+                    deneg_net.append(1); break
                 print('  вычитка, повтор:', str(e)[:100], flush=True); time.sleep(10 * (popytka + 1))
-        raise SystemExit('вычитка не состоялась: ' + k)
+        ne_vychitano.extend(ids); return []
     ids = sorted(gotovo)
     with ThreadPoolExecutor(3) as p:
         for r in p.map(vychitka, [ids[a:a + 40] for a in range(0, len(ids), 40)]):
@@ -294,11 +298,34 @@ def perevod(k):
     d = {s: sl[s] for s in dict.fromkeys(KK.stroki(KK.chitat(k))) if s in sl and sl[s] != ob.get(s)}
     io.open(kkp, 'w', encoding='utf-8', newline='\n').write(json.dumps(d, ensure_ascii=False, indent=1) + '\n')
     io.open(os.path.join(SNIMKI, 'kk-pravki-' + k + '.txt'), 'w', encoding='utf-8').write('\n\n'.join('\n'.join(x) for x in pravok))
+    f = os.path.join(SNIMKI, 'vychitka-' + k + '.json')   # вычитка у OpenAI не вышла (деньги, лимит): вычитывает Claude, потом «vychitano»
+    if ne_vychitano:
+        io.open(f, 'w', encoding='utf-8').write('[\n' + ',\n'.join(json.dumps({'id': i, 'ru': kod[i], 'kk': gotovo[i]}, ensure_ascii=False) for i in sorted(ne_vychitano)) + '\n]\n')
+        print('  не вычитано строк:', len(ne_vychitano), '- в', f)
     net = [kod[i] for i in kod if i not in gotovo]
     print(f'{k}: новых строк {len(kod)}, переведено {len(gotovo)}, исправлено вычиткой {len(pravok)}, без перевода {len(net)}, расход {st["usd"]:.3f} $')
     for i in chisla:
         print('  ? числа или теги разошлись:', kod[i][:90], '=>', gotovo[i][:90])
     return len(net)
+
+
+def vychitano(k):
+    """Принять вычитку Claude: vychitka-<курс>-pravki*.json, список {id, kk} только исправленных строк; числа и теги - как в русской строке."""
+    kkp = os.path.join(O, 'kk-kursy', 'kk', k + '.json'); d = json.load(io.open(kkp, encoding='utf-8'))
+    bylo = {x['id']: x for x in json.load(io.open(os.path.join(SNIMKI, 'vychitka-' + k + '.json'), encoding='utf-8'))}
+    teg = lambda s: collections.Counter(re.findall(r'</?strong>|<br>|</?a\b[^>]*>|\d+', s)); n = 0
+    for f in sorted(glob.glob(os.path.join(SNIMKI, 'vychitka-' + k + '-pravki*.json'))):
+        for x in json.load(io.open(f, encoding='utf-8')):
+            b = bylo.get(x['id']); s = defis(x['kk']).strip()
+            if b is None or (teg(s) != teg(b['ru']) and teg(s) != teg(b['kk'])):
+                print('  ? не принято:', x['id'], s[:100]); continue
+            if b['ru'] in d:
+                d[b['ru']] = S_NB(s); n += 1
+            else:
+                print('  ? строки нет в словаре:', b['ru'][:80])
+    io.open(kkp, 'w', encoding='utf-8', newline='\n').write(json.dumps(d, ensure_ascii=False, indent=1) + '\n')
+    print(f'{k}: строк на вычитке {len(bylo)}, исправлено {n}')
+    return 0
 
 
 def server():
@@ -431,6 +458,8 @@ if __name__ == '__main__':
         sys.exit(1 if snimki(p[1], [int(x) for x in p[2:]], '--kk' in fl, shir, tema) else 0)
     elif p[0] == 'perevod':
         sys.exit(1 if perevod(p[1]) else 0)
+    elif p[0] == 'vychitano':
+        vychitano(p[1])
     elif p[0] == 'sdavshiy':
         sys.exit(1 if sdavshiy(p[1:]) else 0)
     elif p[0] == 'proverka':
