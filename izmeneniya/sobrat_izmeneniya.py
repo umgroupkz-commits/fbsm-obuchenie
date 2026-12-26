@@ -15,9 +15,14 @@ obuchenie (/api/sdano). Значок «обновлён после вашей с
   id, nazv            - id и название курса из supabase/functions/obuchenie/kursy.ts
   obnovlen            - когда появилось нынешнее содержание (ISO, UTC)
   zapisi: [{t, v, izm}] - с момента t (до следующей записи) человек видел редакцию v;
-                         izm: {номер шага: [номера изменённых абзацев] | "vse"} относительно нынешней
+                         izm: {номер шага: [номера изменённых абзацев] | "vse" | "shag"} относительно нынешней
   novoe: [{t, d, ru, kk}] - строки «Что нового» про этот курс (t - когда вступила, d - дата строки)
   kk_abzacy: {шаг: [номер абзаца в казахской копии]} - где в казахской есть свои вставки
+
+Редакция, где поменялась только подача (конспект вместо абзацев), а правила прежние, записывается в
+izmeneniya/oformlenie.json: {"skidki": ["ред.9"]}. Тогда сдавшему не помечаются все шаги подряд: видны
+только новые шаги этой редакции и настоящие изменения до и после неё ("shag" - шаг менялся раньше,
+до нового вида: какой именно абзац, уже не показать).
 
 Запуск после каждой правки курса или «Что нового» (страница курса уже закоммичена):
   python izmeneniya/sobrat_izmeneniya.py             - собрать и записать, затем закоммитить izmeneniya.json
@@ -42,6 +47,7 @@ O = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 R = os.path.dirname(O)
 SHAGI = os.path.join(O, "izmeneniya", "shagi.js")
 VYHOD = os.path.join(O, "platforma", "izmeneniya.json")
+OFORMLENIE = os.path.join(O, "izmeneniya", "oformlenie.json")
 KURSY = os.path.join(R, "supabase", "functions", "obuchenie", "kursy.ts")
 INDEX = os.path.join(R, "supabase", "functions", "obuchenie", "index.ts")
 RAZDEL_KK = os.path.join(O, "kk-kursy", "kk", "_razdel.json")
@@ -177,6 +183,32 @@ def izm_otnositelno(stare, tek):
     return izm
 
 
+def izm_s_oformleniem(istoria, i, tek, vid):
+    """То же, что izm_otnositelno(istoria[i], tek), но редакции из vid (номера правок, где сменилась только
+    подача) пропускаются: до них сравниваем с последней прежней редакцией, после - с нынешней."""
+    v = next((x for x in vid if x > i), None)
+    if v is None:
+        return izm_otnositelno(istoria[i]["steps"], tek)
+    do, posle = istoria[v - 1]["steps"], istoria[v]["steps"]
+    izm = {j: x for j, x in izm_otnositelno(do, posle).items() if x == "vse"}      # шаги, которых раньше не было
+    for j, x in izm_otnositelno(istoria[i]["steps"], do).items():
+        izm[j] = "vse" if x == "vse" else "shag"
+        s = do[int(j)]                                                            # номер шага - уже в новой редакции
+        n = next((k for k, p in enumerate(posle) if norm(p["title"]) == norm(s["title"]) or norm(p["rail"]) == norm(s["rail"])), None)
+        if n != int(j):
+            x = izm.pop(j)
+            if n is not None:
+                izm[str(n)] = x
+    itog = {}
+    for j, x in izm.items():                                                      # и в нынешней
+        s = posle[int(j)]
+        n = next((k for k, p in enumerate(tek) if norm(p["title"]) == norm(s["title"]) or norm(p["rail"]) == norm(s["rail"])), None)
+        if n is not None:
+            itog[str(n)] = x
+    itog.update({j: x for j, x in izm_s_oformleniem(istoria, v, tek, vid).items() if j not in itog or itog[j] == "shag"})
+    return itog
+
+
 def kursy():
     t = io.open(KURSY, encoding="utf-8").read()
     spisok = json.loads(t[t.index("["):t.rindex("]") + 1])
@@ -201,6 +233,7 @@ def utc(iso):
 def sobrat():
     kk = json.loads(io.open(RAZDEL_KK, encoding="utf-8").read())
     stroki = changelog()
+    oformlenie = json.loads(io.open(OFORMLENIE, encoding="utf-8").read())
     itog, preduprezhdeniya = {}, []
     for k in kursy():
         put = k["stranica"]
@@ -227,14 +260,15 @@ def sobrat():
         # Разбор каждой старой редакции - отдельный запуск node: по четыре сразу, порядок сохраняется.
         with ThreadPoolExecutor(4) as pul:
             razobrannye = list(pul.map(lambda p: shagi(git("show", f"{p[0]}:{put}")), pravki))
-        for (h, t), s in zip(pravki, razobrannye):
-            if s["error"]:
-                continue
+        istoria = [(t, s) for (h, t), s in zip(pravki, razobrannye) if not s["error"]]
+        redakcii = [(s["version"] or "").split(" · ")[0] for t, s in istoria]
+        vid = [redakcii.index(r) for r in oformlenie.get(fajl, []) if redakcii.count(r) and redakcii.index(r)]
+        for i, (t, s) in enumerate(istoria):
             if s["version"]:
                 n = re.match(r"ред\.(\d+)", s["version"])
                 if n and n.group(1) not in versii:
                     versii[n.group(1)] = utc(t)
-            izm = izm_otnositelno(s["steps"], tek["steps"])
+            izm = izm_s_oformleniem([x for _, x in istoria], i, tek["steps"], vid)
             if not zapisi or zapisi[-1]["izm"] != izm:
                 zapisi.append({"t": utc(t), "v": (s["version"] or "").split(" · ")[0], "izm": izm})
         if zapisi and zapisi[-1]["izm"]:

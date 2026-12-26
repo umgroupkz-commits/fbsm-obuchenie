@@ -411,7 +411,7 @@
         var spisok = izm[String(j)], body = card.children[2];
         var karta = kk && K.kk_abzacy && K.kk_abzacy[String(j)];
         var nashli = 0;
-        if (spisok !== "vse" && body && body.tagName === "DIV" && !body.className) {
+        if (Array.isArray(spisok) && body && body.tagName === "DIV" && !body.className) {
           spisok.forEach(function (k) {
             var n = karta ? karta[k] : k;
             if (n == null || n < 0 || !body.children[n]) return;
@@ -421,7 +421,7 @@
         }
         var zam = document.createElement("div");
         zam.className = "izm-shag";
-        zam.textContent = T.shag + (spisok === "vse" ? T.vse : nashli ? T.abz : T.drugoe);
+        zam.textContent = T.shag + (spisok === "vse" ? T.vse : spisok === "shag" ? "" : nashli ? T.abz : T.drugoe);
         var h2 = card.querySelector("h2");
         if (h2 && h2.nextSibling) card.insertBefore(zam, h2.nextSibling); else card.insertBefore(zam, card.firstChild);
       }

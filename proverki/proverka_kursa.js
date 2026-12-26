@@ -64,7 +64,9 @@ function chrome() {
   await ev(sost({ step: 999, unlocked: 999 })); await otkryt(1500);
   const ex = await ev(`(() => { const st = JSON.parse(localStorage.getItem(${JSON.stringify(KEY)})); const t = document.body.innerText.match(/(\\d+)\\s*(?:из|\\/)\\s*(\\d+)/);
     return { n: st.exam.length, temy: new Set(st.exam.map(q => q.s)).size, pass: t ? +t[1] : null }; })()`);
-  ok(ex.n >= 10 && ex.temy === Math.min(N, ex.n), `экзамен: ${ex.n} вопросов из ${ex.temy} тем`, ex);
+  // Итоговый шаг («Памятка», itog) вопросов в банке не имеет: темы экзамена - все остальные.
+  const itog = ((await (await fetch(BASE + FAIL)).text()).match(/"itog": true/g) || []).length;
+  ok(ex.n >= 10 && ex.temy === Math.min(N - itog, ex.n), `экзамен: ${ex.n} вопросов из ${ex.temy} тем`, ex);
 
   const progon = (oshibok) => ev(`(async () => {
     const sleep = ms => new Promise(r => setTimeout(r, ms));

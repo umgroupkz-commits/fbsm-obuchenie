@@ -196,6 +196,11 @@ def istochnik(it):
             pd = '<p class="pdf"><a href="../dokumenty/%s" target="_blank" rel="noopener">%s</a></p>' + chr(10)
             ru = pd % (it['pdf'], '📄 PDF, где все ссылки нажимаются') + ru
             kk = kk and (pd % (it['pdf'], '📄 Барлық сілтемелері басылатын PDF') + kk)
+        if it.get('pamyatka'):
+            # Памятка для кассы (kursy-istochniki/sobrat_pamyatku.py): схема и конспект того же регламента.
+            pa = '<p><a href="../pamyatki/%s.html" style="display:inline-block;margin-top:10px;padding:12px 16px;border:1px solid #22307E;border-radius:10px;color:#22307E;font-weight:600">%s</a></p>' + chr(10)
+            ru = pa % (it['pamyatka'], 'Памятка для кассы: схема и конспект') + ru
+            kk = kk and (pa % (it['pamyatka'] + '.kk', 'Кассаға арналған жадынама: схема мен конспект') + kk)
         return ru, kk, otp(ru), net
     f = it['kurs_fail']
     fk = f.replace('.html', '.kk.html')

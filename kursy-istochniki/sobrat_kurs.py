@@ -8,7 +8,7 @@
 ZA_RAZ новых шагов подряд, блоки «Пример» / «Кейс» / «Разбор». Код сертификата считается
 шаблоном из имени, даты, балла и VERSION - при новой редакции старую добавлять в VERSION_PREV.
 Раньше сборщики лежали во временной папке и пропали при переезде - теперь живут здесь."""
-import importlib, io, json, os, re, sys
+import hashlib, importlib, io, json, os, re, sys
 
 sys.stdout.reconfigure(encoding='utf-8')
 TUT = os.path.dirname(os.path.abspath(__file__))
@@ -95,13 +95,13 @@ KURSY_META = {
     # Редакция регламента, по которой собран курс, - REGLAMENT в skidki_soderzhanie.py; там же порядок обновления.
     'skidki': dict(
         modul='skidki_soderzhanie', fail='skidki.html', key='fbsm-skidki-v1',
-        version='ред.8 · 15.12.2026', version_prev=['ред.7 · 03.12.2026', 'ред.6 · 12.11.2026', 'ред.5 · 05.11.2026', 'ред.4 · 05.11.2026', 'ред.3 · 05.11.2026', 'ред.1 · 27.10.2026', 'ред.2 · 03.11.2026'],
+        version='ред.9 · 26.12.2026', version_prev=['ред.8 · 15.12.2026', 'ред.7 · 03.12.2026', 'ред.6 · 12.11.2026', 'ред.5 · 05.11.2026', 'ред.4 · 05.11.2026', 'ред.3 · 05.11.2026', 'ред.1 · 27.10.2026', 'ред.2 · 03.11.2026'],
         title='Ручные скидки FBSM', eyebrow='FBSM · регламент · касса',
         podpis='Ручные скидки', nazv='Регламент ручных скидок: три случая, чат «Ручные скидки», порядки А и Б, сбой акции, линейка брака, ответственность, акции и снижение цен',
         tekst_kurs='Обучение «Ручные скидки FBSM» пройдено.\\n', tekst_prog='Программа: регламент ручных скидок, ',
         exam=20, pass_=18, za_raz=5,
         lede='шагов по регламенту ручных скидок (ред. 6 от 12.11.2026) и регламенту акций и снижения цен: когда скидку можно дать, как записать её в чат «Ручные скидки», '
-             'что делать самому, а что только после утверждения, сбой акции, линейка брака от 0 до 50 %, брак после покупки (жалоба клиента), кто платит за неправильную скидку и откуда вы узнаёте об акциях. '
+             'что делать самому, а что только после утверждения, сбой акции, линейка брака от 0 до 50 %, брак после покупки (жалоба клиента), кто платит за неправильную скидку и откуда вы узнаёте об акциях; в конце - памятка для кассы. '
              'В шагах - случаи из магазина с разбором, после шага - вопрос. В конце экзамен: 20 вопросов из всех тем, зачёт от 18, и сертификат. '
              '<strong>Проходите частями, не больше 5 шагов за раз</strong>: курс запоминает, где вы остановились.'),
     # Содержание и банк (26) - из документа «Курс «Списание товара» - содержание и назначения (29.10.2026)»; в шагах 2 и 6 банка по 3 вопроса (min_v).
@@ -194,6 +194,9 @@ def sobrat(imya):
     assert all(0 <= s['check']['right'] < len(s['check']['opts']) for s in SHAGI)
     assert len({b['q'] for b in BANK}) == len(BANK), 'повтор вопроса в банке'
     for i in range(len(SHAGI)):
+        if SHAGI[i].get('itog'):   # итоговый шаг (схема, памятка): новых правил в нём нет, экзамен его не спрашивает
+            assert not any(b['s'] == i for b in BANK), ('вопросы экзамена у итогового шага', i)
+            continue
         assert sum(1 for b in BANK if b['s'] == i) >= m.get('min_v', 4), ('мало вопросов по шагу', i, SHAGI[i]['rail'])
     # Верный вариант в вопросе после шага - на разных местах (иначе запоминается «всегда Б»).
     for n, s in enumerate(SHAGI):
@@ -268,6 +271,10 @@ def sobrat(imya):
       save();
       if (zaRaz >= ZA_RAZ) { drawPauza(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
       draw();''')
+    # экзамен уже сдан, а в курсе прибавился шаг: открываем результат и сертификат, новый шаг доступен из полосы
+    # Сдавшему правка вопросов сертификат не сбрасывает: заново его не сдают.
+    rep('if (o.exam && !o.exam.every(', 'if (o.exam && !o.cert && !o.exam.every(')
+    rep('          state = o;\n', '          if (o.done && o.unlocked < STEPS.length) { if (o.step >= o.unlocked) o.step = STEPS.length; o.unlocked = STEPS.length; }\n          state = o;\n')
     if m.get('video'):
         # видео курса лежит в закрытом хранилище obuchenie-video и отдаётся функцией по пропуску
         rep('    body.innerHTML = step.html;', '    body.innerHTML = step.html;\n    videoPodklyuchit(body);')
@@ -306,6 +313,9 @@ def sobrat(imya):
   details.razbor { padding: 10px 14px; border: 1px dashed var(--line); border-radius: 8px; margin: 12px 0; }
   .hangyl { font-size: 1.08em; }
 </style>''')
+    if 'class="k ' in vse_teksty.replace('\\"', '"'):   # блоки конспекта (konspekt.py): общий вид для всех курсов
+        otp = hashlib.sha1(io.open(os.path.join(KURSY, '..', 'konspekt.css'), encoding='utf-8').read().encode('utf-8')).hexdigest()[:8]
+        rep('</head>', '<link rel="stylesheet" href="../konspekt.css?v=' + otp + '">\n</head>')
     assert 'Увольнен' not in t.split('<script>')[0] and 'увольнен' not in t.split('<script>')[0]
     # правило Андрея: в текстах только дефис - и в надписях самого шаблона
     t = t.replace('—', '-').replace('–', '-')

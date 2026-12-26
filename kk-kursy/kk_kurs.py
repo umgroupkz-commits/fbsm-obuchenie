@@ -11,6 +11,9 @@
 Единица перевода — цельная строка: JS-литерал с кириллицей ('…' или "…") внутри <script> и
 кусок текста HTML с кириллицей вне скриптов. Словарь: kk/_obshchie.json (строки шаблона, общие
 для курсов) + kk/<имя>.json; ключ — строка как она записана в исходнике (с тегами и \\-экранами).
+Шаг из блоков конспекта (class="k …", kursy-istochniki/konspekt.py) переводится не целиком, а кусками
+между тегами (<strong> и <br> остаются внутри куска): в словаре ключ - сам кусок, рисунки и разметка не дублируются.
+  python kk_kurs.py perenesti <имя>   — после переделки шагов: старые переводы целых шагов разобрать на куски в kk/<имя>.json
 Не переводятся (общие для обоих языков, иначе разъедутся прогресс и код сертификата):
 VERSION и VERSION_PREV («ред.N · ДД.ММ.ГГГГ»), ключ сохранения KEY и комментарии.
 """
@@ -26,6 +29,51 @@ NE_TROGAT = re.compile(r'^ред\.\d+ · \d\d\.\d\d\.\d{4}$')
 SKRIPT = re.compile(r'(<script\b[^>]*>)(.*?)(</script>)', re.S)
 TEKST_HTML = re.compile(r'>([^<>]*[А-Яа-яЁё][^<>]*)<')
 ATR_HTML = re.compile(r'\b(title|aria-label|placeholder|content|alt)="([^"]*[А-Яа-яЁё][^"]*)"')
+
+
+TEG = re.compile(r'(<(?!/?(?:strong|br)\b)[^>]*>)')
+KONSPEKT = 'class=\\"k '
+
+
+def kuski(h):
+    """Куски текста с кириллицей между тегами html (не экранированного)."""
+    return [x.strip() for x in TEG.split(h)[::2] if KIR.search(x)]
+
+
+def po_kuskam(h, d):
+    """html с переведёнными кусками; ссылки на памятки ведут на казахскую копию."""
+    ch = TEG.split(h)
+    for i in range(0, len(ch), 2):
+        if KIR.search(ch[i]):
+            ch[i] = ch[i].replace(ch[i].strip(), d[ch[i].strip()])
+    return re.sub(r'(pamyatki/[a-z0-9-]+)\.html', r'\1.kk.html', ''.join(ch))
+
+
+def perevod(s, d):
+    """Перевод литерала из скрипта: целиком или кусками."""
+    if s in d or KONSPEKT not in s:
+        return d[s]
+    return json.dumps(po_kuskam(json.loads('"' + s + '"'), d), ensure_ascii=False)[1:-1]
+
+
+def perenesti(k):
+    """Переводы целых шагов, которых в курсе больше нет, - в куски: кейсы и запреты при смене подачи прежние."""
+    p = os.path.join(TUT, 'kk', k + '.json')
+    d, nuzhno, novyh, ubrano = json.load(io.open(p, encoding='utf-8')), set(stroki(chitat(k))), 0, 0
+    for s in [x for x in d if x.startswith('<') and x not in nuzhno]:
+        a, b = (TEG.split(json.loads('"' + x + '"')) for x in (s, d[s]))
+        if a[1::2] == b[1::2]:
+            for x, y in zip(a[::2], b[::2]):
+                if x.strip() in nuzhno and x.strip() not in d:
+                    d[x.strip()] = y.strip()
+                    novyh += 1
+        else:
+            print('разметка перевода другая, не перенесён:', s[:70])
+            continue
+        del d[s]
+        ubrano += 1
+    io.open(p, 'w', encoding='utf-8', newline='\n').write(json.dumps(d, ensure_ascii=False, indent=1) + '\n')
+    print(f'{k}: перенесено кусков {novyh}, убрано старых целых шагов {ubrano}')
 
 
 def kursy(imena):
@@ -56,7 +104,8 @@ def stroki(t):
     poz = 0
     for m in SKRIPT.finditer(t):
         out += html_stroki(t[poz:m.start()])
-        out += [s for _, _, s in kuski_skripta(m.group(2))]
+        for _, _, s in kuski_skripta(m.group(2)):
+            out += kuski(json.loads('"' + s + '"')) if KONSPEKT in s else [s]
         poz = m.end()
     out += html_stroki(t[poz:])
     return out
@@ -109,7 +158,7 @@ def sobrat(imena):
             out.append(html_perevesti(t[poz:m.start()], d))
             kod, kp, kusok = m.group(2), 0, []
             for a, b, s in kuski_skripta(kod):
-                kusok += [kod[kp:a], d[s]]
+                kusok += [kod[kp:a], perevod(s, d)]
                 kp = b
             kusok.append(kod[kp:])
             out.append(m.group(1) + ''.join(kusok) + m.group(3))
@@ -193,5 +242,8 @@ if __name__ == '__main__':
         izvlech(imena)
     elif cmd == 'sobrat':
         sys.exit(1 if sobrat(imena) else 0)
+    elif cmd == 'perenesti':
+        for k in imena:
+            perenesti(k)
     elif cmd == 'svezhest':
         sys.exit(1 if svezhest() else 0)
