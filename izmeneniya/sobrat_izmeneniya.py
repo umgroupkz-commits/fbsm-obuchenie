@@ -23,6 +23,8 @@ obuchenie (/api/sdano). Значок «обновлён после вашей с
 izmeneniya/oformlenie.json: {"skidki": ["ред.9"]}. Тогда сдавшему не помечаются все шаги подряд: видны
 только новые шаги этой редакции и настоящие изменения до и после неё ("shag" - шаг менялся раньше,
 до нового вида: какой именно абзац, уже не показать).
+Там же "_chernoviki" - коммиты, которые отдельно на сайт не выходили (правили одну редакцию несколько раз до
+публикации): их никто не видел, и отличия от них сдавшему не показываем. Последняя правка страницы берётся всегда.
 
 Запуск после каждой правки курса или «Что нового» (страница курса уже закоммичена):
   python izmeneniya/sobrat_izmeneniya.py             - собрать и записать, затем закоммитить izmeneniya.json
@@ -256,6 +258,8 @@ def sobrat():
                     if -1 in m:
                         preduprezhdeniya.append(f"{fajl}.kk, шаг {int(j) + 1}: не все абзацы нашлись в казахской - их подсветки там не будет")
         pravki = [x.split("|", 1) for x in git("log", "--reverse", "--format=%H|%cI", "--", put).split()]
+        chernoviki = tuple(oformlenie.get("_chernoviki", []))
+        pravki = [p for p in pravki[:-1] if not (chernoviki and p[0].startswith(chernoviki))] + pravki[-1:]
         zapisi, versii = [], {}
         # Разбор каждой старой редакции - отдельный запуск node: по четыре сразу, порядок сохраняется.
         with ThreadPoolExecutor(4) as pul:
