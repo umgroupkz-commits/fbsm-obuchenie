@@ -12,5 +12,18 @@
  "zhaloby": ["ред.9"],
  "poyasa": ["ред.8"],
  "zal-sklad": ["ред.5"],
- "otchet": ["ред.12"]
+ "otchet": ["ред.12"],
+ "upravlyayushchiy": ["ред.51"],
+ "zayavka-tovar": ["ред.17"],
+ "prihod": ["ред.2"],
+ "naiti-veshch": ["ред.7"],
+ "zarplata": ["ред.9"],
+ "zarplata-upr": ["ред.8"],
+ "dostizheniya": ["ред.10"],
+ "priem": ["ред.23"],
+ "aho": ["ред.5"],
+ "efir": ["ред.36"],
+ "starshiy-prodavec": ["ред.35"],
+ "storis-smm": ["ред.2"],
+ "efir-vedenie": ["ред.2"]
 }
