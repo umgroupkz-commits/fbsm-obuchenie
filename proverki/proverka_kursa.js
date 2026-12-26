@@ -18,6 +18,9 @@ function chrome() {
 (async () => {
   const PORT = 9400 + Math.floor(Math.random() * 90);
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), "kurs-"));
+  // Без этого файла браузер с новым профилем проверяет пустой пароль Windows: каждый запуск - неудачный вход, после 10 она закрывает вход (26.12.2026)
+  fs.writeFileSync(path.join(profile, "Local State"), JSON.stringify({ password_manager: { os_password_blank: false,
+    os_password_last_changed: String((BigInt(Date.now()) + 11644473600000n) * 1000n) } }));
   const proc = spawn(chrome(), ["--headless=new", "--remote-debugging-port=" + PORT, "--user-data-dir=" + profile,
     "--no-first-run", "--disable-gpu", "--no-sandbox", "about:blank"], { stdio: "ignore" });
   let ver = null;

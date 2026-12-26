@@ -4,7 +4,11 @@ const [URL_, KEY, SHAG, OUT] = process.argv.slice(2); const sleep = (ms) => new 
 const pw = path.join(process.env.LOCALAPPDATA, "ms-playwright"); const d = fs.readdirSync(pw).find((x) => /^chromium-\d+$/.test(x));
 (async () => {
   const PORT = 9300 + Math.floor(Math.random() * 90);
-  const proc = spawn(path.join(pw, d, "chrome-win64", "chrome.exe"), ["--headless=new", "--remote-debugging-port=" + PORT, "--user-data-dir=" + fs.mkdtempSync(path.join(os.tmpdir(), "sn-")), "about:blank"], { stdio: "ignore" });
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), "sn-"));
+  // Иначе новый профиль проверяет пустой пароль Windows: каждый запуск - неудачный вход (26.12.2026)
+  fs.writeFileSync(path.join(profile, "Local State"), JSON.stringify({ password_manager: { os_password_blank: false,
+    os_password_last_changed: String((BigInt(Date.now()) + 11644473600000n) * 1000n) } }));
+  const proc = spawn(path.join(pw, d, "chrome-win64", "chrome.exe"), ["--headless=new", "--remote-debugging-port=" + PORT, "--user-data-dir=" + profile, "about:blank"], { stdio: "ignore" });
   let ver; for (let i = 0; i < 60 && !ver; i++) { await sleep(500); try { ver = await (await fetch(`http://127.0.0.1:${PORT}/json/version`)).json(); } catch (e) {} }
   const ws = new WebSocket(ver.webSocketDebuggerUrl); await new Promise((r) => ws.addEventListener("open", r));
   let id = 0; const w = new Map(); ws.addEventListener("message", (e) => { const m = JSON.parse(e.data); if (m.id && w.has(m.id)) { w.get(m.id)(m); w.delete(m.id); } });
