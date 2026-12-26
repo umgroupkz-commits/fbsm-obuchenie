@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="kk">
 <head>
-<meta name="kk-istochnik" content="baa70b069800">
+<meta name="kk-istochnik" content="98cce9468ab0">
 <script src="../kurs-start.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -460,7 +460,7 @@
         if (o && typeof o.step === "number") {
           // Экзамен, собранный до правки курса, хранит уже удалённые вопросы - и человек
           // видел бы их снова. Если хоть одного нет в нынешнем банке, собираем экзамен заново.
-          if (o.exam && !o.exam.every(function (x) { return BANK.some(function (b) { return b.q === x.q; }); })) {
+          if (o.exam && !o.cert && !o.exam.every(function (x) { return BANK.some(function (b) { return b.q === x.q; }); })) {
             o.exam = null; o.answers = []; o.done = false; o.cert = null;
           }
           state = o;

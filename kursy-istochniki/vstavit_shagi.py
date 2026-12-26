@@ -55,6 +55,9 @@ def vstavit(k):
     t = t[:i] + defis(kusok) + t[j:]
     i, j = massiv(t, 'BANK')
     t = t[:i] + defis(t[i:j]) + t[j:]
+    # тире в вопросах заменены, а сдавший хранит у себя прежний текст вопроса: сертификат ему не сбрасываем
+    t = t.replace('if (o.exam && !o.exam.every(', 'if (o.exam && !o.cert && !o.exam.every(')
+    assert t.count('if (o.exam && !o.cert && !o.exam.every(') == 1, 'нет защиты сертификата сдавших'
     t = re.sub(r'<link rel="stylesheet" href="\.\./konspekt\.css[^>]*>\n', '', t)
     if any('class="k ' in h for h in H):
         otp = hashlib.sha1(io.open(os.path.join(KURSY, '..', 'konspekt.css'), encoding='utf-8').read().encode('utf-8')).hexdigest()[:8]

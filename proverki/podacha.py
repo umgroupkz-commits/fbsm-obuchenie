@@ -304,9 +304,8 @@ def perevod(k):
     return len(net)
 
 
-def proverka(imena):
-    """Прохождение курса до сертификата (proverka_kursa.js), русская и казахская страницы, по четыре сразу.
-    Красная строка сверяется с прежней страницей курса: «так было» - особенность старого движка, а не переделки."""
+def server():
+    """Сайт обучения на своём порту; /bylo/kurs/… - та же страница до конспекта."""
     class T(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *a): pass
 
@@ -321,6 +320,43 @@ def proverka(imena):
             super().do_GET()
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(T, directory=PL))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
+
+    return srv
+
+
+def sdavshiy(imena):
+    """Сдал прежнюю редакцию - открыл новую: сертификат на месте, заново сдавать не просят
+    (код в нём свой у каждой редакции, прежние коды остаются верными по VERSION_PREV)."""
+    from playwright.sync_api import sync_playwright
+    zamok = ochered()   # держится до конца работы скрипта
+    srv = server(); plohо = 0
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        for k in imena:
+            for h in ('', '.kk'):
+                key = razbor(nyne(k + h))['key']
+                c = b.new_context(viewport={'width': 390, 'height': 800}); g = c.new_page()
+                g.route('**/*', lambda r: r.continue_() if '127.0.0.1' in r.request.url else r.abort())
+                u = lambda ot: f'http://127.0.0.1:{srv.server_port}{ot}/kurs/{k}{h}.html?l={"kk" if h else "ru"}'
+                g.goto(u('/bylo')); n = len(razbor(bylo(k + h))['steps'])
+                g.evaluate("([k,n])=>localStorage.setItem(k,JSON.stringify({step:n,unlocked:n,exam:null,answers:[],done:false,cert:null,name:''}))", [key, n])
+                g.goto(u('/bylo')); g.wait_for_selector('.qbox')
+                g.evaluate("""k=>{const st=JSON.parse(localStorage.getItem(k));st.exam.forEach((q,i)=>document.querySelectorAll('.qbox')[i].querySelectorAll('button.opt')[q.o.findIndex(o=>o.right)].click());
+                  [...document.querySelectorAll('#stage button')].find(b=>/Проверить ответы|Жауаптарды тексеру/.test(b.textContent)).click()}""", key)
+                g.fill('#stage input[type=text]', 'Проверка Стенда'); g.wait_for_timeout(900)
+                kod = lambda: g.evaluate("()=>[(document.querySelector('.codebox')||{}).textContent, !!document.querySelector('canvas.certimg'), JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k=>/^fbsm-.*-v/.test(k)))).done]")
+                do = kod(); g.goto(u('')); g.wait_for_timeout(700); po = kod()
+                ok = all(do) and all(po); plohо += not ok
+                print('✓' if ok else '✗', k + h, do, '→', po, flush=True); g.unroute_all(behavior='ignoreErrors'); c.close()
+        b.close()
+    print('сдавшие: страниц', 2 * len(imena), '| потеряли сертификат', plohо)
+    return plohо
+
+
+def proverka(imena):
+    """Прохождение курса до сертификата (proverka_kursa.js), русская и казахская страницы, по четыре сразу.
+    Красная строка сверяется с прежней страницей курса: «так было» - особенность старого движка, а не переделки."""
+    srv = server()
 
     def progon(f, otkuda):
         key = razbor(io.open(os.path.join(PL, 'kurs', f), encoding='utf-8').read())['key']
@@ -396,6 +432,8 @@ if __name__ == '__main__':
         sys.exit(1 if snimki(p[1], [int(x) for x in p[2:]], '--kk' in fl, shir, tema) else 0)
     elif p[0] == 'perevod':
         sys.exit(1 if perevod(p[1]) else 0)
+    elif p[0] == 'sdavshiy':
+        sys.exit(1 if sdavshiy(p[1:]) else 0)
     elif p[0] == 'proverka':
         sys.exit(1 if proverka(p[1:]) else 0)
     elif p[0] == 'redakciya':

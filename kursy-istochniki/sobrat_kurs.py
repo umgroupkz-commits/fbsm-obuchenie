@@ -278,7 +278,8 @@ def sobrat(imya):
       draw();''')
     # экзамен уже сдан, а в курсе прибавился шаг: открываем результат и сертификат, новый шаг доступен из полосы
     # Сдавшему правка вопросов сертификат не сбрасывает: заново его не сдают.
-    rep('if (o.exam && !o.exam.every(', 'if (o.exam && !o.cert && !o.exam.every(')
+    if '!o.cert && !o.exam.every(' not in t:   # в шаблоне uvolnenie.html защита уже может стоять (vstavit_shagi.py)
+        rep('if (o.exam && !o.exam.every(', 'if (o.exam && !o.cert && !o.exam.every(')
     rep('          state = o;\n', '          if (o.done && o.unlocked < STEPS.length) { if (o.step >= o.unlocked) o.step = STEPS.length; o.unlocked = STEPS.length; }\n          state = o;\n')
     if m.get('video'):
         # видео курса лежит в закрытом хранилище obuchenie-video и отдаётся функцией по пропуску
