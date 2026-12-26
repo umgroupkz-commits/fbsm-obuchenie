@@ -207,11 +207,16 @@ def sobrat(imya):
         mesto = (n % 3) if len(c['opts']) == 3 else (n * 3 + 1) % len(c['opts'])
         c['opts'] = ost[:mesto] + [verno] + ost[mesto:]
         c['right'] = mesto
+    from konspekt import NB
+    for s in SHAGI:   # неразрывные пробелы в числах - только в шагах конспекта
+        if 'class="k ' in s['html']:
+            s['html'] = NB(s['html'])
     vse_teksty = json.dumps([SHAGI, BANK], ensure_ascii=False)
     assert '—' not in vse_teksty and '–' not in vse_teksty, 'в текстах длинное или среднее тире - только дефис'
 
     t = io.open(os.path.join(KURSY, 'uvolnenie.html'), encoding='utf-8').read()
     t = t.replace('<script src="../kurs-start.js"></script>\n', '', 1)
+    t = re.sub(r'<link rel="stylesheet" href="\.\./konspekt\.css[^>]*>\n', '', t)   # свой конспект у самого шаблона
     js = lambda x: json.dumps(x, ensure_ascii=False, indent=1)
     i = t.index('var STEPS = ['); j = t.index('\n  ];', i)
     t = t[:i] + 'var STEPS = ' + js(SHAGI) + ';' + t[j + len('\n  ];'):]

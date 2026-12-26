@@ -12,7 +12,7 @@
 кусок текста HTML с кириллицей вне скриптов. Словарь: kk/_obshchie.json (строки шаблона, общие
 для курсов) + kk/<имя>.json; ключ — строка как она записана в исходнике (с тегами и \\-экранами).
 Шаг из блоков конспекта (class="k …", kursy-istochniki/konspekt.py) переводится не целиком, а кусками
-между тегами (<strong> и <br> остаются внутри куска): в словаре ключ - сам кусок, рисунки и разметка не дублируются.
+между тегами (<strong>, <br> и ссылка <a> остаются внутри куска): в словаре ключ - сам кусок, рисунки и разметка не дублируются.
   python kk_kurs.py perenesti <имя>   — после переделки шагов: старые переводы целых шагов разобрать на куски в kk/<имя>.json
 Не переводятся (общие для обоих языков, иначе разъедутся прогресс и код сертификата):
 VERSION и VERSION_PREV («ред.N · ДД.ММ.ГГГГ»), ключ сохранения KEY и комментарии.
@@ -21,6 +21,8 @@ import io, json, os, re, subprocess, sys
 
 sys.stdout.reconfigure(encoding='utf-8')
 TUT = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(TUT, '..', 'kursy-istochniki'))
+from konspekt import NB
 KURSY = os.path.normpath(os.path.join(TUT, '..', 'platforma', 'kurs'))
 KIR = re.compile(r'[А-Яа-яЁё]')
 LIT = re.compile(r'"(?:[^"\\\n]|\\.)*"|\'(?:[^\'\\\n]|\\.)*\'')
@@ -31,8 +33,13 @@ TEKST_HTML = re.compile(r'>([^<>]*[А-Яа-яЁё][^<>]*)<')
 ATR_HTML = re.compile(r'\b(title|aria-label|placeholder|content|alt)="([^"]*[А-Яа-яЁё][^"]*)"')
 
 
-TEG = re.compile(r'(<(?!/?(?:strong|br)\b)[^>]*>)')
+TEG = re.compile(r'(<(?!/?(?:strong|br|a)\b)[^>]*>)')
 KONSPEKT = 'class=\\"k '
+
+
+def raz(x):
+    """Литерал из исходника (в '…' или "…") - в обычный текст."""
+    return json.loads('"' + re.sub(r'(?<!\\)"', r'\"', x.replace("\\'", "'")) + '"')
 
 
 def kuski(h):
@@ -61,7 +68,7 @@ def perenesti(k):
     p = os.path.join(TUT, 'kk', k + '.json')
     d, nuzhno, novyh, ubrano = json.load(io.open(p, encoding='utf-8')), set(stroki(chitat(k))), 0, 0
     for s in [x for x in d if x.startswith('<') and x not in nuzhno]:
-        a, b = (TEG.split(json.loads('"' + x + '"')) for x in (s, d[s]))
+        a, b = (TEG.split(raz(x).replace('—', '-').replace('–', '-')) for x in (NB(s), NB(d[s])))
         if a[1::2] == b[1::2]:
             for x, y in zip(a[::2], b[::2]):
                 if x.strip() in nuzhno and x.strip() not in d:
@@ -123,6 +130,11 @@ def slovar(k):
         p = os.path.join(TUT, 'kk', f)
         if os.path.exists(p):
             d.update(json.load(io.open(p, encoding='utf-8')))
+    # тире в рукописных курсах заменяется на дефис (26.12.2026): прежние переводы подходят и к новой записи
+    for s in [x for x in d if '—' in x or '–' in x]:
+        d.setdefault(s.replace('—', '-').replace('–', '-'), d[s].replace('—', '-').replace('–', '-'))
+    for s in [x for x in d if NB(x) != x]:   # неразрывные пробелы в числах ставит сборка
+        d.setdefault(NB(s), NB(d[s]))
     return d
 
 
