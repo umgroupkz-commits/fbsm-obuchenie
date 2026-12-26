@@ -25,6 +25,7 @@ izmeneniya/oformlenie.json: {"skidki": ["ред.9"]}. Тогда сдавшем�
 до нового вида: какой именно абзац, уже не показать).
 Там же "_chernoviki" - коммиты, которые отдельно на сайт не выходили (правили одну редакцию несколько раз до
 публикации): их никто не видел, и отличия от них сдавшему не показываем. Последняя правка страницы берётся всегда.
+Из подряд идущих черновиков последний и был опубликован: он тоже остаётся в истории.
 
 Запуск после каждой правки курса или «Что нового» (страница курса уже закоммичена):
   python izmeneniya/sobrat_izmeneniya.py             - собрать и записать, затем закоммитить izmeneniya.json
@@ -259,7 +260,9 @@ def sobrat():
                         preduprezhdeniya.append(f"{fajl}.kk, шаг {int(j) + 1}: не все абзацы нашлись в казахской - их подсветки там не будет")
         pravki = [x.split("|", 1) for x in git("log", "--reverse", "--format=%H|%cI", "--", put).split()]
         chernoviki = tuple(oformlenie.get("_chernoviki", []))
-        pravki = [p for p in pravki[:-1] if not (chernoviki and p[0].startswith(chernoviki))] + pravki[-1:]
+        # Из подряд идущих черновиков последний и вышел на сайт: его оставляем и тогда, когда после него есть новая правка.
+        chern = [bool(chernoviki) and p[0].startswith(chernoviki) for p in pravki] + [False]
+        pravki = [p for i, p in enumerate(pravki) if not (chern[i] and chern[i + 1])]
         zapisi, versii = [], {}
         # Разбор каждой старой редакции - отдельный запуск node: по четыре сразу, порядок сохраняется.
         with ThreadPoolExecutor(4) as pul:
