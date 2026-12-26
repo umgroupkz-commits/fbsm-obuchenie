@@ -147,3 +147,4 @@ ul.k, ol.k { list-style: none; margin: 14px 0 16px; padding: 0; }
 @media screen and (max-width: 480px) { .k-cif .n { font-size: 18px; } .k-pary li { grid-template-columns: minmax(0, 1fr); } .k-pary .sh { display: none; } }
 @media screen and (max-width: 480px) { .k-ras > li { grid-template-columns: minmax(0, 1fr); } .k-ras .it { justify-content: flex-start; } }
 @media screen and (max-width: 340px) { .k-shema .dor { grid-template-columns: minmax(0, 46fr) minmax(0, 54fr); gap: 6px; } .k-shema .dor > div { padding-inline: 6px; } .k-shema .dor ol li { padding-left: 0; font-size: 13px; } .k-shema .dor ol li::before { position: static; margin-right: 3px; } }
+@media screen and (max-width: 340px) { .masthead h1 { font-size: 23px; } }
