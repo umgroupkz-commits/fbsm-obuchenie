@@ -52,6 +52,7 @@ def vstavit(k):
     assert len(SHAG.findall(kusok)) == len(H), ('шагов в странице', len(SHAG.findall(kusok)), 'в источнике', len(H))
     it = iter(H)
     kusok = SHAG.sub(lambda m: m.group(1) + ' ' + json.dumps(next(it), ensure_ascii=False) + m.group(3), kusok)
+    kusok = re.sub(r'("?title"?:\s*")((?:[^"\\]|\\.)*)"', lambda m: m.group(1) + NB(m.group(2)) + '"', kusok)   # «50 %» и в названии шага не рвётся
     t = t[:i] + defis(kusok) + t[j:]
     i, j = massiv(t, 'BANK')
     t = t[:i] + defis(t[i:j]) + t[j:]

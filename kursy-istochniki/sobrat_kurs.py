@@ -51,7 +51,7 @@ KURSY_META = {
              'программы на выдуманных данных. В конце экзамен: 10 вопросов, зачёт от 8, и сертификат.'),
     'materialy': dict(
         modul='materialy_soderzhanie', fail='materialy.html', key='fbsm-materialy-v1', video=True,
-        version='ред.4 · 18.12.2026', version_prev=['ред.3 · 17.12.2026', 'ред.2 · 05.11.2026', 'ред.1 · 20.10.2026'],
+        version='ред.5 · 26.12.2026', version_prev=['ред.4 · 18.12.2026', 'ред.3 · 17.12.2026', 'ред.2 · 05.11.2026', 'ред.1 · 20.10.2026'],
         title='Материалы и одежда: что мы продаём', eyebrow='FBSM · товар · ткани и модели',
         podpis='Материалы и одежда', nazv='Волокна, полотна, модели, посадка, корейская бирка, уход, брак и наши бренды',
         tekst_kurs='Обучение «Материалы и одежда» пройдено.\\n', tekst_prog='Программа: материалы и одежда, ',
@@ -210,7 +210,7 @@ def sobrat(imya):
     from konspekt import NB
     for s in SHAGI:   # неразрывные пробелы в числах - только в шагах конспекта
         if 'class="k ' in s['html']:
-            s['html'] = NB(s['html'])
+            s['html'], s['title'] = NB(s['html']), NB(s['title'])
     vse_teksty = json.dumps([SHAGI, BANK], ensure_ascii=False)
     assert '—' not in vse_teksty and '–' not in vse_teksty, 'в текстах длинное или среднее тире - только дефис'
 

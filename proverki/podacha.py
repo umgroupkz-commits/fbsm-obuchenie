@@ -23,9 +23,9 @@ defis = lambda s: s.replace('—', '-').replace('–', '-')
 S_NB = lambda s: re.sub(r'(?<=\d) (?=\d{3}(?!\d)|[%₸])', '\u00a0', s)
 
 
-def razbor(src):
+def razbor(src, nb=False):
     r = subprocess.run(['node', os.path.join(O, 'izmeneniya', 'shagi.js')], input=src.encode('utf-8'), capture_output=True)
-    d = json.loads(r.stdout.decode('utf-8').replace('\u00a0', ' '))
+    d = json.loads(r.stdout.decode('utf-8') if nb else r.stdout.decode('utf-8').replace('\u00a0', ' '))
     assert not d['error'], d['error']
     return d
 
@@ -156,8 +156,8 @@ def ai(k, shagi):
     return plohie
 
 
-def ochered(mest=2):
-    """Не больше двух снимков курсов одновременно на весь ноутбук: у каждого по три браузера. Замок снимает сама Windows,
+def ochered(mest=3):
+    """Не больше трёх браузеров со снимками одновременно на весь ноутбук. Замок снимает сама Windows,
     когда процесс закончился, поэтому после сбоя он не остаётся."""
     import msvcrt
     os.makedirs(SNIMKI, exist_ok=True)
@@ -181,14 +181,13 @@ def snimki(k, shagi, kk=False, shir=375, tema='light'):
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=PL))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     put = os.path.join(SNIMKI, k + ('-kk' if kk else '')); os.makedirs(put, exist_ok=True)
-    d = razbor(nyne(k + ('.kk' if kk else ''))); key, H = d['key'], d['steps']; vsego = len(H)
+    d = razbor(nyne(k + ('.kk' if kk else '')), nb=True); key, H = d['key'], d['steps']; vsego = len(H)
     u = f'http://127.0.0.1:{srv.server_port}/kurs/{k}{".kk" if kk else ""}.html?l={"kk" if kk else "ru"}'
     plohо = 0
 
-    def odna(w):
-        plohо = 0
-        with sync_playwright() as p:
-            b = p.chromium.launch()
+    with sync_playwright() as p:   # один браузер на все ширины: памяти втрое меньше
+        b = p.chromium.launch()
+        for w in dict.fromkeys((320, 375, 1100, shir)):
             c = b.new_context(viewport={'width': w, 'height': 800}, color_scheme=tema, device_scale_factor=1.3 if w < 500 else 1); g = c.new_page()
             g.route('**/*', lambda r: r.continue_() if '127.0.0.1' in r.request.url else r.abort())
             g.on('pageerror', lambda e: print('  ✗ ошибка страницы:', str(e)[:160]))
@@ -211,10 +210,8 @@ def snimki(k, shagi, kk=False, shir=375, tema='light'):
                         for q in range(kol):
                             s.paste(im.crop((0, q * 1300, im.width, min(im.height, (q + 1) * 1300))), (q * (im.width + 14), 0))
                         s.save(f)
-            c.close(); b.close()
-        return plohо
-    with ThreadPoolExecutor(3) as pul:   # каждая ширина - свой браузер
-        plohо = sum(pul.map(odna, dict.fromkeys((320, 375, 1100, shir))))
+            c.close()
+        b.close()
     print('снимки:', put, '| не помещается:', plohо)
     return plohо
 
@@ -367,7 +364,9 @@ def proverka(imena):
 
     def odin(f):
         v, kr, kod = progon(f, '')
-        novoe = kr - progon(f, '/bylo')[1] if kr else set()
+        novoe = set(kr)
+        for _ in range(3):   # вопросы экзамена случайные: прежнюю страницу проходим до трёх раз
+            novoe -= progon(f, '/bylo')[1] if novoe else set()
         return f, kod == 0 or (kod == 1 and kr and not novoe), kr, v
     zad = [k + h for k in imena for h in ('.html', '.kk.html') if os.path.exists(os.path.join(PL, 'kurs', k + h))]
     plohо = 0

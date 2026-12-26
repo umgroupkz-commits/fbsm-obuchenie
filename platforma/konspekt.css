@@ -111,7 +111,7 @@ ul.k, ol.k { list-style: none; margin: 14px 0 16px; padding: 0; }
 .k-shema .obsh { margin-top: 8px; font-size: 14px; line-height: 1.3; }
 .k-shema .stop { margin-top: 7px; background: var(--bad-soft); color: var(--bad); border-radius: 6px; padding: 5px 8px; font-size: 13px; line-height: 1.3; text-align: center; }
 
-.k { overflow-wrap: break-word; hyphens: auto; }
+.k { overflow-wrap: break-word; hyphens: auto; } #stage td { word-break: keep-all; }
 /* пары «что - значение» и крупные числа */
 .k-pary .sh, .k-pary li { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 4px 16px; }
 .k-pary .sh { font: 600 13px/1.3 var(--sans); color: var(--muted); padding-bottom: 6px; border-bottom: 2px solid var(--line); }
@@ -132,6 +132,7 @@ ul.k, ol.k { list-style: none; margin: 14px 0 16px; padding: 0; }
   .k-tri svg { width: 56px; height: 49px; margin: 0; }
   .k-dva, .k-lest { grid-template-columns: minmax(0, 1fr); } .k-lest svg { max-width: 250px; }
   .k-pan > svg { float: left; width: 48px; height: 42px; margin: 0 10px 2px 0; }
+  .k-pan > ul { clear: left; }
   .k-put { grid-auto-flow: row; gap: 0; }
   .k-put > li { padding: 3px 0 16px 42px; } .k-put > li:last-child { padding-bottom: 0; }
   .k-put > li:not(:last-child)::after { left: 13.5px; right: auto; top: 30px; bottom: 0; width: 3px; height: auto; }
