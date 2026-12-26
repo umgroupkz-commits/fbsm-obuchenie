@@ -160,6 +160,9 @@ def docx_html(bloki, slovar=None, shemy=()):
     return '\n'.join(out)
 
 
+CVETA_KONSPEKTA = (':root { --ink:#15201B; --panel:#FFFFFF; --panel-2:#F7F9F8; --line-soft:#E4EAE7; --stamp:#22307E; --stamp-soft:#E8EBF7; --ok:#2C6640; --ok-soft:#E4F0E7; '   # светлые цвета курса
+                   '--warn:#8C5A0C; --warn-soft:#F6EEDF; --bad:#9E2B25; --bad-soft:#F7E7E5; --sans:"Segoe UI", Roboto, Arial, sans-serif; } '
+                   '@media print { .k, .k li { break-inside:avoid; } }')
 SHABLON = io.open(os.path.join(TUT, 'shablon.html'), encoding='utf-8').read()
 
 
@@ -172,6 +175,9 @@ def stranica(it, kk, telo, ot):
          '{{OTSTAET}}': (('<div class="otst">' + ('Құжат жаңартылуда: оқудан немесе бағдарламадан айырмашылық болса, оқу мен бағдарлама дұрыс.' if kk else 'Документ обновляется: если что-то расходится с обучалкой или программой, верны обучалка и программа.') + '</div>') if it.get('otstaet') else ''),
          '{{ID}}': it['id'], '{{OTP}}': ot, '{{TELO}}': telo}
     t = SHABLON
+    if 'class="k ' in telo:   # текст взят из курса, а материал курса - блоки конспекта: тот же вид, цвета светлые
+        css = io.open(os.path.join(OB, 'platforma', 'konspekt.css'), encoding='utf-8').read()
+        t = t.replace('</head>', '<style>' + CVETA_KONSPEKTA + '</style>\n<link rel="stylesheet" href="../konspekt.css?v=' + hashlib.sha1(css.encode('utf-8')).hexdigest()[:8] + '">\n</head>')
     for a, b in z.items():
         t = t.replace(a, b)
     return t
