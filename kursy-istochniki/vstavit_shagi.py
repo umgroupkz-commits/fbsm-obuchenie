@@ -12,7 +12,7 @@ sys.stdout.reconfigure(encoding='utf-8')
 TUT = os.path.dirname(os.path.abspath(__file__))
 KURSY = os.path.normpath(os.path.join(TUT, '..', 'platforma', 'kurs'))
 SHAGI_JS = os.path.normpath(os.path.join(TUT, '..', 'izmeneniya', 'shagi.js'))
-SHAG = re.compile(r'(\n\s*"?html"?:)(.*?)(,\n\s*"?check"?:\s*\{)', re.S)
+SHAG = re.compile(r'(\n\s*"?html"?:)(.*?)(,\n(?:\s*"?tren"?:\s*"[^"\n]*",\n)?\s*"?check"?:\s*\{)', re.S)
 sys.path.insert(0, TUT)
 from konspekt import NB
 defis = lambda s: s.replace('—', '-').replace('–', '-')
