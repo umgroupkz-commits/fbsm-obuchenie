@@ -34,13 +34,17 @@ izmeneniya/oformlenie.json: {"skidki": ["ред.9"]}. Тогда сдавшем�
                                                        proverka_obucheniya.py)
 """
 import difflib
+import functools
 import html.parser
 import io
 import json
 import math
 import os
 import re
+import hashlib
 import subprocess
+import tempfile
+import threading
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
@@ -57,13 +61,31 @@ RAZDEL_KK = os.path.join(O, "kk-kursy", "kk", "_razdel.json")
 VOID = {"br", "img", "hr", "input", "meta", "link", "wbr", "source", "col", "area"}
 
 
+KESH = os.path.join(tempfile.gettempdir(), "fbsm-izmeneniya")
+RAZBORSHCHIK = None
+
+
 def git(*a):
     return subprocess.run(["git", "-C", O, *a], capture_output=True, check=True).stdout.decode("utf-8")
 
 
 def shagi(tekst):
-    r = subprocess.run(["node", SHAGI], input=tekst.encode("utf-8"), capture_output=True, check=True)
-    return json.loads(r.stdout.decode("utf-8"))
+    """Разбор страницы. Старые редакции не меняются, поэтому разбор запоминается во временной папке:
+    ключ - содержимое страницы и сам разборщик, поправили любое из них - разбор делается заново."""
+    global RAZBORSHCHIK
+    if RAZBORSHCHIK is None:
+        RAZBORSHCHIK = io.open(SHAGI, "rb").read()
+    bajty = tekst.encode("utf-8")
+    put = os.path.join(KESH, hashlib.sha256(RAZBORSHCHIK + b"\0" + bajty).hexdigest() + ".json")
+    if os.path.exists(put):
+        return json.loads(io.open(put, encoding="utf-8").read())
+    r = subprocess.run(["node", SHAGI], input=bajty, capture_output=True, check=True)
+    d = json.loads(r.stdout.decode("utf-8"))
+    os.makedirs(KESH, exist_ok=True)
+    vrem = "%s.%d.%d" % (put, os.getpid(), threading.get_ident())
+    io.open(vrem, "w", encoding="utf-8").write(json.dumps(d, ensure_ascii=False))
+    os.replace(vrem, put)
+    return d
 
 
 class Bloki(html.parser.HTMLParser):
@@ -96,6 +118,7 @@ class Bloki(html.parser.HTMLParser):
             self.tek.append(d)
 
 
+@functools.lru_cache(maxsize=None)
 def razbor(h):
     p = Bloki()
     p.feed(h)
@@ -161,6 +184,7 @@ def sopostavit_kk(ru_steps, kk_steps):
     return karta
 
 
+@functools.lru_cache(maxsize=None)
 def norm(s):
     s = s.lower().replace("ё", "е")
     return re.sub(r"[^0-9a-zа-яәіңғүұқөһ]+", "", s)
